@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Don&#x27;t Share the Weights. Share the Diff. · Kohsuke Ide</title>
-<meta name="description" content="A fix found on a 0.8B model, learned by models up to 27B.">
+<title>Next-Token Diffs: A Fix Found in a 0.8B Model, Learned by Models up to 27B · Kohsuke Ide</title>
+<meta name="description" content="An AI agent&#x27;s weight edit makes a 0.8B model loop less, and larger models learn it from how it changed the predictions.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Don&#x27;t Share the Weights. Share the Diff.">
-<meta property="og:description" content="A fix found on a 0.8B model, learned by models up to 27B.">
-<meta name="twitter:title" content="Don&#x27;t Share the Weights. Share the Diff.">
-<meta name="twitter:description" content="A fix found on a 0.8B model, learned by models up to 27B.">
+<meta property="og:title" content="Next-Token Diffs: A Fix Found in a 0.8B Model, Learned by Models up to 27B">
+<meta property="og:description" content="An AI agent&#x27;s weight edit makes a 0.8B model loop less, and larger models learn it from how it changed the predictions.">
+<meta name="twitter:title" content="Next-Token Diffs: A Fix Found in a 0.8B Model, Learned by Models up to 27B">
+<meta name="twitter:description" content="An AI agent&#x27;s weight edit makes a 0.8B model loop less, and larger models learn it from how it changed the predictions.">
 <meta property="og:url" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/">
 <link rel="canonical" href="https://kohsukeide.github.io/blog/posts/weight-edit-files/">
-<link rel="shortcut icon" href="https://kohsukeide.github.io/images/favicon/favicon.ico" type="image/x-icon">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" type="image/png" sizes="180x180">
 <meta property="og:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v23.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,7 +22,7 @@
 <script src="https://distill.pub/template.v2.js"></script>
 
 <d-front-matter>
-  <script type="text/json">{"title": "Don't Share the Weights. Share the Diff.", "description": "A fix found on a 0.8B model, learned by models up to 27B.", "authors": [{"author": "Kohsuke Ide", "authorURL": "", "affiliations": []}]}</script>
+  <script type="text/json">{"title": "Next-Token Diffs: A Fix Found in a 0.8B Model, Learned by Models up to 27B", "description": "An AI agent's weight edit makes a 0.8B model loop less, and larger models learn it from how it changed the predictions.", "authors": [{"author": "Kohsuke Ide", "authorURL": "", "affiliations": []}, {"author": "Shumpei Takezaki", "authorURL": "https://shumpei-takezaki.github.io/", "affiliations": []}, {"author": "Yoshihiro Fukuhara", "authorURL": "https://gatheluck.net/home/", "affiliations": []}, {"author": "Hirokatsu Kataoka", "authorURL": "https://hirokatsukataoka.net/", "affiliations": []}, {"author": "Yutaka Satoh", "authorURL": "https://satoh-yutaka.github.io/", "affiliations": []}]}</script>
 </d-front-matter>
 
 <style>
@@ -100,6 +102,13 @@
   d-article .vid-play { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #52514e; background: none; border: 1px solid #d9dee4; border-radius: 6px; padding: 2px 9px; cursor: pointer; }
   d-article .vid-play:hover { border-color: #8d8b85; color: #1a1a1a; }
   d-article .vid-play:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .vid-box { position: relative; max-width: 1060px; margin: 14px auto 0; }
+  d-article figure.fig-page .vid-box { max-width: 100%; }
+  d-article .vid-box video.fig-video { margin: 0; max-width: 100%; }
+  d-article .vid-step { position: absolute; padding: 0; margin: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+  d-article .vid-step:hover { background: rgba(42, 120, 214, 0.10); }
+  d-article .vid-step:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .vid-hint { font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #8d8b85; margin-right: 10px; }
   d-article figure .fig-setup { max-width: 704px; margin: 8px auto 0; font-size: 0.84em; color: #666; }
   d-article figure .fig-setup summary { cursor: pointer; color: #2a78d6; font-weight: 600; width: fit-content; }
   d-article figure .fig-setup p { margin: 6px 0 0; line-height: 1.5; font-size: 1em; }
@@ -231,8 +240,8 @@
 </script>
 
 <d-title>
-  <h1>Don&#x27;t Share the Weights. Share the Diff.</h1>
-  <p>A fix found on a 0.8B model, learned by models up to 27B.</p>
+  <h1>Next-Token Diffs: A Fix Found in a 0.8B Model, Learned by Models up to 27B</h1>
+  <p>An AI agent&#x27;s weight edit makes a 0.8B model loop less, and larger models learn it from how it changed the predictions.</p>
 </d-title>
 
 <nav class="toc-rail" aria-label="In this post"><div class="rail-label">In this post</div><a href="#a-fix-stuck-in-one-model">A fix stuck in one model</a><a href="#a-fix-you-can-ship">A fix you can ship</a><a href="#learn-the-change-not-the-model">Learn the change, not the model</a><a href="#search-small-ship-big">Search small, ship big</a><a href="#how-far-one-file-reaches">How far one file reaches</a><a href="#shuffled-files">Shuffled files</a><a href="#how-short-the-fix-can-be-written">How short the fix can be written</a><a href="#an-edit-you-can-check">An edit you can check</a><a href="#reading-the-file">Reading the file</a><a href="#it-behaves-like-a-patch">It behaves like a patch</a><a href="#where-it-stops">Where it stops</a><a href="#the-bet">The bet</a></nav>
@@ -255,11 +264,11 @@
   <div class="tldr-k">TL;DR</div>
   <p><strong>A correction found in a smaller model can be transferred to much larger models.</strong> We record how the small model's next-token predictions changed on ordinary text and then train a larger model to copy this change to its predictions. In particular, <strong>a loop correction found on Qwen3.5-0.8B took Qwen3.5-2B from 67.7% to 87.5% on MATH-500</strong>, while a presence penalty was already applied. Models through Qwen3.5-27B learn it from the same file. No weights are shared between the models, so they can be run independently later.</p>
   <p>The correction comes from <a href="https://rikiyat.github.io/blog/weight-space-programming/"><em>Sparks of Weight-Space Programming</em></a> (WSP), in which an AI agent inspected the weights of Qwen3.5-0.8B and found a direction that made it loop in math. When it subtracted this direction from 0.016% of the weights, MATH-500 improved from 7.9% to 48.1% without any gradient step. <strong>This edit could not be transferred to a different-size model</strong> because a corresponding weight was not present in other models. Such edits can be most easily found in smaller models. If a diff can express them, the search need not be repeated on each larger model.</p>
-  <p>Why train on a file of changes rather than distill from the repaired 0.8B? Having the large models mimic the 0.8B would carry over its weaknesses as well as the fix. On AIME without a presence penalty, <strong>a 27B trained to imitate it loses 32 points, while a 27B trained on changes made by the repair gains 3.2.</strong> Banning "Wait" and similar words while decoding (<a href="https://arxiv.org/abs/2506.08343">NoWait</a>) does little, and the 27B even drops a point.</p>
+  <p>Why train on a file of changes rather than distill from the repaired 0.8B? Having the large models mimic the 0.8B would carry over its weaknesses as well as the fix. On AIME without a presence penalty, <strong>a 27B trained to imitate it loses 32.5 points, while a 27B trained on changes made by the repair gains 3.2.</strong> Banning "Wait" and similar words while decoding (<a href="https://arxiv.org/abs/2506.08343">NoWait</a>) does little, and the 27B even drops a point.</p>
 </div>
 <figure class="fig-page">
-  <video class="fig-video" src="assets/fig1_pipeline.mp4" poster="assets/fig1_pipeline_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="The fix moves from a small model to a bigger one as a file, and the bigger model learns the change rather than the small model."></video>
-  <div class="vid-ctl"><button type="button" class="vid-play" aria-pressed="false">Pause</button></div>
+  <div class="vid-box"><video class="fig-video" src="assets/fig1_pipeline.mp4" poster="assets/fig1_pipeline_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="The fix moves from a small model to a bigger one as a file, and the bigger model learns the change rather than the small model."></video><button type="button" class="vid-step" data-t="0.0" aria-label="Play from step 1: An AI agent repairs a small model" style="left:4.375%;top:2.000%;width:31.188%;height:8.000%"></button><button type="button" class="vid-step" data-t="4.9" aria-label="Play from step 2: The repair is written down as a diff" style="left:35.562%;top:2.000%;width:31.812%;height:8.000%"></button><button type="button" class="vid-step" data-t="9.4" aria-label="Play from step 3: A bigger model learns the diff" style="left:67.375%;top:2.000%;width:28.250%;height:8.000%"></button></div>
+  <div class="vid-ctl"><span class="vid-hint">Click a step to play from it.</span><button type="button" class="vid-play" aria-pressed="false">Pause</button></div>
   <figcaption><strong>Figure 1.</strong> A fix found on a small model, written down as a diff and learned by a bigger one. An AI agent's weight edit stops Qwen3.5-0.8B from repeating itself, but the edited weights fit no other model. Both 0.8Bs read the same text, and the file stores how the repair changed the prediction of each token. A bigger model trains toward its own prediction, changed where the file says. Trained instead to imitate the repaired 0.8B, Qwen3.5-27B falls from 84.8% to 52.3% on AIME 2024+25 without a presence penalty, and trained on the diff it reaches 88.0%.</figcaption>
   <details class="fig-setup"><summary>Setup</summary><p>The text in the first step is the original 0.8B's own answer to a chat question, taken from the file. The cell under each token shows how far apart the two 0.8Bs' stored predictions of that token's position are (total variation). The colours of the target row show whose prediction a position carries; they are not measured probabilities. The file itself opens in Figure 3.</p></details>
 </figure>
@@ -364,7 +373,7 @@
 <tr><td><span class="nw">Qwen3.5-27B</span></td><td>84.8%</td><td>52.3%</td><td>88.0%</td></tr>
 </tbody>
 </table></div>
-<p>The repaired 0.8B solves few AIME problems. <strong>A 27B trained to imitate it loses 32 points, while a 27B trained on changes made by the repair gains 3.2.</strong> Imitation does not always decrease performance. On MATH-500 without the penalty where the base 2B ends most answers in a loop, imitating the repaired 0.8B raises the 2B to 65.35% (base 45.35%, diff 86.5%). But it still costs the 4B, 9B and 27B 3 to 7 points.</p>
+<p>The repaired 0.8B solves few AIME problems. <strong>A 27B trained to imitate it loses 32.5 points, while a 27B trained on changes made by the repair gains 3.2.</strong> Imitation does not always decrease performance. On MATH-500 without the penalty where the base 2B ends most answers in a loop, imitating the repaired 0.8B raises the 2B to 65.35% (base 45.35%, diff 86.5%). But it still costs the 4B, 9B and 27B 3 to 7 points.</p>
 <p>The structure of the target already has precedents. Delta knowledge distillation (<a href="https://arxiv.org/abs/2509.14526">Cao et al., 2025</a>) guides a student model toward its own distribution, altered by the changes its teacher went through in fine tuning. <a href="https://arxiv.org/abs/2610.13205">A2-OPD</a> applies this form on an online basis, and the teacher is part of the mix. Here the adjustment is a shift summed up in a recorded edit from a smaller model. This record is static, meaning that all subsequent models including larger ones and different families could train on the same file. Training to the difference (diff) beats applying it at the recipient’s decoding step, which is what <a href="https://arxiv.org/abs/2401.08565">Proxy-Tuning</a> does (2B 83.7% over 80.3% under an earlier procedure). Our take is that applying a diff gives each recipient the source’s modification. Training on it empowers each recipient to adjust the modification to its pre-existing beliefs.</p>
 <p>A student could surpass the edited model's score. A 0.8B trained on the file (same size as model where edits were made) gets 59.0% on MATH-500. Edited weights score 50.6% in our evaluation, and the student has 4% of responses hitting the cap vs. 32% (measured with an earlier file). Part of that is due to the optimizer, since replacing AdamW with plain SGD gives a score of 54.4%. The student does not mimic the edit directly. Setting back the 131,072 Astra-edited weights to their original values in the trained 0.8B still gives 60.0%. Copying the trained values of these weights alone to the original 0.8B gives 8.6% vs. 7.9% on original. <strong>The student mimics the repair with different weights.</strong></p>
 <p>Can the edit be carried over with no training? Astra's edit is along a single direction in 0.8B's residual stream. We therefore mapped that direction into each larger Qwen3.5 with a single rotation, fitted on both models' hidden states across the file's text as in <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a>. We then subtracted that direction in 2 or 3 MLP layers of the recipient, just as strongly as Astra did. We did this with no training and without any diff. On MATH-500 without a presence penalty, the rotated edit lifts the 2B from 45.35% to 76.3% and the 9B from 91.25% to 96.9%, or about three quarters and four-fifths of the gain of training on the diff. A random direction edited into the same number of weights (with the same total change) just leaves the 2B at 45.75%. At 4B the rotated edit gets about half of the gain of the diff, and at 27B less than half. At every size the trained recipient does better and produces fewer responses cut off at the cap. On AIME 2024 and 2025 the rotated edit lifts the 2B from 10.4% to 22.5% and the 9B from 66.5% to 71.9%, and training on the diff gets 29.2% and 76.1%, respectively. On AIME it costs the 27B 2.5 points. A rotation also needs a fix that is a direction, unlike the RL mask or the fact edits.</p>
@@ -643,11 +652,16 @@
 (function () {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('d-article video.fig-video').forEach((v) => {
-    const btn = v.parentNode.querySelector('.vid-play');
+    const fig = v.closest('figure');
+    const btn = fig.querySelector('.vid-play');
     const sync = () => { if (btn) { btn.textContent = v.paused ? 'Play' : 'Pause'; btn.setAttribute('aria-pressed', String(v.paused)); } };
     if (still) { v.removeAttribute('autoplay'); v.pause(); v.load(); }
     if (btn) btn.addEventListener('click', () => { if (v.paused) v.play(); else v.pause(); });
     v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    // 2026-11-26: Figure 1's step buttons play the loop from the start of their step (data-t, seconds)
+    fig.querySelectorAll('.vid-step').forEach((b) => b.addEventListener('click', () => {
+      v.currentTime = Number(b.dataset.t) + 0.02; v.play().catch(() => {});
+    }));
   });
 })();
 
