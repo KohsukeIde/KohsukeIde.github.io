@@ -34,7 +34,10 @@
   d-byline .authors-affiliations p.author { display: inline; margin: 0; font-size: 15px; line-height: 1.6; white-space: nowrap; }
   d-byline .authors-affiliations p.author .name::after { content: ','; }
   d-byline .authors-affiliations p.author:nth-last-child(2) .name::after { content: ''; }
-  d-byline .authors-affiliations p.author a.name, d-byline .authors-affiliations p.author span.name { color: #1a1a1a; }
+  d-byline .authors-affiliations p.author span.name { color: #1a1a1a; }
+  d-byline .authors-affiliations p.author a.name { color: #2a78d6; }
+  d-byline .authors-affiliations p.author a.name:hover { text-decoration: underline; text-underline-offset: 3px; }
+  d-byline .authors-affiliations p.author .name::after { color: #1a1a1a; display: inline-block; }
   d-article .lede { font-style: italic; color: #444; border-left: 3px solid #aaa; padding: 4px 0 4px 18px; margin: 28px 0; line-height: 1.6; }
   d-article .lede em { font-style: normal; }
   d-article blockquote { border-left: 3px solid #ddd; color: #444; padding: 4px 0 4px 16px; margin: 18px 0; }
@@ -220,11 +223,21 @@
   d-article .dd-close { text-align: right; font-size: 0.85em; margin: 4px 0 10px; }
   d-article .dd-close a { color: #2a78d6; text-decoration: none; border-bottom: none; }
   /* reading rail on wide screens */
-  nav.toc-rail { position: fixed; left: 24px; top: 120px; width: 190px; font-size: 13px; line-height: 1.4; display: none; z-index: 5; }
-  nav.toc-rail .rail-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8d8b85; margin-bottom: 8px; }
-  nav.toc-rail a { display: block; color: #52514e; text-decoration: none; padding: 4px 0 4px 10px; border-left: 2px solid #e4e1da; }
+  /* 2026-11-27 (owner: the rail crossed the byline's rules at the top of the page, and should read more easily): it starts
+     below the byline and stops at 120 px once the byline has scrolled away (script below); 224 px wide from 1600 px, more space between
+     entries, balanced line breaks, wrapped lines kept tight */
+  nav.toc-rail { position: fixed; left: 24px; top: 120px; width: 180px; font-size: 14px; line-height: 1.32; display: none; z-index: 5; overflow-y: auto; }
+  nav.toc-rail .rail-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8d8b85; margin-bottom: 10px; }
+  nav.toc-rail a { display: block; color: #52514e; text-decoration: none; padding: 7px 0 7px 12px; border-left: 2px solid #e4e1da; text-wrap: balance; }
+  nav.toc-rail a:hover { color: #0b0b0b; }
+  nav.toc-rail a.gap { margin-top: 16px; }
   nav.toc-rail a.on { color: #0b0b0b; border-left-color: #2a78d6; }
   @media (min-width: 1500px) { nav.toc-rail { display: block; } }
+  /* the widest figures start at x = (W - 1072) / 2: 224 px of rail fits beside them from 1600 px, 180 px from 1500 px */
+  @media (min-width: 1600px) { nav.toc-rail { width: 224px; } }
+  /* 2026-11-27: --subtitle, a plain small line under the title */
+  d-title p.subtitle { font-size: 19px; line-height: 1.45; font-weight: 400; color: #6b6a66; margin-top: 6px; margin-bottom: 0; }
+  @media (max-width: 600px) { d-title p.subtitle { font-size: 16px; } }
 </style>
 
 <script>
@@ -247,9 +260,10 @@
 
 <d-title>
   <h1>Next-Token Diffs</h1>
+  <p class="subtitle">A fix found on a 0.8B model, learned by models up to 27B.</p>
 </d-title>
 
-<nav class="toc-rail" aria-label="In this post"><div class="rail-label">In this post</div><a href="#a-fix-stuck-in-one-model">A fix stuck in one model</a><a href="#a-fix-you-can-ship">A fix you can ship</a><a href="#learn-the-change-not-the-model">Learn the change, not the model</a><a href="#search-small-ship-big">Search small, ship big</a><a href="#how-far-one-file-reaches">How far one file reaches</a><a href="#shuffled-files">Shuffled files</a><a href="#how-short-the-fix-can-be-written">How short the fix can be written</a><a href="#an-edit-you-can-check">An edit you can check</a><a href="#reading-the-file">Reading the file</a><a href="#it-behaves-like-a-patch">It behaves like a patch</a><a href="#where-it-stops">Where it stops</a><a href="#the-bet">The bet</a></nav>
+<nav class="toc-rail" aria-label="In this post"><div class="rail-label">In this post</div><a href="#a-fix-stuck-in-one-model">A fix stuck in one model</a><a href="#a-fix-you-can-ship">A fix you can ship</a><a href="#learn-the-change-not-the-model">Learn the change, not the model</a><a href="#search-small-ship-big">Search small, ship big</a><a href="#how-far-one-file-reaches" class="gap">How far one file reaches</a><a href="#shuffled-files">Shuffled files</a><a href="#how-short-the-fix-can-be-written">How short the fix can be written</a><a href="#an-edit-you-can-check" class="gap">An edit you can check</a><a href="#reading-the-file">Reading the file</a><a href="#it-behaves-like-a-patch">It behaves like a patch</a><a href="#where-it-stops" class="gap">Where it stops</a><a href="#the-bet">The bet</a></nav>
 <script>
   // highlight the section in view
   (function () {
@@ -260,6 +274,15 @@
       links.forEach(a => a.classList.toggle('on', a === cur));
     }
     window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('load', onScroll);
+    // keep the rail below the byline's lower rule; once the byline has scrolled away it stays at 120 px
+    const rail = document.querySelector('nav.toc-rail');
+    function place() {
+      const by = document.querySelector('d-byline'); if (!rail || !by) return;
+      const top = Math.max(120, Math.round(by.getBoundingClientRect().bottom + 40));
+      rail.style.top = top + 'px'; rail.style.maxHeight = (window.innerHeight - top - 16) + 'px';
+    }
+    window.addEventListener('scroll', place, { passive: true }); window.addEventListener('resize', place);
+    window.addEventListener('load', () => { place(); setTimeout(place, 600); setTimeout(place, 2000); }); place();
   })();
 </script>
 
@@ -391,7 +414,7 @@
 <tr><td><span class="nw">Qwen3.5-27B</span></td><td>94.15%</td><td>96.1%</td><td>98.7%</td></tr>
 </tbody>
 </table></div>
-<p>In setups with checkpoints saved throughout, the 2B trained on the diff outperforms the rotated edit by step 25 (83.3% and 87.05% in two seeds), and the 4B by step 10 (96.95%), around 4 minutes on one GPU. Starting training from the rotated edit instead of the base also does not help. After 10 steps, the 4B that started this way is at 81.9%, lower than the rotated edit and the base. After 300 steps, none of the two are better than simply starting from the base.</p>
+<p>In setups with checkpoints saved throughout, the 2B trained on the diff outperforms the rotated edit on MATH-500 by step 25 (83.3% and 87.05% in two seeds), and the 4B by step 10 (96.95% and 96.7%), around 4 minutes on one GPU. The 9B and 27B pass it by step 10 as well (98.3% and 97.65%, and 98.65% in both seeds), within 3 minutes on one 8-GPU node. Starting training from the rotated edit instead of the base also does not help. After 10 steps, the 4B that started this way is at 81.9% and 89.05% in two seeds, lower than the rotated edit. After 300 steps, none of them is better than simply starting from the base.</p>
 <h2 id="search-small-ship-big">Search small, ship big</h2>
 <p>The second fix was not performed by our team, and the cost of such a fix grows rapidly as model size increases. Lu, Yang, and their collaborators (arXiv 2611.10866) performed RL on Qwen2.5 models of varying sizes with verifiable reward and provided masks of deleted weights as their results. We used their 0.5B mask and recorded its effect on the 0.5B model’s next-token prediction based on its training prompts. We then trained the Qwen2.5-7B and Qwen2.5-14B models on this file for 300 steps. Here, the recipients were not rewarded and produced no rollouts.</p>
 <div class="tbl"><table>
