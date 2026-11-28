@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>PRH の全体の見直し · Kohsuke Ide</title>
+<meta name="description" content="PRH の 2026-11-26 時点の全体の見直し（限定公開の仮のページ）">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PRH の全体の見直し">
+<meta property="og:description" content="PRH の 2026-11-26 時点の全体の見直し（限定公開の仮のページ）">
+<meta name="twitter:title" content="PRH の全体の見直し">
+<meta name="twitter:description" content="PRH の 2026-11-26 時点の全体の見直し（限定公開の仮のページ）">
+<meta property="og:url" content="https://kohsukeide.github.io/blog/posts/prh-review-e3af1eee/">
+<link rel="canonical" href="https://kohsukeide.github.io/blog/posts/prh-review-e3af1eee/">
+<meta name="twitter:card" content="summary">
+<script src="https://distill.pub/template.v2.js"></script>
+
+<d-front-matter>
+  <script type="text/json">{"title": "PRH \u306e\u5168\u4f53\u306e\u898b\u76f4\u3057", "description": "PRH \u306e 2026-11-26 \u6642\u70b9\u306e\u5168\u4f53\u306e\u898b\u76f4\u3057\uff08\u9650\u5b9a\u516c\u958b\u306e\u4eee\u306e\u30da\u30fc\u30b8\uff09", "authors": [{"author": "Kohsuke Ide", "authorURL": "", "affiliations": []}]}</script>
+</d-front-matter>
+
+<style>
+  d-byline .byline > div:last-child { display: none; }
+  d-byline .byline > div:nth-last-child(2) { display: none; }
+  d-byline .authors-affiliations h3:nth-of-type(2) { visibility: hidden; }
+  d-article .lede { font-style: italic; color: #444; border-left: 3px solid #aaa; padding: 4px 0 4px 18px; margin: 28px 0; line-height: 1.6; }
+  d-article .lede em { font-style: normal; }
+  d-article blockquote { border-left: 3px solid #ddd; color: #444; padding: 4px 0 4px 16px; margin: 18px 0; }
+  d-article figure { margin: 34px 0; text-align: center; }
+  d-article figure.fig-mid { grid-column: middle; }
+  d-article figure.fig-page { grid-column: page; }
+  d-article figure.fig-page video.fig-video { max-width: 100%; }
+  d-article figure img { max-width: 100%; height: auto; }
+  /* 2026-11-19: a caption is as wide as the text column, so its lines line up with the text */
+  d-article figure figcaption { max-width: 704px; margin: 12px auto 0; font-size: 0.86em; line-height: 1.5; color: #777; text-align: left; }
+  d-article figure figcaption strong { color: #555; }
+  /* 2026-11-19 (owner: tables left-aligned, also in the deep dives): a table takes its own width and sits centred;
+     numbers centred, row labels left; headers break between words, in even lines */
+  d-article .tbl { overflow-x: auto; margin: 24px 0; }
+  /* a main-text table may use the figures' middle width, so its headers stay on one line; a narrow one stays narrow */
+  d-article > .tbl { grid-column: middle; }
+  d-article .tbl table tbody tr:first-child td { padding-top: 6px; }
+  d-article .tbl table { width: auto; max-width: 100%; margin: 0 auto; font-size: 0.88em; line-height: 1.45; border-collapse: collapse; border-bottom: none; }
+  d-article .tbl table th, d-article .tbl table td { padding: 6px 14px; border-bottom: 1px solid #e4e4e4; text-align: center; vertical-align: middle; text-wrap: balance; font-size: 1em; }
+  d-article .tbl table th:first-child, d-article .tbl table td:first-child { text-align: left; }
+  d-article .tbl table thead th { font-weight: 600; border-bottom: 1.5px solid #c8c8c8; vertical-align: bottom; }
+  d-article .tbl table code { font-size: 0.86em; white-space: nowrap; }
+  d-article .nw { white-space: nowrap; }
+  @media (max-width: 768px) { d-article .tbl table code { white-space: normal; }
+    d-article .tbl table th, d-article .tbl table td { padding: 5px 7px; } }
+  /* 2026-11-20 (draft_v21): TL;DR box, Figure 1 (teaser) and Figure 2 (the file, opened); post_widgets.py */
+  d-article .tldr { margin: 26px 0 8px; padding: 16px 22px 6px; background: #f4f7fb; border: 1px solid #d5e0ee; border-radius: 12px; }
+  d-article .tldr-k { font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .09em; color: #1a1a1a; margin-bottom: 4px; }
+  d-article .tldr p { font-size: 0.95em; line-height: 1.6; margin: 0 0 12px; }
+  d-article figure.teaser, d-article figure.filefig { grid-column: middle; margin: 26px 0 34px; text-align: left; }
+  d-article .tz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  d-article .tz-card, d-article .fx-step, d-article .fx-view { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  d-article .tz-card { border: 1.5px solid #d9dee4; border-radius: 12px; background: #fff; padding: 14px 15px 13px; display: flex; flex-direction: column; min-width: 0; }
+  d-article .tz-k { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 1.2; }
+  d-article .tz-k span { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #1a1a1a; white-space: nowrap; }
+  d-article .tz-k em { font-style: normal; font-size: 12px; color: #6b7480; text-align: right; }
+  d-article .tz-ask { margin: 10px 0 8px; padding: 7px 12px; border: 1.5px solid #d9dee4; border-radius: 14px; line-height: 1.3; background: #fff; display: flex; align-items: baseline; gap: 9px; }
+  d-article .tz-ask span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #8a8a8a; }
+  d-article .tz-ask code { font: 13.5px Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; background: none; padding: 0; }
+  d-article .tz-term { position: relative; height: 240px; border-radius: 9px; background: #f6f7f8; border: 1px solid #e3e6ea; overflow: hidden; display: flex; flex-direction: column; }
+  d-article .tz-out { flex: 1 1 auto; min-height: 0; margin: 0; padding: 8px 10px 4px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;
+    font: 10.5px/1.42 Menlo, Consolas, "SF Mono", monospace; color: #3b3a37; white-space: pre-line; overflow-wrap: anywhere; background: none; border: 0; }
+  d-article .tz-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 10px 6px; border-top: 1px solid #e3e6ea; background: #fff;
+    font-size: 12px; color: #52514e; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  d-article .tz-count b { color: #1a1a1a; }
+  d-article .tz-done { font-weight: 700; visibility: hidden; white-space: nowrap; }
+  d-article .tz-done.on { visibility: visible; }
+  d-article .tz-before .tz-done { color: #b3402e; font-weight: 600; } d-article .tz-after .tz-done { color: #1a7f37; }
+  d-article .tz-file { margin: 10px 0 0; border: 1.5px solid #2a78d6; border-radius: 9px; overflow: hidden; background: #fff; font: 12.5px/1.45 Menlo, Consolas, "SF Mono", monospace; }
+  d-article .tz-card .tz-file { flex: 1 1 auto; }
+  d-article .rc-head { display: flex; align-items: center; gap: 7px; padding: 6px 10px; background: #f1f6fd; border-bottom: 1px solid #cfe0f6;
+    font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #1a1a1a; }
+  d-article .rc-head svg { width: 17px; height: 17px; flex: none; }
+  d-article .rc-head em { margin-left: auto; font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #6b7480; white-space: nowrap; }
+  d-article .rc-cols { display: flex; justify-content: space-between; padding: 5px 10px 0; font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #8a8a8a; }
+  d-article .rc-ctx { padding: 5px 10px 2px; color: #52514e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  d-article .rc-row { display: grid; grid-template-columns: 15px 1fr auto; padding: 3px 10px; white-space: nowrap; }
+  d-article .rc-row.minus { background: #fdecea; color: #b3402e; } d-article .rc-row.plus { background: #e6f4ea; color: #1a7f37; }
+  d-article .rc-row span:nth-child(3) { color: #1a1a1a; }
+  d-article .tz-s { margin-top: 11px; font-size: 14px; font-weight: 600; line-height: 1.35; color: #1a1a1a; }
+  d-article .tz-n { margin-top: auto; padding-top: 10px; font-size: 13px; color: #52514e; line-height: 1.3; }
+  d-article .tz-n b { display: block; font-size: 25px; line-height: 1.15; color: #0b0b0b; letter-spacing: -.5px; }
+  d-article .tz-open, d-article .fx-open { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #2a78d6; }
+  d-article a.tz-open { text-decoration: none; border-bottom: none; white-space: nowrap; }
+  d-article .tz-n-file { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; color: #3b3a37; }
+  d-article a.tz-open:hover, d-article .fx-open:hover { text-decoration: underline; }
+  d-article .tz-ctl { text-align: right; margin-top: 6px; }
+  d-article .tz-play { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #52514e; background: none; border: 1px solid #d9dee4; border-radius: 6px; padding: 2px 9px; cursor: pointer; }
+  d-article .tz-play:hover { border-color: #8d8b85; color: #1a1a1a; }
+  d-article .vid-ctl { max-width: 1060px; margin: 6px auto 0; text-align: right; }
+  d-article .vid-play { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #52514e; background: none; border: 1px solid #d9dee4; border-radius: 6px; padding: 2px 9px; cursor: pointer; }
+  d-article .vid-play:hover { border-color: #8d8b85; color: #1a1a1a; }
+  d-article .vid-play:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .vid-box { position: relative; max-width: 1060px; margin: 14px auto 0; }
+  d-article figure.fig-page .vid-box { max-width: 100%; }
+  d-article .vid-box video.fig-video { margin: 0; max-width: 100%; }
+  d-article .vid-step { position: absolute; padding: 0; margin: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+  d-article .vid-step:hover { background: rgba(42, 120, 214, 0.10); }
+  d-article .vid-step:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .vid-hint { font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #8d8b85; margin-right: 10px; }
+  d-article figure .fig-setup { max-width: 704px; margin: 8px auto 0; font-size: 0.84em; color: #666; }
+  d-article figure .fig-setup summary { cursor: pointer; color: #2a78d6; font-weight: 600; width: fit-content; }
+  d-article figure .fig-setup p { margin: 6px 0 0; line-height: 1.5; font-size: 1em; }
+  /* Figure 2 */
+  d-article .fx-pipe { display: grid; grid-template-columns: minmax(0, .82fr) 26px minmax(0, 1.12fr) 26px minmax(0, 1fr); align-items: stretch; }
+  d-article .fx-step { border: 1.5px solid #d9dee4; border-radius: 12px; background: #fff; padding: 13px 14px 12px; display: flex; flex-direction: column; min-width: 0; }
+  d-article .fx-step.fx-file { border-color: #2a78d6; background: #fbfdff; }
+  d-article .fx-k { font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #1a1a1a; margin-bottom: 4px; }
+  d-article .fx-k b { display: inline-block; width: 19px; height: 19px; line-height: 19px; border-radius: 50%; background: #1a1a1a; color: #fff; text-align: center; font-size: 11.5px; margin-right: 6px; }
+  d-article .fx-m { display: flex; align-items: center; gap: 9px; margin-top: 9px; }
+  d-article .fx-mlp { width: 42px; height: 35px; flex: none; }
+  d-article .fx-mlp.gray { color: #8d8b85; } d-article .fx-mlp.ink { color: #3b3a37; } d-article .fx-mlp.blue { color: #2a78d6; }
+  d-article .fx-m b { display: block; font-size: 13.5px; color: #1a1a1a; line-height: 1.25; }
+  d-article .fx-m span { display: block; font-size: 12.5px; color: #52514e; line-height: 1.3; }
+  d-article .fx-x { margin: 9px 0 0 51px; font-size: 12.5px; font-weight: 600; color: #2a78d6; line-height: 1.3; }
+  d-article .fx-t { margin-top: auto; padding-top: 11px; font-size: 12.5px; color: #6b7480; line-height: 1.35; }
+  d-article .fx-arrow { display: flex; align-items: center; justify-content: center; color: #8d8b85; }
+  d-article .fx-arrow svg { width: 22px; height: 17px; }
+  d-article .fx-open { margin-top: 10px; align-self: flex-start; background: #2a78d6; color: #fff; border: 0; border-radius: 7px; padding: 6px 13px; cursor: pointer; }
+  d-article .fx-open:hover { background: #1f66bd; text-decoration: none; }
+  d-article .fx-open:focus-visible, d-article .tz-play:focus-visible, d-article .fx-modes button:focus-visible, d-article .fx-text:focus-visible, d-article .fx-more:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .fx-view { margin-top: 12px; border: 1.5px solid #2a78d6; border-radius: 12px; background: #fff; overflow: hidden; }
+  d-article .fx-view[hidden] { display: none; }
+  d-article .fx-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 8px 14px; background: #f1f6fd; border-bottom: 1px solid #cfe0f6; }
+  d-article .fx-title { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #1a1a1a; }
+  d-article .fx-title svg { width: 18px; height: 18px; }
+  d-article .fx-where { font-size: 12.5px; color: #52514e; font-variant-numeric: tabular-nums; }
+  d-article .fx-modes { margin-left: auto; display: inline-flex; border: 1px solid #b9cfee; border-radius: 7px; overflow: hidden; }
+  d-article .fx-modes button { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; padding: 4px 11px; border: 0; background: #fff; color: #2a78d6; cursor: pointer; }
+  d-article .fx-modes button[aria-pressed="true"] { background: #2a78d6; color: #fff; }
+  d-article .fx-body { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); }
+  d-article .fx-left { padding: 12px 14px 12px; border-right: 1px solid #e3e6ea; min-width: 0; }
+  d-article .fx-right { padding: 12px 14px 12px; min-width: 0; }
+  d-article .fx-h { font-size: 12.5px; color: #52514e; line-height: 1.35; margin-bottom: 8px; }
+  d-article .fx-text { font: 12.5px/1.75 Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 500px; overflow-y: auto; border-radius: 6px; }
+  d-article .fx-text .cx { color: #a3a8ae; }
+  d-article .fx-text .tk { cursor: pointer; border-radius: 3px; padding: 2px 0; }
+  d-article .fx-text .tk:hover { outline: 1px solid #8d8b85; }
+  d-article .fx-text .tk.top { box-shadow: inset 0 -2px 0 #2a78d6; }
+  d-article .fx-text .tk.sel { outline: 2px solid #1a1a1a; }
+  d-article .fx-text .nl { color: #b9bec4; }
+  d-article .fx-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 9px; font-size: 12px; color: #52514e; line-height: 1.3; }
+  d-article .fx-legend i { display: inline-block; width: 18px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  d-article .fx-legend .lg-a { background: linear-gradient(90deg, rgba(42,120,214,.08), rgba(42,120,214,.62)); } d-article .fx-legend .lg-b { height: 2px; vertical-align: 1px; border-radius: 0; background: #2a78d6; }
+  d-article .fx-pos { font-size: 12.5px; color: #52514e; line-height: 1.45; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  d-article .fx-pos b { color: #1a1a1a; }
+  d-article .fx-pos code, d-article .fx-use code { font: 12px Menlo, Consolas, "SF Mono", monospace; background: #f3f5f7; border-radius: 3px; padding: 1px 4px; color: #1a1a1a; white-space: pre-wrap; }
+  d-article .fx-table { font: 12px/1.5 Menlo, Consolas, "SF Mono", monospace; border: 1px solid #e3e6ea; border-radius: 8px; overflow: hidden; }
+  d-article .fx-rows { max-height: 268px; overflow-y: auto; }
+  d-article .fx-tr { display: grid; grid-template-columns: 14px minmax(0, 1fr) 132px 54px; gap: 0 6px; padding: 2.5px 10px; white-space: nowrap; align-items: baseline; }
+  d-article .fx-tr.st { grid-template-columns: 28px 62px 70px 70px minmax(0, 1fr); }
+  d-article .fx-tr > span { overflow: hidden; text-overflow: ellipsis; }
+  d-article .fx-tr.hd { color: #8a8a8a; font-size: 11px; background: #f8f9fa; border-bottom: 1px solid #e3e6ea; padding-top: 4px; padding-bottom: 4px; }
+  d-article .fx-tr span.r { text-align: right; }
+  d-article .fx-tr.minus { background: #fdecea; color: #b3402e; } d-article .fx-tr.plus { background: #e6f4ea; color: #1a7f37; }
+  d-article .fx-tr.minus span:nth-child(3), d-article .fx-tr.plus span:nth-child(3) { color: #1a1a1a; }
+  d-article .fx-tr.tail { border-top: 1px solid #e3e6ea; color: #52514e; font-style: italic; }
+  d-article .fx-tr.st .dec { color: #8a8a8a; } d-article .fx-tr.st.empty { color: #b9bec4; }
+  d-article .fx-more { display: block; width: 100%; text-align: left; font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #2a78d6; background: #fff; border: 0; border-top: 1px solid #e3e6ea; padding: 5px 10px; cursor: pointer; }
+  d-article .fx-note { font: 400 11.5px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #6b7480; padding: 6px 10px; border-top: 1px solid #e3e6ea; white-space: normal; }
+  d-article .fx-code { margin: 8px 0 0; padding: 8px 10px; border: 1px solid #e3e6ea; border-radius: 8px; background: #f8f9fa; font: 11px/1.5 Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; overflow-x: auto; white-space: pre; }
+  d-article .fx-code[hidden] { display: none; }
+  d-article .fx-note code.fx-sha { font-size: 10.5px; word-break: break-all; white-space: normal; background: none; padding: 0; }
+  d-article .fx-use { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: #3b3a37; }
+  d-article .fx-use b { color: #1a1a1a; }
+  @media (max-width: 800px) { d-article .tz-grid { grid-template-columns: 1fr; } d-article .tz-term { height: 168px; }
+    d-article .fx-pipe { grid-template-columns: 1fr; } d-article .fx-arrow { height: 26px; } d-article .fx-arrow svg { transform: rotate(90deg); }
+    d-article .fx-body { grid-template-columns: 1fr; } d-article .fx-left { border-right: 0; border-bottom: 1px solid #e3e6ea; } d-article .fx-text { max-height: 300px; }
+    d-article .fx-modes { margin-left: 0; } d-article .fx-table { font-size: 11.5px; } d-article .fx-tr { grid-template-columns: 11px minmax(0, 1fr) 124px 44px; gap: 0 4px; padding-left: 8px; padding-right: 8px; }
+    d-article .fx-tr.st { grid-template-columns: 22px 54px 62px 62px minmax(0, 1fr); } }
+  /* 2026-11-19: records of the diff file, printed as a diff (minus = the token the repair lowers, plus = the one it raises) */
+  d-article .diffrec { margin: 22px 0 26px; border: 1px solid #d9dee4; border-radius: 10px; overflow: hidden; background: #fff;
+    font-family: Menlo, Consolas, "SF Mono", monospace; font-size: 13.5px; line-height: 1.5; }
+  d-article .diffrec .dr-head { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 14px; background: #f3f5f7; border-bottom: 1px solid #d9dee4; }
+  d-article .diffrec .dr-title { font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #1a1a1a; }
+  d-article .diffrec .dr-meta { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #777; }
+  d-article .diffrec .dr-cols, d-article .diffrec .dr-row { display: grid; grid-template-columns: 22px 1fr 168px 70px; padding: 3px 14px; }
+  d-article .diffrec .dr-cols { color: #8a8a8a; font-size: 12px; padding-top: 7px; white-space: nowrap; }
+  d-article .diffrec .dr-cols span:nth-child(n+3), d-article .diffrec .dr-row span:nth-child(n+3) { text-align: right; }
+  d-article .diffrec .dr-ctx { padding: 9px 14px 4px; color: #52514e; white-space: pre-wrap; overflow-wrap: anywhere; }
+  d-article .diffrec .dr-row.minus { background: #fdecea; color: #b3402e; }
+  d-article .diffrec .dr-row.plus { background: #e6f4ea; color: #1a7f37; }
+  d-article .diffrec .dr-row span:nth-child(3) { color: #1a1a1a; }
+  d-article .diffrec .dr-row:last-child { padding-bottom: 6px; }
+  @media (max-width: 600px) { d-article .diffrec { font-size: 11.5px; } d-article .diffrec .dr-cols { font-size: 10px; }
+    d-article .diffrec .dr-cols, d-article .diffrec .dr-row { grid-template-columns: 16px 1fr 126px 50px; padding-left: 10px; padding-right: 10px; }
+    d-article .diffrec .dr-ctx { padding-left: 10px; padding-right: 10px; } }
+  d-article code { font-size: 0.9em; }
+  d-article video.fig-video { width: 100%; max-width: 1060px; border-radius: 10px; display: block; margin: 14px auto 0; background: #fcfcfb; }
+  /* 2026-11-12: deep-dive cards (supporting experiments) */
+  d-article details.deep { margin: 22px 0 26px; border: 1px solid #e4e1da; border-left: 4px solid #2a78d6; border-radius: 10px; background: #fafaf8; }
+  d-article details.deep > summary { list-style: none; cursor: pointer; padding: 12px 44px 12px 18px; position: relative; display: block; line-height: 1.45; }
+  d-article details.deep > summary::-webkit-details-marker { display: none; }
+  d-article details.deep > summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+    border-right: 2px solid #2a78d6; border-bottom: 2px solid #2a78d6; transform: rotate(45deg); transition: transform .15s; }
+  d-article details.deep[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+  d-article details.deep > summary:hover { background: #f1f6fd; border-radius: 10px; }
+  d-article details.deep[open] > summary { border-bottom: 1px solid #e4e1da; border-radius: 10px 10px 0 0; }
+  d-article .dd-kicker { display: block; font-size: 0.68em; letter-spacing: .09em; text-transform: uppercase; color: #2a78d6; font-weight: 700; margin-bottom: 2px; }
+  d-article .dd-title { display: block; font-weight: 600; color: #1a1a1a; }
+  d-article .dd-hint { display: block; color: #6b6a66; font-size: 0.88em; margin-top: 2px; }
+  d-article .dd-body { padding: 6px 22px 6px; font-size: 0.93em; }
+  d-article .dd-close { text-align: right; font-size: 0.85em; margin: 4px 0 10px; }
+  d-article .dd-close a { color: #2a78d6; text-decoration: none; border-bottom: none; }
+  /* reading rail on wide screens */
+  /* 2026-11-27 (owner: the rail crossed the byline's rules at the top of the page, and should read more easily): it starts
+     below the byline and stops at 120 px once the byline has scrolled away (script below); 224 px wide from 1600 px, more space between
+     entries, balanced line breaks, wrapped lines kept tight */
+  nav.toc-rail { position: fixed; left: 24px; top: 120px; width: 180px; font-size: 14px; line-height: 1.32; display: none; z-index: 5; overflow-y: auto; }
+  nav.toc-rail .rail-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8d8b85; margin-bottom: 10px; }
+  nav.toc-rail a { display: block; color: #52514e; text-decoration: none; padding: 7px 0 7px 12px; border-left: 2px solid #e4e1da; text-wrap: balance; }
+  nav.toc-rail a:hover { color: #0b0b0b; }
+  nav.toc-rail a.gap { margin-top: 16px; }
+  nav.toc-rail a.on { color: #0b0b0b; border-left-color: #2a78d6; }
+  @media (min-width: 1500px) { nav.toc-rail { display: block; } }
+  /* the widest figures start at x = (W - 1072) / 2: 224 px of rail fits beside them from 1600 px, 180 px from 1500 px */
+  @media (min-width: 1600px) { nav.toc-rail { width: 224px; } }
+  /* 2026-11-27: --subtitle, a plain small line under the title */
+  d-title p.subtitle { font-size: 19px; line-height: 1.45; font-weight: 400; color: #6b6a66; margin-top: 6px; margin-bottom: 0; }
+  @media (max-width: 600px) { d-title p.subtitle { font-size: 16px; } }
+</style>
+
+<script>
+  // display math centred, as in the earlier posts (plato-is-not-a-space)
+  function centerDisplayMath() {
+    document.querySelectorAll('d-math').forEach(el => {
+      if (!el.shadowRoot || el.dataset.mathStyleInjected) return;
+      const style = document.createElement('style');
+      style.textContent =
+        'span.katex-display{text-align:center !important;margin:0.5em 0 !important;padding:8px 0 !important;overflow-x:auto;}' +
+        'span.katex-display > .katex{text-align:center !important;}';
+      el.shadowRoot.appendChild(style);
+      el.dataset.mathStyleInjected = '1';
+    });
+  }
+  document.addEventListener('DOMContentLoaded', centerDisplayMath);
+  window.addEventListener('load', centerDisplayMath);
+  new MutationObserver(centerDisplayMath).observe(document.documentElement, { childList: true, subtree: true });
+</script>
+
+<d-title>
+  <h1>PRH の全体の見直し</h1>
+  <p class="subtitle">2026-11-26 の時点の見直し。ペアなしの線形写像 1 本で凍結した視覚エンコーダを言葉につなぐ研究の、段ごとの現状と残る問い</p>
+</d-title>
+
+<nav class="toc-rail" aria-label="目次"><div class="rail-label">目次</div><a href="#s-2">この研究と見直しの範囲</a><a href="#s-5">一言で</a><a href="#s-6">段ごと</a><a href="#s-7">段をまたぐ気づき</a><a href="#q1-q7">オーナーが決めること（Q1〜Q7）</a><a href="#11-26">次にやること（11-26 の時点）</a><a href="#11-26-2">11-26 の後に分かったこと</a><a href="#s-8">線ごとの記録</a></nav>
+<script>
+  // highlight the section in view
+  (function () {
+    const links = Array.from(document.querySelectorAll('nav.toc-rail a'));
+    function onScroll() {
+      let cur = null;
+      for (const a of links) { const h = document.getElementById(a.getAttribute('href').slice(1)); if (h && h.getBoundingClientRect().top < 160) cur = a; }
+      links.forEach(a => a.classList.toggle('on', a === cur));
+    }
+    window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('load', onScroll);
+    // keep the rail below the byline's lower rule; once the byline has scrolled away it stays at 120 px
+    const rail = document.querySelector('nav.toc-rail');
+    function place() {
+      const by = document.querySelector('d-byline'); if (!rail || !by) return;
+      const top = Math.max(120, Math.round(by.getBoundingClientRect().bottom + 40));
+      rail.style.top = top + 'px'; rail.style.maxHeight = (window.innerHeight - top - 16) + 'px';
+    }
+    window.addEventListener('scroll', place, { passive: true }); window.addEventListener('resize', place);
+    window.addEventListener('load', () => { place(); setTimeout(place, 600); setTimeout(place, 2000); }); place();
+  })();
+</script>
+
+<d-article>
+
+<p class="lede"><em>限定公開の仮のページ。2026-11-26 の時点の見直しを、研究の記録から写した。記録はその後も進んでいて、11-26 の後に変わった点は最後の節にまとめた。</em></p>
+<h2 id="s-2">この研究と見直しの範囲</h2>
+<p>この研究（PRH）は、凍結した視覚エンコーダを、画像と文のペアを使わずに言葉へつなぐ。使うのは線形の写像 1 本で、凍結した視覚エンコーダの特徴を、凍結した文の埋め込み（Qwen3-Embedding-8B）の空間へ移す。以下「写像」はこれを指す。</p>
+<p>研究の枠は、オーナー（この研究の責任者）が 11-10 に決めた 3 段である：「rosetta stoneの進化版（＋…なぜCOCOでうまくいくか？）→steervitの進化版→それらの応用…」。</p>
+<ul>
+  <li><strong>段 1：</strong> Rosetta Stone の先。Rosetta Stone はこの研究が出発点にした、ペアなしで画像と文を揃える論文。なぜ COCO でうまくいくかも、この段で問う。</li>
+  <li><strong>段 2：</strong> SteerViT の先（どこを見るか）。SteerViT は、DINOv2-B に約 21M の交差注意を足し、2.28M 組の画像と文で学習した先行研究（arXiv 2604.02327）。</li>
+  <li><strong>段 3：</strong> 応用。VLA と、LLM との接続（WSP 系列を含む）。オーナーの 11-10 の主張は「学習した投影器なしに、線形の写像 W だけで LLM が視覚エンコーダの出力を読める」（L1260）。</li>
+</ul>
+<p>見直しは、オーナーの 11-26 の依頼（「まあconvictionより前に一旦ここまでやっていたこと全部レビューがいいですかね．」）で行った。FRAME（オーナーの段・前提・線の一覧）の線ごとに、分かったこと、派生元、撤回と訂正、残っている問い、うまくいけば何ができるかを書いた。結果の記録（RESULTS）は段ごとに AI の読み手 4 本が並列に読み、記録を書いている AI のチャット（PRH stuff）が照合した。見直しの間も実験は止めていない。</p>
+<h3 id="s-3">言葉</h3>
+<ul>
+  <li><strong>ペアなし／ペアあり：</strong> 写像や比べる相手が、画像と文の対応を使ったかどうか。</li>
+  <li><strong>自己教師のエンコーダ：</strong> 文で学習していないもの（DINOv2・DINOv3・Franca・MAE・I-JEPA）。<strong>言語の教師のエンコーダ：</strong> 作り手が画像と文のペアで学習したもの（CLIP・SigLIP 2）。</li>
+  <li><strong>文の山：</strong> 写像を解くときに画像と照らし合わせる文の集まり。<strong>厳しい設定：</strong> 学習画像自身のキャプションが文の山に無い設定。</li>
+  <li><strong>真のペアの写像：</strong> 同じ作り方で、正しい対応を教えた写像（ペアありの参照）。</li>
+  <li><strong>系譜を閉じた写像：</strong> 11-20 以降の主表の写像。全段で 1 つの公開の分割を使い、評価画像と重なる行を除いた。それより前の写像は「閉じる前」と書く。</li>
+  <li><strong>接続（読み手）：</strong> 文の空間のベクトル 1 本を、凍結した LLM のトークン 4 個に変える小さなネットワーク。</li>
+  <li><strong>ハブと着地：</strong> ほかのエンコーダ（受け手）の特徴を、同じ画像でハブのエンコーダの特徴へ最小二乗で写し、ハブの写像を通して文の空間に入れる。これを着地と呼ぶ。</li>
+  <li><strong>パラダイム ①〜③：</strong> 11-26 にオーナーが貼った分析の 3 案。① 文しか見ていない LLM と画像の空間を行き来する、② エージェントが自分で語彙を作り直す、③ その場で知覚の技を組む。</li>
+</ul>
+<h3 id="s-4">指標</h3>
+<div class="tbl"><table>
+<thead><tr><th>指標</th><th>何を測るか</th><th>良い向き</th></tr></thead>
+<tbody>
+<tr><td>R@1</td><td>COCO の評価画像 5,000 枚で、5,000 候補から自身の文を 1 位に選ぶ割合</td><td>高い</td></tr>
+<tr><td>FOSCTTM</td><td>真の相手より近い候補の割合（0 が完全、.5 が偶然）</td><td>低い</td></tr>
+<tr><td>mIoU</td><td>クラスごとの領域の重なりの平均（segmentation）</td><td>高い</td></tr>
+<tr><td>PODS</td><td>同じカテゴリの中で個体を探す検索の課題</td><td>高い</td></tr>
+<tr><td><span class="nw">CIDEr-D</span></td><td>生成したキャプションと参照 5 文との一致（×100）</td><td>高い</td></tr>
+<tr><td>VQAv2</td><td>質問応答の正答率</td><td>高い</td></tr>
+<tr><td>AUC</td><td>2 群を点数で分ける度合い（.5 が偶然）</td><td>高い</td></tr>
+</tbody>
+</table></div>
+<p>記録の参照は次の形で書く。(N) と § は RESULTS の結果と節、L は LEDGER（作業の記録）の行、「行 X」は仮説の表の行、Q は FRAME のオーナーへの問い、監査 Dn はドリフト監査の項。(91) 以降の結果は、ほぼすべて第三者の照合を通っていない。</p>
+<h2 id="s-5">一言で</h2>
+<ul>
+  <li><strong>段 1 は 1 つの解に立っている。</strong> ペアなしで最初からはっきり解けるのは DINOv2-B の空間だけで、ほかのエンコーダはその解への付け足しである（(323)(b)）。厳しい設定の水準は、真のペアの写像の約 3 分の 2（R@1 .376〜.454 対 .590〜.717、(313)(c)・(316)(a)）。</li>
+  <li><strong>段 2 の「SteerViT の先」は、今の系譜では測れる形になっていない。</strong> 段 2 で進んだのは、ラベルなしの密な読み（VOC .76）である。SteerViT の評価の側には、今の写像をパッチで読む良い読み手が入っていない。大域の写像をパッチに直接かけた gate は、どの評価でも凍結の CLS より下だった（PODS .287 対 .307）。古い局所の写像（系譜を閉じる前）の gate は上だった（.395〜.404、(450)）。段 2 の密な読み手を評価の側に入れる実装を進めている。</li>
+  <li><strong>段 3（LLM）は数が強いが、前提がオーナーの枠と違う。</strong> 文だけで学習した接続と投影で、どこにもペアを使わない経路（DINOv3）が Karpathy test で CIDEr-D 84.8・84.9 を出した（(446)）。ただし主の数はどれも学習した接続を含み、系譜を閉じた W も学習した線形の生徒である（L2959）。11-10 の主張「W だけで LLM が読める」に当たる学習なしの経路（11-15 の句の橋）は、11-16 から止まっている（Q1）。</li>
+  <li><strong>段 3（ロボット）は、ほぼ系譜を閉じる前の記録で、測った量も見出しより狭い。</strong> 成否判定で測ったのは、成功した回の開閉の向きだった（失敗の回は 1 本）。自己教示が Robometer より上なのは、同じ撮影セッションを含む回だけ（含まないと −.116、L910）。π0.5 は、外のカメラでは正解のマスクの天井に届いている（.349 対 .347、L1157）。残る差は、負で閉じた手首のカメラにある。</li>
+  <li><strong>11-26 の夜の一番の新しい手がかりは「心の目」（(444)）。</strong> 文しか見ていない LLM がなぞなぞを解く直前の状態を、文だけの橋で画像の空間へ戻す。上位 10 枚に答えの物が写る割合は、Phi-4 の層 32 で .826（入れ替え .019）。決め手の対照（なぞなぞの文そのものを文の埋め込みにかける）は、見直しの時点では流し中だった。結果は最後の節に書いた。</li>
+</ul>
+<h2 id="s-6">段ごと</h2>
+<h3 id="1-rosetta-stone-coco">段 1：Rosetta Stone の先と、なぜ COCO か</h3>
+<ul>
+  <li><strong>言えること：</strong> 厳しい設定の写像の水準（上）。キャプションを 1 件も使わない経路（クラス名の一覧 + ラベルなし画像）で、ImageNet-1k .60 前後（(313)(5)。ただし (328)(c) の最良は .55 で、割れている理由は記録に無い）。ペアなしの写像は、画像の中の文字にだまされない（.000〜.002 対 CLIP .608、(274)(a)。付録の水準）。照合の決まりを 4 つに替えても、正しい出発点からの崩れは残る（(447)）。</li>
+  <li><strong>縛るもの：</strong> 独立な解が 1 つしかない。第 1 部の発見（COCO で解いた写像の持ち出し 60/60、未使用の確認用の集合 FRESH3 での 12/12）と「なぜ COCO か」は、閉じる前・FOSCTTM の記録のままで、照合前。今の写像は COCO 以外の行も使うので、60/60 は今の写像では問い直せない。</li>
+  <li><strong>案 A（真の対応は、ペアなしの照合の目的関数にとって不安定な点か）：</strong> 視覚どうしでも、ペアで学習した CLIP の 2 つの塔でも崩れが起きる（(431)(b)、(312)(g)）。「画像と文に固有」はまだ言えない。</li>
+  <li><strong>パラダイム ②：</strong> 検査役の Franca は、自分の空間で最初から解けない（(323)(b)）。第 0 回の結果で検査役を見直す。</li>
+</ul>
+<h3 id="2-steervit">段 2：SteerViT の先（どこを見るか）</h3>
+<ul>
+  <li><strong>言えること：</strong> ラベルなしの密な読み（VOC .76、Cityscapes .38、ADE20K .21）。オーナーの 11-15 の言葉は「attention map自体はよくなるといいが最終目的ではないです」（L2472）。</li>
+  <li><strong>縛るもの：</strong> 段 2 の物差しが mIoU に替わった決定の記録が無い（Q5）。SteerViT との比べは、今の写像では測れる形になっていない（(450)）。ペアなしの SteerViT（ViT の中を言葉で操縦する）は否定された（(435)。見出しの言い過ぎは (449) で訂正）。</li>
+  <li><strong>次：</strong> 段 2 の密な読み手を、SteerViT の評価と PODS の gate に入れる（実装中）。</li>
+</ul>
+<h3 id="3-llm">段 3：LLM との接続</h3>
+<ul>
+  <li><strong>言えること：</strong> 文だけで学習した接続は、投影で上がる。投影は DeCap（ICLR 2023）の手法そのもので、画像のベクトルを、学習用キャプションの文のベクトルの softmax 重みの平均に置き換える（K = 100）。8 つのエンコーダ・4 つの LLM・3 つのハブ・2 つの分割のすべてで +4.2〜+15.3（(436)(443)(446)。(436) の +8.2〜+14.5 は種 0 だけの範囲で、(448) で訂正）。心の目（(444)、対照は最後の節）。</li>
+  <li><strong>縛るもの：</strong> Q1（学習なしの前提）。エンコーダをまたぐ使い回しは、視覚の共有空間でもできる（(369)）。そのため、文の空間に固有の値打ちは「文だけで接続を作る・名前で写像を作る・読み取りを文で足す」に絞られた。ベクトル 1 本を LLM に読ませると、位置・細部で LLM なしの余弦の読みより下（(374)、(393)(a)）。パラダイム ①（前向きの操縦）は弱く（(445)）、③（数え方の最初の形）は否定された（(441)）。</li>
+  <li><strong>見落とし：</strong> ① で文だけの橋を新しく作ったが、11-15 に動いていた直交の文だけの橋（§93.180）を確かめていなかった。</li>
+</ul>
+<h3 id="3-vla">段 3：ロボット・VLA</h3>
+<ul>
+  <li><strong>言えること：</strong> DROID（実ロボットの記録映像）の開閉の向きは言葉で読め、Robometer（ロボットの映像で学習した報酬モデル）と優劣が決まらない（+.037、研究室単位の区間 −.021〜.087）。π0.5（公開の VLA、重みは凍結）では、ペアなしの読み手で物を選んで方策に渡す画像を編集すると、成功率が小さく上がる（+.075 [.037, .114]、L1025。+.022 [+.009, +.036]、L1149）。</li>
+  <li><strong>縛るもの：</strong> 11-23 の基準（シミュレータでの実行は計画しない）、閉じる前の写像、置き場所と許可がオーナー待ち（Q2・Q7）。系譜を閉じた写像での成否判定の読み直しは流し中。</li>
+</ul>
+<h3 id="0-11-10">段 0：11-10 の枠より前の線</h3>
+<p>PR-ACTION・PR-CHANNEL は、この研究の実験の記録（BQ-kit）の外にある、凍結した論題のファイルにだけある。CT-01 は、同じ id のカードが 2 つある（片方は 10-30 に閉じた）。Umwelt は走っていて、11-12 に「新しくない」と答えた（オーナーの返事の記録は無い）。ImageNet-C と書き戻しは、チャットが立てた検証で済み、閉じた。</p>
+<h2 id="s-7">段をまたぐ気づき</h2>
+<ol start="1">
+  <li><strong>数の出どころの偏り。</strong> いちばん高い数は、真のペアの読み手か、言語の教師の塔（SigLIP 2）から来る。「どこにもペアなし」の表は、自己教師のエンコーダだけで別に作る（(440)(446)）。</li>
+  <li><strong>独立に成り立った回数。</strong> 受け手（15 エンコーダ）・ハブ（3 つ）・LLM（4 つ）を足しても、写像の解は 1 つ（(323)(b)）。主張の強さは、足した数ではなく、この 1 つの解の強さで決まる。</li>
+  <li><strong>前提のずれ。</strong> オーナーの枠（11-10）は「W だけ」で、今の数は学習した接続と生徒を含む。どちらで書くかで、段 3 の主の数が替わる（Q1）。</li>
+  <li><strong>照合の状態。</strong> (91) 以降の結果は、ほぼ第三者の照合が無い。(305)〜(369) は見出しだけの照合。外部の査読の束では、照合済みと照合前を分けて示す。</li>
+  <li><strong>振り分けの約束。</strong> 11-17 に「本文 / 付録 / 落とす」の振り分けを出すと約束したが、出していなかった（L3274）。この見直しの後に、オーナーの判断の材料として出す。</li>
+</ol>
+<h2 id="q1-q7">オーナーが決めること（Q1〜Q7）</h2>
+<ol start="1">
+  <li><strong>Q1：</strong> 学習なしの前提を守るか、学習する生徒と接続を認めるか。</li>
+  <li><strong>Q2：</strong> ロボットの成否判定と π0.5 を測り直して段 3 に戻すか、後回しとして残すか。シミュレータ（MuJoCo）で画像を描くだけの検査を許すかを含む。</li>
+  <li><strong>Q3：</strong> 第 1 部の発見と SteerViT の先を、本文に置くか付録に置くか。</li>
+  <li><strong>Q4：</strong> ペアで事前学習された SigLIP 2 を、ハブに使ってよいか。</li>
+  <li><strong>Q5：</strong> 段 2 の主の物差し（segmentation の mIoU か、SteerViT の課題か）。</li>
+  <li><strong>Q6：</strong> 中心の命題を決める回をいつ開くか。11-26 のオーナーの言葉で「見直しの後」と記録した。</li>
+  <li><strong>Q7：</strong> 頭打ちでないロボットのベンチマーク RoboCasa を使うか。</li>
+</ol>
+<h2 id="11-26">次にやること（11-26 の時点）</h2>
+<ol start="1">
+  <li>外部の査読用の束（最初からの全体。ドリフト監査の訂正版を含む）。</li>
+  <li>束の後に、conviction（10 年先の目標と、賞の水準の条件）の候補。</li>
+  <li>流し中：心の目の文の対照（8 本）、数え方の第 2 の形（6 本）、ロボットの読み直し、パラダイム ② の第 0 回、決定性の確認（2 本）、段 2 の密な読み手の gate。</li>
+</ol>
+<h2 id="11-26-2">11-26 の後に分かったこと</h2>
+<p>研究の索引（RESULTS_INDEX）の行と、11-27 の見直し（LOOKBACK_2026-11-27）から写した。</p>
+<ul>
+  <li><strong>心の目の決め手の対照（(452)、11-26 03:20）。</strong> OLMo-2・Phi-4・Qwen3-8B では、なぞなぞを解く途中の状態が、なぞなぞの文そのものでの検索より答えの画像を指した（最も深い層で +.100〜+.197、4 つの画像の写像のすべて）。Phi-4 の層 32 は .826〜.864。Granite だけ逆。独立に解いた系譜の写像でも同じだった（(493)）。ただし ImageNet の 1,000 の細かいクラスでは利点が出ない（Phi-4 .103 対 なぞなぞの文 .104、(458)）。</li>
+  <li><strong>文しか見ていない LLM が、学習した接続なしで画像の物を答える（(508)）。</strong> ImageNet-1k、Phi-4 の種類の問いで、画像 1 枚 .43〜.44（3 枚の平均 .52〜.54、対照 .01〜.03）。真のペア全部の写像に替えた場合の 86〜91 %。「名前を引いているだけではないか」への答えは、まだ半分（一覧つきの名前付けには負ける、(549)）。</li>
+  <li><strong>段 1 のペアなしの解きを直す手（(583)(596)）。</strong> 真のペアの出発点から連鎖（ペアなしの当てはめ直しを繰り返す手順）を回すと、300 組から全部のペアまで、同じ所で終わる（R@1 .246〜.249）。届いていないのは出発点で、行き先は連鎖が保つ（(583)）。独立な解きが一致する対応だけから出発点を作り直すと、COCO で行き先の 96 %（平均 .238 対 .248）、ほかの見方・コーパスでも 95〜99 %（多くは種 0）。解きの大半が外れる DINOv2-G 単独では 77 % にとどまる（(596)）。</li>
+  <li><strong>11-27 の見直しの答え。</strong> 「best paper 級の発見はあったか」に対し、「単独でそこに届く数字は無い。1 本の仕組みでつなげれば届きうる発見が 3 つある」（ペアなしの解きの解剖と直し方、ペアが足すものの切り分け、文しか見ていない LLM が画像の物を答えること）。教師ありの最良との絶対値では、検索・ImageNet のクラス名・質問応答はどれも下で、並ぶのは密な読みだけ。</li>
+</ul>
+<h2 id="s-8">線ごとの記録</h2>
+<p>見直しの本文 4 つを、そのまま載せた。チャットの名前やファイルの場所も記録のまま。</p>
+<details class="deep">
+<summary><span class="dd-kicker">詳しく</span><span class="dd-title">段 1 の線ごとの記録</span><span class="dd-hint">12 の線と前提 1 つ。段の中の食い違いと記録の食い違いを含む</span></summary>
+<div class="dd-body">
+<p><strong>S1 とは。</strong> オーナーの言葉：11-10「rosetta stoneの進化版（＋…なぜCOCOでうまくいくか？）→steervitの進化版→それらの応用…」、11-17「1(rosetta stoneの先)，2 steervit, 3応用？でappendixにはcocoの理論の部分とか…」（FRAME）。凍結した視覚エンコーダの特徴を、凍結した文エンコーダ（Qwen3-Embedding-8B）の空間へ移す線形の写像 1 本を、画像と文のペアなしで作る段。</p>
+<p><strong>いま S1 を縛るもの。</strong> 最初から解けるのは DINOv2-B の空間 1 つで、ほかはその解への付け足し（(323)(b)）。文の山は同じデータセットの別の画像の文で、別の出どころでは弱い（(320)(c)）。第 1 部と「なぜ COCO か」は閉じる前・FOSCTTM の記録のまま。命題を決める回はこの見直しの後（Q6）。</p>
+<p><strong>読み方。</strong></p>
+<ul>
+  <li>写像：上の線形写像。厳しい設定：学習画像自身のキャプションが文の山に無い。真のペアの写像：同じ作り方で対応を教えたもの（ペアあり、参照）。</li>
+  <li>閉じた後：11-20 に系譜を閉じた写像（公開の分割 1 つを全段で使い、評価画像と重なる行を除く；生徒の名前に rel0_closed）。それより前は「閉じる前」。</li>
+  <li>R@1：COCO の評価画像 5,000 枚で、5,000 候補から自身の文を 1 位に選ぶ割合（高いほど良い）。FOSCTTM：真の相手より近い候補の割合（低いほど良い）。</li>
+  <li>自己教師：DINOv2・DINOv3・Franca・iBOT・I-JEPA・MAE。言語の教師：CLIP・SigLIP 2（作り手が画像と文のペアで学習）。</li>
+  <li>読み手：文の空間のベクトルを凍結 LLM へ渡す小さな網。真のペア（ペアあり）・貸した文・文 + ずれ（文に写像のずれの雑音を足す）で学習。</li>
+  <li>〔測〕測定、〔読〕解釈、〔記〕記録の事実。(N)・§＝RESULTS、L＝LEDGER の行、行 X＝仮説の表、Q＝FRAME の問い、監査 Dn＝DRIFT_AUDIT。(91) 以降の結果はほぼすべて第三者の照合なし（LOOKBACK L155）。</li>
+</ul>
+<h3 id="p-pair-free">P-pair-free（前提）：画像と文のペア（対応）を使わずに揃える</h3>
+<ul>
+  <li>状態：in_force（有効）。FRAME の理由は「SigLIP 2 ハブとの関係が未記録（監査 D7）」のまま。</li>
+  <li>分かったこと：
+    <ul>
+      <li>〔記〕写像と文だけの読み手は対応を損失に入れない。閉じる前は段をまたぐと同じ画像の文が山に入りえた（(305)(a)）；閉じた通しと以前の値の差は R@1 で ±.008 以内（行 1-EI）。</li>
+      <li>〔記〕ペアが入る所：真のペアの写像・読み手（参照）；受け手 15 のうち CLIP・SigLIP 2（LOOKBACK L367）；初期の選択に CORE と COCO のラベル（索引 §0）；接続の設定の選択に評価画像（LOOKBACK L368）。「どこにもペアなし」は自己教師の行だけ（(440)）。</li>
+      <li>〔測〕山を DCI・DOCCI・RDCr の文だけにすると .321 / .315（COCO 自身の文の半分 .348 / .378；(320)(c)）。</li>
+    </ul>
+  </li>
+  <li>派生元：オーナーの言葉は FRAME に無い。11-02 18:43 に貼られたレビュー（ペアなし整列を主貢献に）で厳しいペアなしに戻った（L215）。</li>
+  <li>撤回・訂正：(305)(a)「全段で厳しい設定」は言い過ぎ → 系譜を閉じて解消（行 1-EI）。</li>
+  <li>残っている問い：論文の「ペアなし」に、エンコーダの事前学習と選択に使ったラベルを含めるか（Q4）。</li>
+  <li>うまくいけば何ができるようになるか：「どこにもペアなし」の表を、自己教師のエンコーダだけで示せる。</li>
+</ul>
+<h3 id="s1-strict-w-w">S1-strict-W：ペアなしの W の水準（厳しい設定、系譜を閉じた写像、重なり除去）</h3>
+<ul>
+  <li>状態：active（進行中）。いまの主表の土台（FRAME）。</li>
+  <li>分かったこと：〔ペアなし・自己教師・閉じた後〕
+    <ul>
+      <li>〔測〕R@1（分割 1 / 2 / 3）：DINOv2-B .376 / .376 / .381、DINOv2-G .407 / .409 / .399、Franca .408 / .400 / .408、DINOv3 .454 / .457 / .445（(313)(c)）。</li>
+      <li>〔測〕〔ペアあり・参照〕真のペアの写像 .590 / .644 / .624 / .717（同じ順、分割 1）。厳しい ÷ 真のペア .63〜.65（(316)(a)、(321)(h)）。</li>
+      <li>〔測〕自身の文に近い文を山から除いても、無作為に除く対照との差 −.018〜+.011（(321)(a)）。</li>
+      <li>〔測〕最初から解けるのは DINOv2-B の 2 層の空間だけ（R@1 .126〜.200、5 / 5 本）；ほかの空間は 1〜2 本が弱く、iBOT ViT-B/16 は 0 本（(323)(b)）。〔読〕1 つの解と 3 つの付け足し。</li>
+    </ul>
+  </li>
+  <li>派生元：ver49 の外部レビューの最優先の指摘 → 行 1-EI（(305)）。</li>
+  <li>撤回・訂正：(305)「全段で厳しい設定」は言い過ぎ、重なりの除去は SPC だけ → 閉じた通しと以前の値の差は ±.008 以内（行 1-EI）。</li>
+  <li>残っている問い：独立な解が 1 つ；DINO 系以外；山を倍にする上積みは縮む（(329)(1)）；主表の写像は擬似ペアで学習する線形の生徒（Q1）。</li>
+  <li>うまくいけば何ができるようになるか：「ペアなしの写像 1 本でペアありの約 3 分の 2」を漏れの無い条件で言える。</li>
+</ul>
+<h3 id="s1-what-pairs-add">S1-what-pairs-add：ペアが何を足しているかを量で分ける（自分の説明文・候補の袋・一部のペア）</h3>
+<ul>
+  <li>状態：focus（重点）。LOOKBACK の命題の候補 A；命題の回は未開（監査 D6、Q6）。</li>
+  <li>分かったこと：〔閉じた後、DINOv2-B / -G〕
+    <ul>
+      <li>〔測〕厳しい .376 / .407 → 自身の文が山にある（対応なし）.482 / .531 → 真のペア .590 / .644。1 段目は伸びの .48〜.52（(316)）、貸し手 4 本で 56〜65 %（(320)）。</li>
+      <li>〔測〕候補を自身の文を含む無作為の 256 行に限ると .585 / .648；自身の文を外すと 4 行でも .525 / .577（(321)(b)）。</li>
+      <li>〔測〕〔一部ペアあり〕ペアなしの作り方は、同じ数の真のペアを無作為に教えた曲線を超えない（(324)）。ペアなしの写像はペアだけの基準の 4.1〜4.7 % ぶん（(366)）。</li>
+      <li>〔測〕用途ごとの厳しい ÷ 真のペア：検索 64 %、ImageNet-1k のクラス名 78 %、密な読み 90〜93 %、質問応答 99 %（(336)）。</li>
+    </ul>
+  </li>
+  <li>派生元：(313)(a) の割合の曲線（行 1-BD）。</li>
+  <li>撤回・訂正：(314)(b) は (315)(1) で、(313)(a) は (317) で訂正；(322)(1) は (324) で Qwen の近似に限定；換算は (326) の 6〜8 % → (327) の約 5 % → (366)。</li>
+  <li>残っている問い：比は文エンコーダで .40〜.62（LOOKBACK L338）、山の大きさで .47 → .62（(328)）と動く。LOOKBACK 22:21 はこの線を仕組みの節に下げた（L450）。</li>
+  <li>うまくいけば何ができるようになるか：ペアが何に効き何に要らないかを 1 本の目盛りで示せる。</li>
+</ul>
+<h3 id="s1-class-names">S1-class-names：キャプションを使わない経路（クラス名の一覧 + ラベルなし画像）</h3>
+<ul>
+  <li>状態：active（進行中）。LOOKBACK の候補 D（朝の記号）。</li>
+  <li>分かったこと：〔キャプションもペアも無し；DINOv2-B の 2 層の空間 × Qwen〕
+    <ul>
+      <li>〔測〕ImageNet-1k：1 枚ずつ DINOv3 .440（(308)(3)）、自身のまとまりに名前を付ける読みで .603 / .601（(313)(5)）。</li>
+      <li>〔測〕ImageNet-21K の別の 1,000 シンセット：.276 / .259 / .277（偶然 .001）；ImageNet-1k へ .207 / .206 / .209（(323)(a)）。</li>
+      <li>〔測〕1 クラス 1 枚のラベルに届かない（DINOv3 .43 / .55 対 .650；(328)(c)）。名前のない画像 4.8 / 9.1 / 16.7 % で .349 / .325 / .038（(331)）。</li>
+      <li>〔測〕all-mpnet .01〜.09（(323)(a)）；Places365 は解けない（(311)(5)）；LLM が挙げた名前では偶然（(301)）。</li>
+    </ul>
+  </li>
+  <li>派生元：行 1-DL（想像文だけでは内容がずれる、(271)）→ (278) で最初から .14〜.20。</li>
+  <li>撤回・訂正：混入の .279 / .182 / .033 は作り方を通す前の値（(331)）；精密化は良い写像も .39〜.40 に戻す（(303)）。</li>
+  <li>残っている問い：画像の山はクラスごとに集めたもの（LOOKBACK L186）；解ける空間は 1 つ。</li>
+  <li>うまくいけば何ができるようになるか：キャプションの無い分野でも、名前の一覧とラベルなし画像だけで言葉をつなげる。</li>
+</ul>
+<h3 id="s1-part1-coco-carry-1-coco-w-60-60-fresh2-3-borrowed-relay-bridge">S1-part1-coco-carry：第 1 部の発見：COCO の W の持ち出し（60/60）、FRESH2/3 の凍結した確認、借りた経路（Borrowed）、relay・bridge</h3>
+<ul>
+  <li>状態：paused（後回し）。11-12 以降記録なし；Q3。</li>
+  <li>分かったこと：〔閉じる前、FOSCTTM、照合前〕
+    <ul>
+      <li>〔測〕長い説明文の 5 データ × 12 組で、COCO で見つけた経路を持ち出すと 60 / 60 が .25 未満かつデータ内で解くより良い（DCI .029〜.063 対 直接 .097〜.545；§68.6）。〔記〕同じ当てはめの使い回しで独立な 60 回ではない（同）。</li>
+      <li>〔測〕未使用の FRESH3（Recap-DataComp の 20,004 枚）で 1 回：2 つの持ち出し先とも 12 / 12 合格（§86）。</li>
+      <li>〔測〕借りた経路 .0061〜.0073 対 公開版 .354〜.543（DINOv2-G × Qwen3-8B 生成；§93.51）。中継の良さは橋の辺とほぼ同じ（§65.15）。</li>
+    </ul>
+  </li>
+  <li>派生元：オーナー 11-03 12:52「1、3はやっていいよ」と ver15 の提案（timeline_P1）→ §68。</li>
+  <li>撤回・訂正：ST4（使っていない半分で選ぶ手順）の 60 / 60 は取り下げ（L907、§68.6 とは別）；§71 の「目的のずれ」は §71.4 で置き換え；FOSCTTM は写像を甘く見せる（持ち出しの R@1 .03〜.11 対 ペア .11〜.33；L1678）。</li>
+  <li>残っている問い：閉じた写像で FRESH2/3（未使用の確認用の集合）を R@1 で読み直す 1 本を投入（L4959）；60 / 60 は今の写像では問えない（FRAME）。</li>
+  <li>うまくいけば何ができるようになるか：揃いやすいデータで見つけた対応を、揃わないデータへ運べる。</li>
+</ul>
+<h3 id="s1-why-coco-coco">S1-why-coco：なぜ COCO でうまくいくか（かたまりの大きさの偏り）</h3>
+<ul>
+  <li>状態：paused（後回し）。閉じた記録なし；オーナー 11-17「appendixにはcocoの理論」（L3272）；Q3。</li>
+  <li>分かったこと：〔閉じる前、FOSCTTM、主に DINOv2-G × Qwen3-8B〕
+    <ul>
+      <li>〔測〕COCO で項目数をそろえ混ざり方だけ変えると、均等な 80 カテゴリが最悪（ペアありとの差 .150；自然 .071、Zipf で偏らせた 80 は .050；L841）。予測「実効のカテゴリ数が多いほど良い」は外れ。</li>
+      <li>〔読〕同じ大きさのかたまりが多いと入れ替えを見分けられず、大きさの偏りが手がかりになる（結果を見てからの説明、L841）。</li>
+      <li>〔測〕正しく決まる方向は 5,854 項目で 0〜7、8.3 万項目で 73〜74（L841；持ち出し元の大きさも同じ向き、§71.2）。2,927 項目では誤った解が正解と同じ目的の値（.673 対 .678）、残した組の FOSCTTM は .262 対 .013（§93.49）。</li>
+      <li>〔測〕両側をガウス化すると解けない（.199 / .194 / .302 対 基準 .026〜.028；§93.52）。</li>
+    </ul>
+  </li>
+  <li>派生元：同僚の問い（11-06、timeline_P2）→ 仮説 A・I〜I6・M（L800〜L872）。</li>
+  <li>撤回・訂正：11-08 注：「段階的な大きさ」は支持されず、残るのは均等 80 の破綻の率と軽い領域の回し間違い（§93.49）。行 1B（一致のスペクトルで解けるかを当てる）は外れ、M（塊の大きさを k-means で測る）は閉じた。</li>
+  <li>残っている問い：閉じた後の主表とつないでいない；(328) の「山が大きいほど上がる」と同じ説明か。</li>
+  <li>うまくいけば何ができるようになるか：どのデータならペアなしで揃うかを、揃える前に言える。</li>
+</ul>
+<h3 id="s1-cycle-consistency-cycle-consistency">S1-cycle-consistency：cycle consistency</h3>
+<ul>
+  <li>状態：paused（後回し）。閉じた記録なし（監査 D10）。</li>
+  <li>分かったこと：
+    <ul>
+      <li>〔記〕オーナー 11-02 22:59「最初にやっていたのって，rosetta stoneでは荒くしかアライメント取れないのをうまく中間の視覚モデルと中間言語モデルを挟んだことで直したっていうことじゃないの？？（あとcycle consistency）」（timeline_P1）。</li>
+      <li>〔記〕BQ-kit の LEDGER・RESULTS・索引・LOOKBACK・仮説の表で 0 件（照合の行 L4965 を除く）。LEDGER は 11-01 から（DRIFT_AUDIT §5）。</li>
+      <li>〔記〕近い考え：Gemini の H1「往復の写像で DINOv2-B を自分のまま良くする」（L4937）は対照 1 つとして採っただけで、行は無い。</li>
+    </ul>
+  </li>
+  <li>派生元：上のオーナーの発言だけ。</li>
+  <li>撤回・訂正：なし。</li>
+  <li>残っている問い：発言は「最初にやっていたこと」を確かめる形で、指示か回想かが決まらない。10-23〜10-31（BQ-kit の前の試行 EP-05）の記録とチャットは未確認。</li>
+  <li>うまくいけば何ができるようになるか：行きと帰りの写像の一致を、ペアを使わない正しさの検査にできる。</li>
+</ul>
+<h3 id="s1-landing-hub-maiorca-2023-1-ga-1-gg-2-bp-2-bq">S1-landing-hub：着地とハブ：受け手を画像だけでハブの写像へ着地させる（Maiorca ら 2023 の線形の変種；行 1-GA〜1-GG、2-BP、2-BQ）</h3>
+<ul>
+  <li>状態：active（進行中）。11-25〜11-26 の主な投入；今後は主張を変える検査に限る（監査 D8、L4964）。</li>
+  <li>分かったこと：〔文とのペアなし・画像どうしの組は使う・受け手に言語の教師を含む・閉じた後〕
+    <ul>
+      <li>〔測〕着地（同じ画像で受け手の特徴を DINOv2-B の特徴へ最小二乗で写し、その写像を通す）は固定の読み手で自前の写像より上（48 / 48、(426)）、検索では下（R@1 .392 対 自前 .407 など；(380)）。</li>
+      <li>〔測〕共分散をそろえても 18 組中 3 しか上がらず（(413)）、置き場所を合わせると真のペアの読み手で差の .88〜1.00（(418)）。</li>
+      <li>〔測〕自前の写像の入力を上位の主成分に切るだけで、密な読みと文だけの読み手の効きの大部分が出る（DINOv3 の VOC .759 対 .755、SigLIP 2 のキャプションの点 80.5 対 79.8）。真のペアの読み手は一部（87.4 対 91.1；(430)）。</li>
+    </ul>
+  </li>
+  <li>派生元：(373) の受け手の付け方。Maiorca ら 2023 の linear 版（(413)）。</li>
+  <li>撤回・訂正：(420)(423)(424) は (430) で読みを改めた；「読み手は置き場所に特化」は文だけの読み手に言えない（行 1-GB）。</li>
+  <li>残っている問い：値打ちは真のペアの読み手（ペアあり）にだけ残るか；入力を切って解き直すと写像が良くなるか（DINOv3 +.050；(439)）。</li>
+  <li>うまくいけば何ができるようになるか：新しい凍結エンコーダを、画像数千枚だけで既存の読み手につなげる。</li>
+</ul>
+<h3 id="s1-sg2-hub-siglip-2-1-ge">S1-sg2-hub：SigLIP 2 をハブにする（行 1-GE）</h3>
+<ul>
+  <li>状態：owner_question（Q4）。SigLIP 2 は作り手がペアで学習した塔（(440)、監査 D7）。</li>
+  <li>分かったこと：〔言語の教師の塔；写像と文だけの読み手はペアなし；真のペアの読み手はペアあり〕
+    <ul>
+      <li>〔測〕SigLIP 2 の自前の写像をハブにすると真のペアの読み手 96.0・97.5（DINOv2-B ハブ 85.1・83.9；キャプションの点 CIDEr-D、(427)）；ほかの 3 LLM で 95.2〜99.7、文 + ずれ 81.6〜85.1（(440)）。</li>
+      <li>〔測〕DINOv3 ハブでも最良の入力は SigLIP 2 の着地版（90.5・89.5 対 DINOv3 自前 86.1・84.9；(437)）。</li>
+      <li>〔測〕密な読み：DINOv3 → SigLIP 2 で VOC .780・ADE20K .236・Context .384・COCO-Stuff .256（(423)）。</li>
+      <li>〔読〕「どこにもペアなし」は自己教師の行だけ（(440)）。</li>
+    </ul>
+  </li>
+  <li>派生元：行 1-GE（11-25 23:51、親は「ハブの選び方」）。</li>
+  <li>撤回・訂正：(423) は (430) の主成分の見立てで読み直す対象。</li>
+  <li>残っている問い：SigLIP 2 の自前の写像も DINOv2-B の解からの付け足し（(326)(b)、LOOKBACK L367）。ラベルを付けて入れるか（Q4）。</li>
+  <li>うまくいけば何ができるようになるか：強いエンコーダを入口にして、受け手の読みを一段上げられる。</li>
+</ul>
+<h3 id="s1-proposal-a-instability-a-1-gg">S1-proposal-A-instability：真の対応は、ペアなしの照合の目的関数にとって不安定な点か（貼られた分析の案 A；行 1-GG）</h3>
+<ul>
+  <li>状態：active（進行中）。オーナー 11-26「以下はどうなの？？」。</li>
+  <li>分かったこと：
+    <ul>
+      <li>〔測〕999 クラスで、入れ替えのほうが目的関数の高いクラス：同じモダリティは別の項目で数えても 0〜9。画像と文 654、ペアで学習した CLIP の 2 つの塔でも 414（(428)、(316)(c)）。</li>
+      <li>〔測〕正解からの崩れ：画像と文の精密化は、ラベルで作った良い写像も ImageNet-1k の正答率 .39〜.40 へ戻す（DINOv3 の空間 .82 → .41；(303)）。CLIP の 2 つの塔も .710 → .621 / .622（(312)(g)）。視覚どうしの貸し借りも正しい着地から 1 回目で下がる（診断の余弦 SigLIP 2 .812 → .773、DINOv3 .879 → .811；(431)(b)）。</li>
+      <li>〔読〕クラスの水準の構造は同じモダリティで剛体。1 件ずつ当てはめ直す動きは同じモダリティでも崩れる。尺度が違い、大きさは比べられない（(431)）。</li>
+    </ul>
+  </li>
+  <li>派生元：行 1-GG：(303)(316)(318)(248)。</li>
+  <li>撤回・訂正：(431) の初版は尺度の違う数を並べていた（同時刻に訂正）。</li>
+  <li>残っている問い：照合の決まり（近傍の偏りを補正する CSLS、相互最近傍、柔らかい割り当て）を替えても崩れるか（流し中、L4951）；行空間の外の成分を消すと止まるか（未着手）。</li>
+  <li>うまくいけば何ができるようになるか：ペアなしの照合が真の対応で止まらない理由を、画像と文の性質として示せる。</li>
+</ul>
+<h3 id="s1-paradigm2-rsi-3-gc">S1-paradigm2-rsi：エージェントが自分で語彙を作り直すループ（パラダイム ②；行 3-GC）</h3>
+<ul>
+  <li>状態：active（進行中）。オーナー 11-26「以下のやつも試すといいかもね．→GPUどんどん使っていきましょう．」</li>
+  <li>分かったこと：
+    <ul>
+      <li>〔記〕結果なし。第 0 回の 2 つの解き（DINOv2-B、Franca）が流れ中（FRAME、L4949）。</li>
+      <li>〔記〕手順：2 つのエンコーダの読みが一致しない画像の塊を見つけ、塊の近くの文から文だけの LLM が新しい名前を挙げ、支持の無い名前を捨てて解き直す（行 3-GC）。</li>
+      <li>〔測〕出発点：LLM が自分で挙げた語（ImageNet のクラス名の 4〜14 % しか覆わない）では ImageNet-1k .04〜.10（行 3-GC、(303)）。最初から解くとすべて偶然（(301)）。</li>
+    </ul>
+  </li>
+  <li>派生元：別の会話の 3 つのパラダイムの ②（L4943）。</li>
+  <li>撤回・訂正：なし（結果なし）。投入の誤り 2 件（手順のつなぎ方、Franca の埋め込みの欠け；L4947、L4949）。</li>
+  <li>残っている問い：予測「3〜5 回で .30 以上へ単調に」対 対抗「冷えた出発は破れない」（行 3-GC）。検査役の Franca 自身の空間は最初からほぼ解けない（(323)(b)）。</li>
+  <li>うまくいけば何ができるようになるか：語彙表もキャプションもペアも無しに、エージェントが自分で名前を集めて写像を育てられる。</li>
+</ul>
+<h3 id="s1-typographic-robustness">S1-typographic-robustness：画像に書かれた文字にだまされない性質</h3>
+<ul>
+  <li>状態：paused（後回し）。11-20 のオーナーの発言で付録へ（FRAME）。</li>
+  <li>分かったこと：〔閉じる前の写像、ペアなし・自己教師；比べる相手は言語の教師〕
+    <ul>
+      <li>〔測〕ImageNet-1k に別のクラス名を書くと、ペアなしの写像 8 本がその名を答える割合は .000〜.002。SigLIP 2 .334、CLIP L/14 .608（(274)(a)）。</li>
+      <li>〔測〕文字を短辺の 6 / 12 / 20 % にすると CIFAR-100 で SigLIP 2 .625 / .789 / .904、CLIP .800 / .842 / .903、DINOv3 の写像 .007 / .010 / .027（(274)(b)）。</li>
+      <li>〔測〕性質は画像の塔にある：画像の塔だけ替えると、CLIP・SigLIP 2 は名前が当てはめのキャプションに 0 回でも .04〜.27 引かれ、DINOv2 は引かれない（行 1-DT、(302)(h)）。背景の近道には強くない（Waterbirds；(303)(c)）。</li>
+    </ul>
+  </li>
+  <li>派生元：行 1-DJ・1-DT・1-DW（11-20）。</li>
+  <li>撤回・訂正：なし。</li>
+  <li>残っている問い：閉じた写像で測り直していない。手柄は自己教師のエンコーダで、写像の手柄ではない（L4133 の返事）。</li>
+  <li>うまくいけば何ができるようになるか：画像の中の文字にだまされない言葉の口を、ペアなしで付けられる（付録の 1 段落）。</li>
+</ul>
+<h3 id="s1-core-two-encoders-2-core-v5-21-23">S1-core-two-encoders：2 つのエンコーダを並べた core（v5 デッキの 21〜23 枚目）</h3>
+<ul>
+  <li>状態：paused（後回し）。11-14 に 5 コーパスの連鎖へ置き換わり、閉じた記録は無い（FRAME）。</li>
+  <li>分かったこと：〔閉じる前、128 次元での FOSCTTM、ペアなし・自己教師 2 つ〕
+    <ul>
+      <li>〔測〕DINOv2-G の平均 + Franca の CLS を並べて解くと DCI .014 / .015 / .014、DOCCI .003 / .003 / .003、SPC .020 / .031 / .028。単独で 3 コーパスとも解けるものは無い（§93.86）。</li>
+      <li>〔測〕選ぶのに使っていない 9 コーパスで .05 未満が 17 / 27（単独は各 3 / 27；§93.88）。</li>
+      <li>〔記〕並べた空間の形は今の最初の段に残る（DINOv2-B とその 12 層目のクラストークン、512 方向；行 1-DY）。</li>
+    </ul>
+  </li>
+  <li>派生元：視覚 4 種の組み合わせを試した回（§93.86、11-12）→ 11-13 に COCO の写像の候補（L1995）→ 11-14 に連鎖へ（§93.176〜§93.178）。</li>
+  <li>撤回・訂正：§93.88 は「開発側の持ち出しで、最終確認ではない」。ver45 のレビュー：3 シードは同じコーパスの反復、旧 full-space の値との差を改善量と同一視しない（incoming_2026-11-12 の REVIEW_ja.md L47）。</li>
+  <li>残っている問い：閉じた条件で「COCO なしで難しいコーパスが解ける」を測り直していない；なぜ並べると解けるかは未測定（§93.86）。</li>
+  <li>うまくいけば何ができるようになるか：COCO に頼らずに、長い説明文のコーパスでもペアなしで解ける。</li>
+</ul>
+<h3 id="s-9">段の中の食い違い</h3>
+<ol start="1">
+  <li>独立な解は 1 つ（S1-strict-W、(323)(b)）。S1-landing-hub と S1-sg2-hub はその付け足しを使い回すので、受け手が増えても独立に成り立った回数は増えない（LOOKBACK L367）。</li>
+  <li>S1-paradigm2-rsi の検査は「独立に解いた 2 つの写像の一致」。だが Franca 自身の空間は最初からほぼ解けず（1 / 5 本が R@1 .066；(323)(b)）、LLM が挙げた語では偶然（(301)）。</li>
+  <li>S1-proposal-A は画像と文に固有の不安定さを問うが、崩れは視覚どうし（(431)(b)）とペアで学習した CLIP の塔（(312)(g)）でも起きる。固有と言えるのは、いまは入れ替えの数（(428)）だけ。</li>
+  <li>S1-core-two-encoders（COCO なしで解ける）と S1-part1-coco-carry（COCO から運んで救う）は同じ問題への 2 つの答え。どちらも閉じる前の FOSCTTM で、今の条件では問い直していない。</li>
+  <li>S1-why-coco の説明（データとかたまりの大きさ）は閉じる前のもの。(328)（山が大きいほど上がる）と向きは合うが、同じ説明として試していない。</li>
+  <li>S1-sg2-hub・S1-landing-hub の最高値は真のペアの読み手か言語の教師の塔から来る（(427)(430)(440)）。S1-what-pairs-add の目盛りと同じ表に並べると両端が混ざる（Q4）。</li>
+  <li>S1-typographic-robustness は、ペアなしが明確に勝る唯一の用途とされる（LOOKBACK L206）のに付録。手柄はエンコーダにあり（(302)(h)）、背景の近道では負ける（(303)(c)）。</li>
+  <li>着地の効きのうち文だけの読み手と密な読みの分は、別のエンコーダも共通の画像も無しで出る（(430)(432)）。「ハブ」の値打ちは主に真のペアの読み手（ペアあり）に残る。</li>
+</ol>
+<h3 id="s-10">記録の食い違い</h3>
+<ol start="1">
+  <li>(428) は「CLIP の 2 つの塔の整列 .710 → .621 はまだ見つけていない」と書く。(312)(g) に .710 → .621 / .622 があり、LOOKBACK L92 も引く。</li>
+  <li>LOOKBACK L60 は、近い文の除去で差「−.018〜+.008」、9 割を除いて「−.03〜.04」。(321)(a) は「−.018〜+.011」「−.03〜.05」（LOOKBACK L294 も −.018〜+.011）。</li>
+  <li>LOOKBACK L130「999 クラス中 650」は、(310)(2)・(316)(c) の 654 の丸め。</li>
+  <li>パラダイム ② の 2 つ目の解：行 3-GC は DINOv2-G、FRAME と Codex への指示書は Franca。LEDGER は L4947 で DINOv2-G の解を入れ直し、L4949 で Franca を足した。DINOv2-G の解が続くかの記録なし。</li>
+  <li>FRAME の P-pair-free は「SigLIP 2 との関係が未記録」のまま。(440)（11-26 01:44）が範囲を記録し、S1-sg2-hub は (440) を引く。</li>
+  <li>FRAME の S1-typographic-robustness「11-20 にオーナーが付録と決めた」。記録の言葉は「injectionとかはあまりアプリとしてはよくないです．（appendixレベルかな）」（L4133）で、決定の形ではない。</li>
+  <li>FRAME の S1-proposal-A「(428)：同じモダリティでは崩れない」。(428) が数えたのは入れ替えの数。崩れは (431)(b) が測り、同じモダリティでも起きた。</li>
+  <li>FRAME の S1-landing-hub「着地の利得の多くは主成分の切りで説明がつく」。(430) は密な読みと文だけの読み手に限り、真のペアの読み手は一部（87.4 対 91.1）、DINOv3 の Cityscapes は残る（.387 対 .427）。</li>
+  <li>FRAME の S1-core-two-encoders「SPC .028」は 3 シード .020 / .031 / .028 の 1 つ（§93.86、ver45 のレビューの表）。</li>
+  <li>FRAME の S1-part1-coco-carry は指標を替えた理由を初版で L1678、照合版で L1688 と引く。理由は L1678、L1688 は結論。</li>
+  <li>LOOKBACK の候補の記号は朝の §4 と 20:40 以降の表で付け替わる（朝は A＝ペアが足すもの・D＝名前の一覧、後は C＝ペアが足すもの・D＝部品を別々に作る）。FRAME の「候補 A」「候補 D」は朝の記号。</li>
+  <li>クラス名だけの最良：(313)(5) は DINOv3 のまとまりの読み .603 / .601、(328)(c) の「最良」は .55（LOOKBACK も L124 で .49〜.60、L31 で .49〜.55）。.603 の写像が外れた理由の記載なし。要確認。</li>
+  <li>timeline_P2 L78「mass-spectrum の説明は当たり（L841、L868）」。§93.49 の 11-08 注は「段階的」を支持されないとし、L868 も「偏りは一様には助けない」。</li>
+  <li>§68.6（60 / 60）と §86（FRESH3）は索引で「照合前」のまま。(305)〜(369) は「照合前（見出しのみ）」。</li>
+</ol>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">閉じる</a></p>
+</div>
+</details>
+<details class="deep">
+<summary><span class="dd-kicker">詳しく</span><span class="dd-title">段 2 と段 0 の線ごとの記録</span><span class="dd-hint">段 2 の 4 線と段 0 の 5 線</span></summary>
+<div class="dd-body">
+<p>2026-11-26、FRAME.json の線ごと。数値は記録から写した（丸め直しなし）。</p>
+<p><strong>言葉と印</strong></p>
+<ul>
+  <li>写像：凍結した視覚エンコーダの出力を、凍結した文の埋め込み（Qwen3-Embedding-8B）の空間へ写す線形の写像 1 本。</li>
+  <li>【ペアなし】画像と文の対応を使わない／【ペアあり】使う。SteerViT（arXiv 2604.02327）は DINOv2-B に約 21M の交差注意を足し、2.28M 組の画像と文で学習した【ペアあり】。</li>
+  <li>【自己教師】文で学習していないエンコーダ（DINOv2・DINOv3・Franca）／【言語教師】ペアで学習したもの（CLIP・SigLIP 2）。</li>
+  <li>【旧系譜】11-20 に系譜を閉じる前の写像（段ごとに分割が違い、自分のキャプションが別の段の文の山にあった可能性）／【閉系譜】全段で 1 つの公開の分割を使い、評価画像と重なる行を除いた写像（<code>student/su_*_rel0_closed_s3_*</code>）。厳しい設定＝自分のキャプションが文の山に無い設定。</li>
+  <li>【ラベルなし読み】ラベルを使わない読み手（採点だけ使うものを含む）／【ラベル読み】ラベルで当てはめた読み手（線形プローブなど）。</li>
+  <li>(N)＝RESULTS の結果の塊、§＝RESULTS の節、L＝LEDGER の行、SH＝仮説の表の行。「記録の読み」は測った値ではなく記録の解釈。</li>
+</ul>
+<h3 id="2-steervit-2">段 2：SteerViT の先（どこを見るか）</h3>
+<p>オーナー（FRAME、11-18）：「ん？VLAの方向も論文いいれるよね？1,2,3それぞれがなんの部分かは覚えていますか？」。記録された受け取りは「step 2 = the address / SteerViT line」（L3562）。線の中に 11-15「attention map自体はよくなるといいが最終目的ではないです」（L2472）。</p>
+<p>いまの制約：閉系譜の写像で SteerViT の評価を 1 つも測り直していない。受け取ったキットの読み手が閉系譜の写像（写像の後で正規化した印つき）を拒むので、こちらの読み込み口を Codex が実装中（(441)、L4957、FRAME）。主に測る量は、決めた記録の無いまま密な読みの mIoU になった（L3249）。どちらを主にするかは FRAME の問い Q5 でオーナー待ち。</p>
+<h3 id="s2-steervit-remeasure-steervit-core-mosaic-pods-genecis-mvtec-visa">S2-steervit-remeasure：SteerViT との比較を、いまの写像とラベルなしの密な読み手で測り直す（CORE / MOSAIC / PODS / GeneCIS / MVTec・VisA）</h3>
+<ul>
+  <li>状態：active。閉系譜での比較が 0 件で、測り直しの入り口を実装中（FRAME）。</li>
+  <li>分かったこと（こちらは【旧系譜・ペアなし・自己教師】、SteerViT は【ペアあり】）：
+    <ul>
+      <li>こちらが上：PODS（同じカテゴリの中の個体の検索、PR-AUC、【ラベルなし読み】）DINOv2-B / G .422 / .480 対 .355（ゲート .6 で .379）；GeneCIS（条件つきの検索、DINOv2-G）focus_object .284 対 .247 / .237、change_object .323 対 .198 / .216（§62.2・§62.6）。MOSAIC（語ごとのパッチの熱地図）5 回の引きで B / G .665 ± .005 / .682 ± .002 対 .647 ± .005（§93.151、別のチャットの実行）。</li>
+      <li>SteerViT が上：CORE .964 対 .803 / .849；ADE20k の物体ごとの分割 44.3（.6 で 46.4）対 39.5；VisA PRO 78.7（78.8）対 62.5（§62.2・§62.4）；記述文の PODS .634 対 .41〜.44（§93.49）。</li>
+      <li>11-20（局所の写像なしの旧系譜、SteerViT の行なし）：厳しい設定の PODS .243 / .276 対 文なしの CLS .279（(302)(b)）。MVTec AD は未実施（§62.3）。</li>
+    </ul>
+  </li>
+  <li>派生元：オーナー 11-02 の指示（元論文のベンチマークでの比較は必須、付録に；L243）、11-18 の段 2（L3562）、監査 D5。</li>
+  <li>撤回・訂正：MOSAIC の「SteerViT 64.0 が上」（§62.2）は 224 px の私たちの設定の誤りとして §93.49 で置き換え、§93.151 で 5 回の値へ（DINOv2-B の区間が 0 を外れるのは 3 / 5）。CORE の .59〜.63 を .803 / .849 に訂正（§62.4）、11-15 に的から外した（検出器だけで .958、L2469）。</li>
+  <li>残っている問い：閉系譜で PODS・GeneCIS・異常の領域・プローブを同じ手順で測った値；厳しい設定で PODS が文なしの CLS を超えるか；Q5。</li>
+  <li>うまくいけば何ができるようになるか：ペア 0 組の写像 1 本が、2.28M 組で学習した SteerViT に使い道で並ぶか上回ると、閉系譜で書ける。</li>
+</ul>
+<h3 id="s2-dense-miou-segmentation-miou">S2-dense-miou：ラベルなしの密な読み（segmentation の mIoU）</h3>
+<ul>
+  <li>状態：active。測る量が mIoU に替わった決定の記録が無い（L3249 が最初、監査 D5）。</li>
+  <li>分かったこと（【ペアなし・自己教師 DINOv2-B・ラベルなし読み】。mIoU＝クラスごとの領域の重なりの平均、順は ADE20K / Cityscapes / Context-59 / COCO-Stuff / VOC12）：
+    <ul>
+      <li>【閉系譜】厳しい設定 .209 / .375 / .357 / .222 / .762（分割 1、(313)）。5 セット平均は 厳しい .385 → 自身の文あり .401 → 真のペア .401 で頭打ち（(320)(2)）。</li>
+      <li>【旧系譜】組み合わせ 22.5 / 41.5 / 37.8 / 24.1 / 82.9（4 セットを見て選んだ）、【ペアあり】の公表値 dino.txt 20.6 / 32.1 / 30.9 / 20.9 / 62.1、Talk2DINO 21.1 / 36.6 / 39.8 / 28.1 / 87.1（(193)）。</li>
+      <li>足りないのは名指し：注釈のクラス一覧を与えると ADE20K .212 → .397（(313)(e)）。【ラベル読み】の 2 層の読み出しの 57〜82 %（(321)(e)）。</li>
+      <li>着地（DINOv3・DINOv2-G・Franca を画像だけで DINOv2-B の特徴へ写す、行 2-BQ）の大域の写像は 15 / 15 で自前より上（+.005〜+.088、(420)）が、大部分は入力を上位の主成分に絞るだけで出る（DINOv3 の VOC .759 対 .755、(430)）。</li>
+    </ul>
+  </li>
+  <li>派生元：11-12 の調査「文で学習していないエンコーダ + ペアなしの写像での密な読みは先行研究なし」（§93.77、L1401）。読み手は (279) の文脈つきの的（VOC .655 → .794）。</li>
+  <li>撤回・訂正：(390)：ラベルが効くとした結果（(330)〜(352)、(384)）は弱い基準との比較。ラベルなしの読み手に対し、ラベルの無いクラスは 20 条件中 19 で下（−.270〜−.014）、あるクラスは 20 / 20 で上（+.092〜+.320）。(305)(3)：エンコーダの重みつきの和は重みが注釈のある画素に依存。(430) が (420) の読みを改めた。閉系譜で VOC12 −.032、原因は未確認（(308)・(309)）。</li>
+  <li>残っている問い：Q5。閉系譜での局所の写像つきの組み合わせ・エンコーダの和（記録なし）。文と対のデータが無い領域での密な読み（LOOKBACK §5）。</li>
+  <li>うまくいけば何ができるようになるか：文を見たことのないエンコーダに、ペア 0 組で領域の名前付けを付けられる。</li>
+</ul>
+<h3 id="s2-borrowed-queries-pods-genecis-borrowed-queries">S2-borrowed-queries：言葉で注目の領域を選ぶ読み（PODS・GeneCIS など；監査の「Borrowed Queries」）</h3>
+<ul>
+  <li>状態：paused。言葉で領域を選ぶ読みは 11-20 が最後（旧系譜）。測り直しは S2-steervit-remeasure へ（FRAME）。</li>
+  <li>分かったこと（【旧系譜・ペアなし・自己教師・ラベルなし読み】、3 つの値は Franca / DINOv2-G / DINOv2-B）：
+    <ul>
+      <li>PODS の R@1：ペアなし＋局所の補正 .689 / .766 / .718、文なしの CLS .625 / .650 / .601、【ペアあり】＋同じ補正 .699 / .756 / .707；参照を入れ替えると入れ替え先を返す .686 / .760 / .713。記録の読みは「局所の補正が効き、ペアの有無は効かない」（§54.4）。</li>
+      <li>語だけで切り替え：両方正解 .301（DINOv2-G）、語を入れ替え .000（§54.5）。EgoObjects v3 .176 対 SteerViT .103（§65.5）。</li>
+      <li>11-20：クラス名だけの写像の PODS .337 / .361 は自身の文ありの写像 .338 / .374 と並び、厳しい設定は .243 / .276（(302)(b)）。</li>
+      <li>否定：対比の門（その語が他の語より強く主張するパッチだけを集める重み）は PODS を .036〜.039 下げる（L1219）。</li>
+    </ul>
+  </li>
+  <li>派生元：10-30 に受け取った問い合わせのキット（RESULTS §1 の見出し「Borrowed Queries」）。</li>
+  <li>撤回・訂正：§57.3（§55 の「背景の手がかりは効かない」を撤回、「同じ水準」→「差を検出できない」、評価の組の不備）。§65.5（EgoObjects v2 の正解の 91 % に参照の別の物が写る → v3）。</li>
+  <li>残っている問い：閉系譜でも語で個体を選べるか；「厳しい写像は細かい名詞の区別を失う」という対抗（(302)(b)）の検査。</li>
+  <li>うまくいけば何ができるようになるか：ペアなしの写像だけで、比べる物を語で選び、参照画像の個体を探せる。</li>
+</ul>
+<h3 id="s2-pf-steervit-steervit-vit-3-ga">S2-pf-steervit：ペアなしの SteerViT：ViT の中を言葉で操縦する（パラダイム ①；行 3-GA）</h3>
+<ul>
+  <li>状態：paused。(435) で否定。否定は止める理由ではない（オーナー 11-19）が、どこを見るかは S2-steervit-remeasure で続ける（FRAME）。</li>
+  <li>分かったこと（(435)：学習 0 歩・【ペアなし】、操縦の腕だけ【閉系譜】、【自己教師】DINOv2-B、採点は【ラベル読み】の線形プローブ）：
+    <ul>
+      <li>文の問いを写像の擬似逆で DINOv2-B の空間に戻し、中間の層で使う。Waterbirds の最悪の群：凍結の CLS .845 に対し .653 / .678 / .657（注意・層 4、注意・層 8、残差・層 8）、別の物の問いの対照 .699 / .735 / .713。ImageWoof .943 / .949 / .923（凍結 .959）、Stanford Cars .824 / .826 / .803（.897）。</li>
+      <li>どれも凍結の CLS より下。正しい問いが対照より上の腕もある：ImageWoof 注意（.943 対 .942、.949 対 .943）、Cars 残差（.803 対 .787）。</li>
+      <li>参考（別の表）：SteerViT（操縦あり）の Waterbirds 最悪の群 79.4（§62.2）。</li>
+      <li>記録の読み：擬似逆で戻した向きは、中間の層では物の見え方の向きではない。</li>
+    </ul>
+  </li>
+  <li>派生元：オーナーが貼った分析のパラダイム ①（11-26「以下のやつも試すといいかもね．→GPUどんどん使っていきましょう．」、L4943）→ 行 3-GA（SH L616）。</li>
+  <li>撤回・訂正：(441)：gate（最後の層の特徴に写像を後から当てる読み）の列 .851 / .945 / .860 は古い局所の写像の値。結論は変わらない。</li>
+  <li>残っている問い：閉系譜での gate（未測定）；単純な擬似逆以外の戻し方。</li>
+  <li>うまくいけば何ができるようになるか：学習 0 歩・ペア 0 組で、言葉で ViT の見方そのものを変えられる。</li>
+</ul>
+<h3 id="0-11-10-2">段 0：11-10 の枠より前に承認された線（どの段に置くかは未整理）</h3>
+<p>FRAME の S0 にオーナーの言葉は無い。BQ-kit の外では、10-25 にオーナーが「提示された推奨順（1 → 2 → 3 → 4）を承認します」と言った（監査 timeline_P1 の 10-25 20:28、メインの自動メモ prh-next-wave-2026-10.md L190）。1・2 は EP-05 の再評価（10-26 に実行）、3 が PR-ACTION、4 が CT-01（自然の鍵）と PR-CHANNEL（timeline_P1 の同じ行、自動メモ L188）。</p>
+<p>いまの制約：3 本は BQ-kit に記録が無く、出どころは別の波（prh-next、10-18〜19）の凍結した仮説と BQ-kit の外の記録だけ。Umwelt はオーナーの返事が無い。ImageNet-C と書き戻しは旧系譜のまま閉じた。どれも置く段が決まっていない。</p>
+<h3 id="s0-pr-action-10-25-3-pr-action">S0-pr-action：10-25 に承認した順番の 3（PR-ACTION）</h3>
+<ul>
+  <li>状態：paused。閉じた記録が無い（監査 D10）。</li>
+  <li>分かったこと：
+    <ul>
+      <li>BQ-kit の LEDGER・RESULTS・索引・SH・LOOKBACK で 0 件（11-26 の L4965 を除く）。測った値：未確認。</li>
+      <li>中身（BQ-kit の外、10-19 に凍結した仮説の文書 <code>~/tmp/theme-search-prh-next-20261018/theses/PR-ACTION.md</code>）：独立に学習した凍結エンコーダは、制御された世界の「動作が変えられる部分」で線形の写像 1 つまで一致し、その写像は各側の動作つきの動きから、ペアのフレームなしに決まる。</li>
+      <li>10-25 の段取り「PR-ACTION oracle -&gt; self-tilt -&gt; small contact env」（自動メモ L188）。</li>
+    </ul>
+  </li>
+  <li>派生元：prh-next の波で凍結した仮説 3 本の 1 つ（自動メモ L184）、10-25 の順番 3。</li>
+  <li>撤回・訂正：なし（見つからず）。</li>
+  <li>残っている問い：始めなかった理由の記録が無い；段 3（ロボット）との重なり。</li>
+  <li>うまくいけば何ができるようになるか：動作の法則を鍵に、ペア 0 組で凍結エンコーダどうしの写像を決められる。</li>
+</ul>
+<h3 id="s0-ct-01-10-25-4-ct-01">S0-ct-01：10-25 に承認した順番の 4（CT-01）</h3>
+<ul>
+  <li>状態：paused。閉じた記録が無い（監査 D10）。</li>
+  <li>分かったこと：
+    <ul>
+      <li>BQ-kit で 0 件。順番の 4 は「pilot:CT-01 with natural condition keys vs PSA (2404.01595)」（自動メモ L188）で、実行の記録は見つからない。</li>
+      <li>同じ名前のカード (a) <code>pilots/CT-01</code>（BQ-kit の外、10-18 のメモ：撮影地と記事の分布域という各側に自由に付く鍵で、個々のペアなしに鳥の種を名付ける）：自動メモ L182「CT-01 done (species geometry nearly absent even with all pairs)」。数値：未確認（手元に結果のファイルなし）。</li>
+      <li>別のカード (b) <code>pilots/prh-next_CT-01</code>（学習の途中の系譜どうしをそろえる）：そのフォルダの LEDGER の最後の行「2026-10-30 closeout: H1/H2 refuted with exact-row 3-seed reruns」（H1・H2 はそのカードの仮説）、自動メモ L213「closed as refuted (H1, H2) but NOT audited」。</li>
+    </ul>
+  </li>
+  <li>派生元：(a) を自然の鍵と PSA（傾向スコアでそろえる先行研究）で測り直す、という 10-25 のレビューの案。</li>
+  <li>撤回・訂正：なし（(b) は閉じたが別のカード）。</li>
+  <li>残っている問い：(b) の 10-26〜30 の実行を順番の 4 として走らせたのか（記録なし）；(a) の後続を走らせるか。</li>
+  <li>うまくいけば何ができるようになるか：自由に付く鍵だけで、個々のペアなしに細かい種を名付けられる。</li>
+</ul>
+<h3 id="s0-pr-channel-10-25-4-pr-channel">S0-pr-channel：10-25 に承認した順番の 4（PR-CHANNEL）</h3>
+<ul>
+  <li>状態：paused。閉じた記録が無い（監査 D10）。</li>
+  <li>分かったこと：
+    <ul>
+      <li>BQ-kit で 0 件（L4965 を除く）。測った値：未確認。</li>
+      <li>中身（凍結した仮説の文書 <code>theses/PR-CHANNEL.md</code>、10-19）：画像を固定して書き手だけを替えると（COCO のキャプション 対 Localized Narratives）、どの視覚の目的関数（自己蒸留・マスク再構成・潜在予測）が言語と揃うかの順位が入れ替わる。</li>
+      <li>段取り「PR-CHANNEL minimal matched-channel」（自動メモ L188）。凍結のときの注記「needs caption-naive lineage, mpnet saw COCO captions」（同 L184）。</li>
+    </ul>
+  </li>
+  <li>派生元：prh-next の波の凍結した仮説、10-25 の順番 4。</li>
+  <li>撤回・訂正：なし（見つからず）。</li>
+  <li>残っている問い：BQ-kit の別の書き手だけの文の山の測定（(313)(i)、(321)(9)）は、視覚の目的関数との交互作用を測っていない（私の照合）。</li>
+  <li>うまくいけば何ができるようになるか：言語と揃うかは、エンコーダの組ではなく、書き手が何を書くかとの重なりで決まると示せる。</li>
+</ul>
+<h3 id="s0-umwelt-umwelt">S0-umwelt：Umwelt</h3>
+<ul>
+  <li>状態：paused。11-12 に答えたがオーナーの返事の記録が無い；オーナー起点なので閉じずに残す（FRAME）。</li>
+  <li>分かったこと（§93.87、11-12。【旧系譜・自己教師】2 つのエンコーダを、ラベルなしの画像だけで「互いに予測できる部分（共有）」と「残り（固有）」に分けた。診断は【ペアあり】、解法は【ペアなし】）：
+    <ul>
+      <li>固有の部分は分散の 25〜60 %、文との CKA（表現の似かたの指標）.09〜.12（全体 .52〜.69）。</li>
+      <li>DINOv2-G + Franca の CLS の共有の部分だけで DCI .014 / .012 / .012、DOCCI .199 / .005 / .003（FOSCTTM：正しい相手より近い偽の相手の割合、0 が完全、.5 が偶然）；固有だけでは 12 回とも .49〜.51。上がり幅は互いを予測しにくい組ほど大きい（順位相関 −.83 / −.77 / −.71）。</li>
+      <li>記録の読み：合意の説明が合い、相補（the merging of Umwelten）は合わない（L1590）；「言語は視覚モデルが一致する部分を読む」は新しくない（Chen and Bonner 2025 ほか、L1597）。</li>
+    </ul>
+  </li>
+  <li>派生元：オーナー 11-12 の問い（「Umweltの抽出（診断）」から「Umweltの合体（機能合成）」へ、L1575）。語の初出は 11-01 のレビュアーのメモ（<code>incoming_2026-11-01/strategy_ja.md</code> の Umwelt surgery）。</li>
+  <li>撤回・訂正：§93.93：固有の部分の「文とほぼ無関係」を「弱い関係しか残らない」に（ridge の強さ 1 でペアありの写像の FOSCTTM .22〜.26）。</li>
+  <li>残っている問い：オーナーの返事；段 2・3 の機能での合成（未実施、L1575）。</li>
+  <li>うまくいけば何ができるようになるか：ペアなしの照合が解けるエンコーダの組を、画像だけで前もって選べる。</li>
+</ul>
+<h3 id="s0-imagenet-c-writeback-imagenet-c-ver48">S0-imagenet-c-writeback：ImageNet-C と書き戻し（ver48 の見出し）</h3>
+<ul>
+  <li>状態：closed。チャットが立てた検証で、行 3-T・1-U が「済」（SH L228・L229）。</li>
+  <li>分かったこと（11-15〜17、【旧系譜・ペアなし・自己教師 DINOv2】、名前はクラス名とラベルなしのプールから；CLIP は【言語教師】）：
+    <ul>
+      <li>劣化の強さ 5：CIFAR-10-C .905・CIFAR-100-C .623 対 CLIP ViT-L/14 の最良 .810・.530（19 種類すべてで上）；ImageNet-C .365 対 L/14 .382（(15)、§93.187）。CLIP に自分の原点の対照を入れると L/14 より .026 下（(19)）、ImageNet-1k のプールの写像なら .410 対 .394（(22)）。【ラベル読み】の上限 ImageNet-C .724（(15)）。</li>
+      <li>書き戻し（プールに付けた名前を行にして写像を当て直す）：ImageNet-1k .29 → .42、7 セット .423 → .596〜.609、14 セット .333 → .440〜.449（(24)）。損：キャプション検索 .282 → .242、状態の読みが壊れる（CHANGES_ver48 の 18）；読むだけのセットは .505 → .488（(100)）。</li>
+    </ul>
+  </li>
+  <li>派生元：チャットの検証 PAPER-VAL-12（分布のずれ；L2771「a reader will ask whether that holds off the clean distribution」）と S1-DISTIL-1（名前の書き戻し；L2808）。</li>
+  <li>撤回・訂正：なし（見つからず）。</li>
+  <li>残っている問い：閉系譜では測り直していない；論文に入れるか、どの段か。</li>
+  <li>うまくいけば何ができるようになるか：劣化した画像でもペアなしの名付けが CLIP に並び、名前を写像に戻せばプールなしで 1 枚ずつ読める。</li>
+</ul>
+<h3 id="s-11">段の中の食い違い</h3>
+<ul>
+  <li>段 2：オーナーは段 2 を「SteerViT の線」と呼ぶ（L3562）が、主に測る量は mIoU で、そう決めた記録が無い（L3249、Q5）。</li>
+  <li>段 2：密な読みの着地の行 2-BP・2-BQ（(420)(422)(430)）は、FRAME では S1-landing-hub に入り、S2-dense-miou に無い。</li>
+  <li>段 2：S2-steervit-remeasure の題は「ラベルなしの密な読み手で」だが、主にする評価に【ラベル読み】の線形プローブ（Waterbirds など）が入る。主にする PODS も、旧系譜の厳しい写像では文なしの CLS より下（.243 対 .279、(302)(b)）。</li>
+  <li>段 2：(435) の表は操縦の腕が閉系譜、gate が旧系譜で、系譜が混ざる（(441)）。FRAME の「正しい問いが別の問いより悪い」は Waterbirds と一部の腕だけ。</li>
+  <li>段 0：S0 は「11-10 の枠より前に承認された線」だが、Umwelt のオーナーの問いは 11-12（L1575）、ImageNet-C と書き戻しはチャットが 11-15 に立てた検証（L2771・L2808）。</li>
+  <li>段 0：CT-01 の名前が 2 つのカードで重なる。監査の「never started」と FRAME の「閉じた記録なし」は、順番の 4 の後続（自然の鍵 対 PSA）についてだけ当たる。</li>
+</ul>
+<h3 id="s-12">記録の食い違い</h3>
+<ol start="1">
+  <li>(390) の訂正の範囲：RESULTS の (390) は (330)(2)・(331)(2)・(336)・(339)・(344)・(348)・(384) の 7 つ、RESULTS_INDEX の (390) の行は (330)(331)(332)(337)(339)(341)(343)(344)(346)(348)(352)(384) の 12（LEDGER L4891 も 12）。(336) は RESULTS 側だけで、索引の (336) の行に訂正の印が無い。</li>
+  <li>LOOKBACK の 20:40 の追記の事実 6（(352) の「60 条件中 58」、L361）と L336 に (390) の訂正が付いていない（L318・L326 には付いている）。</li>
+  <li>RESULTS の (435) の見出しの「凍結の CLS と最後の層の読み（'gate'）より下がる」は、ImageWoof 注意・層 8（.949 対 gate .945）で成り立たない。(441) で gate の列は訂正されたが、見出しは直っていない（索引の行は gate に触れない）。</li>
+  <li>SH 行 3-GA は「§93.49・§93.151：MOSAIC では最後の層の読みがすでに SteerViT より上（.720 対 .640）」と書くが、§93.49 は .680 / .663 対 .640、§93.151 は .665 / .682 対 .647 で、.7200 は §93.67（同点を扱う AP）の値。最終の局所の写像の 5 回の引き（448 px 75.4 ± 0.3 対 64.8 ± 0.6）は LEDGER L2913 と SYNC.md だけで、RESULTS の塊が無い。</li>
+  <li>dino.txt の組の数：§93.73（RESULTS L10965）は「23 億ペア」（LEDGER L1401 も 2.3B pairs）、(193) と LOOKBACK §2.7 は「32 億組」（(182) の表は「学習で見た数」と注記）。</li>
+  <li>FRAME の「Borrowed Queries の語は LEDGER に 0 件」（いまは L4960 の 1 件）：語は RESULTS §1 の見出し（10-30〜31）にあり、FRAME の追加日 11-05 より前。</li>
+  <li>CT-01：FRAME は「閉じた記録なし；ほかは未確認」だが、BQ-kit の外に <code>pilots/prh-next_CT-01/LEDGER.md</code> の 10-30 の閉じる行と自動メモ L182・L213 がある（別のカード）。そこが指す PILOT_LEDGER は手元に見つからない。</li>
+  <li>監査 D10 の「Umwelt（走っていない）」に対し、§93.87（索引 L747）に測定、§93.93 に訂正がある。FRAME の追加日 10-25 は、語の初出（11-01）・オーナーの問い（11-12）と合わない。</li>
+  <li>FRAME の S0-imagenet-c-writeback の追加日 11-12 に対し、PAPER-VAL-12 の投入は 11-15 16:26（L2771）、S1-DISTIL-1 も 11-15（L2808）。</li>
+</ol>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">閉じる</a></p>
+</div>
+</details>
+<details class="deep">
+<summary><span class="dd-kicker">詳しく</span><span class="dd-title">段 3（LLM）の線ごとの記録</span><span class="dd-hint">9 線と前提 1 つ（学習なし）</span></summary>
+<div class="dd-body">
+<p>参照：(N) は RESULTS_bq の結果ブロック、§ は RESULTS の節、L は LEDGER の行、行 3-xx は STEP_HYPOTHESES の行。値は記録から写した（丸め直していない）。</p>
+<h3 id="s-13">頭書き</h3>
+<ul>
+  <li><strong>何か</strong>：オーナー「応用の一番狙いたいのが，LLMとの接続ですよね．」（11-11）、「こちら（WSP）の方がゴールとしてはVLAとかよりもいいと思います．」（11-10）。主張は「学習した投影器なしに、線形の写像 W だけで LLM が視覚エンコーダの出力を読める」（11-10、L1260）。11-25 も「training freeでW求めるよね？？」（前提 P-training-free、問い Q1 は未回答）。</li>
+  <li><strong>言葉</strong>：写像 W ＝ 凍結した視覚エンコーダの特徴を文エンコーダ Qwen3-Embedding-8B の空間へ移す線形写像（ペアなしで作る）。系譜を閉じた写像 ＝ 11-20 以降の主表の写像（評価画像と重なる行を全段から除いた；貸した組で学習した線形の生徒、L2959）。接続（読み手）＝ 文の空間のベクトル 1 本を凍結した LLM のトークン 4 個に変える小さなネットワーク。</li>
+  <li><strong>読み手の 3 つの学習</strong>：文だけ ＝ キャプションの文のベクトルに「ずれの雑音」（対応のない画像の「写した画像 − いちばん近い文」の差）を足して学習、勾配に画像なし。貸した文 ＝ 写した画像を入れ、写像が貸した別の画像のキャプションを的にする（画像あり・ペアなし）。真のペア ＝ 自分のキャプションを的にする（天井の参照）。</li>
+  <li><strong>学習する部品</strong>：接続（3 つとも）と系譜を閉じた W。凍結：視覚・文エンコーダと LLM。LLM の側に学習する部品が無いのは、11-15 の句の橋とパラダイム ① の橋（どちらも文だけの当てはめ）。DeCap の投影も学習なしだが、読むのは学習した接続。</li>
+  <li><strong>指標</strong>：CIDEr-D ＝ 参照 5 文との一致（×100）。VQAv2 ＝ 質問応答の正答率。Karpathy test ＝ 先行研究の COCO の 5,000 枚（「COCO val2014 の 5,000 枚」はこの研究の引き）。</li>
+  <li><strong>いま止めているもの</strong>：Q1 が未回答で、主の数字はどれも学習した接続を含む。エンコーダをまたぐ使い回しは視覚の共有空間でもできる（(369)）ので、文の空間に固有の値打ちは「文だけで接続を作る・名前で写像を作る・読み取りを文で足す」に絞られた。1 本のベクトルの LLM の読みは、位置・細部で LLM なしの余弦の読みより下（(374)、(393)(a)）。</li>
+</ul>
+<h3 id="s3-llm-connector-llm-1">S3-llm-connector：LLM との接続（文の空間の接続 1 つを多くの視覚モデルで使い回す）</h3>
+<ul>
+  <li>状態：active。オーナーがいちばん狙う応用（11-11）。接続を学習する点が Q1 にかかる。</li>
+  <li>分かったこと【ペアなし（真のペアは参照）・系譜を閉じた写像・接続は学習・DINOv2-B（自己教師）・Qwen3-8B】：
+    <ul>
+      <li>COCO val2014 の 5,000 枚の CIDEr-D（3 種の平均）：真のペア 84.2、貸した文 76.8、文 + ずれ 70.2、文 + 等方の雑音 51.6（(361)）。Karpathy test（この研究の採点）でペアを一切使わない経路 69.7〜71.6、教師ありの基準 90.7（(372)）。</li>
+      <li>未使用の VQAv2 9,866 問（公式ルール + 小文字化）：真のペア .474、貸した文 .469、文 + ずれ .459、質問だけ .354（(371)）。</li>
+      <li>DINOv2-B の写像の上で学習した接続 1 つで 15 エンコーダを読む：CIDEr-D 66〜84（(331)）、VQAv2 .44〜.50（(334)）。うち CLIP・SigLIP 2 はペアで事前学習。</li>
+    </ul>
+  </li>
+  <li>派生元：11-24 09:02、それまでの投影器が W を通らず視覚のトークンを直接読むと分かり、行 3-EZ を立てた（L4395）。</li>
+  <li>撤回・訂正：(370)：Flickr30k での「逆転」は平均の作り物。(382)：候補 B は同じ系譜の中だけ。(383)→(393)(b)：共有空間の対照を取り直し、(369) は残る。</li>
+  <li>残っている問い：文 + ずれと真のペアの差 +14.0（(361)）の残り（雑音の統計を真のペアから取っても 1〜3 割、(373)）。COCO の外は Flickr30k だけ。</li>
+  <li>うまくいけば何ができるようになるか：写像を持つどの凍結エンコーダも、文だけで作った接続 1 つで LLM に読ませられる。</li>
+</ul>
+<h3 id="s3-phrase-bridge-trainfree-3-llm">S3-phrase-bridge-trainfree：学習なしの段 3（句の橋で LLM に渡す）</h3>
+<ul>
+  <li>状態：paused。11-16 に学習する投影器へ替わってから記録なし（最後は L2906）。Q1 の材料。</li>
+  <li>分かったこと【ペアなし・以前の系譜の写像・学習した部品なし（橋は文だけで当てはめた直交の写像）・DINOv2-B・Qwen3-8B】：
+    <ul>
+      <li>VQAv2 の 500 枚・2,721 問、層 12：質問だけ .349 → パッチ 256 本 + 句の橋 .429、16 区画 + 句の橋 .442（人のキャプションを文で .502）。POPE（物の有無）AUC .882 / .804 / .772（§93.181）。</li>
+      <li>検証セットの 10,000 問（ベクトル 1 本、層 8、4 エンコーダ）：COCO の句の橋 .430〜.435、DOCCI の句の橋 .426〜.429、質問だけ .360（§93.182）。学習した貸した文の投影器（W を通らない）は、これらより .046〜.054 上（L2906）。</li>
+      <li>自分のキャプションの文のベクトルを入れても .475（L2654）。読み：この型は .47 で頭打ち。</li>
+    </ul>
+  </li>
+  <li>派生元：§93.180（ベクトル 1 本を層 12 へ、POPE AUC .845）の「通り道が 1 本」という限界。</li>
+  <li>撤回・訂正：L2493：「物の有無は LLM を通さない読みが LLM 経由のどの腕より上」を取り下げ（448 px の語の格子と同じ水準）。</li>
+  <li>残っている問い：系譜を閉じた写像で測り直していない。いまの接続と同じ 9,866 問・公式ルールで並べた記録が無い。</li>
+  <li>うまくいけば何ができるようになるか：学習する部品なしに、W だけで LLM が画像を読む（11-10 の主張そのもの）。</li>
+</ul>
+<h3 id="s3-projection-decap-decap-k-100-3-fv">S3-projection-decap：文の記憶への投影（DeCap の K = 100；行 3-FV）</h3>
+<ul>
+  <li>状態：active。文だけの読み手をどの条件でも上げ、真のペアの読み手は下げる。</li>
+  <li>分かったこと【ペアなし・系譜を閉じた写像・投影は学習なし（画像のベクトルを、学習用キャプション 41k 行の文のベクトルの softmax 重みの平均に置き換える；K は DeCap が先に決めた値）・読み手は学習】：
+    <ul>
+      <li>COCO val2014 の 5,000 枚の CIDEr-D、Qwen の文 + ずれ 種 0：DINOv2-B 70.5 → 78.7、DINOv3 68.5 → 82.8、MAE-H 57.7 → 72.2、SigLIP 2 76.8 → 88.2；8 エンコーダで +8.2〜+14.5（(436)）。Granite の DINOv2-B は 77.3 → 81.5。</li>
+      <li>Karpathy test：DINOv3（文を見たことのない自己教師の塔）70.0 → 84.7・70.5 → 84.2（(436)）。</li>
+      <li>真のペアの読み手は下がる（85.1 → 75.8、(425)）。貸した文の読み手は混ざる（−1.9〜+5.2、(436)）。</li>
+    </ul>
+  </li>
+  <li>派生元：着地の機構（(418)(422)）の後に立てた新しい親（行 3-FV、11-25 23:0x）。手法は DeCap（ICLR 2023）そのもの（(425) 読み 1）。</li>
+  <li>撤回・訂正：なし。</li>
+  <li>残っている問い：記憶は COCO の学習用キャプション。COCO の外で未測定。DeCap の表との比べは未了。</li>
+  <li>うまくいけば何ができるようになるか：文を見たことのないエンコーダでも、ペアなしで Karpathy test 85 前後のキャプションが書ける。</li>
+</ul>
+<h3 id="s3-c1-text-taught-c1-3-fq-3-fr">S3-c1-text-taught：文だけで教えた規則が画像に効くか（C1；行 3-FQ・3-FR）</h3>
+<ul>
+  <li>状態：active。結果は 11-25 22:40 にそろった（L4922）が、LOOKBACK に入っていない（監査 D6）。</li>
+  <li>分かったこと【ペアなし・系譜を閉じた DINOv2-B の厳しい写像（自己教師）・接続は文だけで学習】：
+    <ul>
+      <li>1 枚の左右の半分に「X はどちら側か」、両方の枠の順で正解：VOC .751 / .671、ADE .556 / .545、Context .486 / .510、COCO-Stuff .447 / .450（種 0 / 1；(378)）。正解率では、LLM なしの半分の余弦 .70〜.80 を VOC 以外で超えない。</li>
+      <li>What'sUp（左右・上下を問う公開セット）：1 物体 .800〜.804、2 物体 .795〜.798（(381)）。</li>
+      <li>結びつけ（What'sUp の 2 物体を両方正しく置く）：Qwen3-8B .643 / .677、OLMo-2 .714 / .655、Granite .618 / .616、Phi-4 .682 / .645、教えていない接続 .068〜.370、LLM なしの余弦 .682〜.716（(391)(411)）。</li>
+    </ul>
+  </li>
+  <li>派生元：ver50 の追加レビューの C1（物の集合では解けない問い）。行 3-FQ（L4793）・3-FR（L4843）。</li>
+  <li>撤回・訂正：(381) が (378) の読み 1 を訂正：教えていない接続も枠の順の差で採点すると読む（What'sUp .78〜.80）。教えることが足すのは Qwen3-8B で分割 +.06〜+.13、What'sUp −.004〜+.020。</li>
+  <li>残っている問い：LLM を通す読みが余弦を超えるか（OLMo-2 種 0 で並ぶだけ）。属性と物の結びつけ。</li>
+  <li>うまくいけば何ができるようになるか：位置や結びつけの規則を文で教えるだけで、ペアなしに画像へ使える。</li>
+</ul>
+<h3 id="s3-peel-3-fs-3-ft">S3-peel：書いた文を引いてもう一度読む（行 3-FS・3-FT）</h3>
+<ul>
+  <li>状態：active。効き目と代償が測れ、尽きる理由も分かった。</li>
+  <li>分かったこと【ペアなし・系譜を閉じた DINOv2-B の厳しい写像・接続は文 + ずれ（学習）・引く操作は学習なし；物は COCO の 80 種を語の一致で数える】：
+    <ul>
+      <li>1 回目のキャプションの文のベクトルを <d-math>\alpha</d-math> .5（<d-math>\alpha</d-math> ＝ 引く強さ）で引くと、1 回目が書かなかった参照の物を 2 回目が書く画像 17.7 %（別の画像の文を引く対照 2.2 %）、再現率 .533 → .623、参照に無い物 .208 → .253（1,000 枚；(388)）。</li>
+      <li>5,000 枚・接続 4 種・種 3 つ：新しい物 12.1〜16.2 %（対照 1.9〜2.4 %）、代償 +.040〜+.067（(396)）。</li>
+      <li>4 回目の残りでも余弦の 1 位が未記述の物 .360、LLM の新しい物は .177 → .008（(401)）。ほかの 3 LLM でも同じ（(415)）。</li>
+    </ul>
+  </li>
+  <li>派生元：Neon（Gemini による別系統の一巡、11-25 18:48）の案 5（L4850）。(369) で絞られた「文の空間に固有の操作」として採用。</li>
+  <li>撤回・訂正：なし。</li>
+  <li>残っている問い：余弦の読みは引く前に既に .467（(401) 読み 2）：引くことは中身を足さず、LLM に書かせる操作。語の一致の数え方（「ski slope」も skis）の限界は未検査。</li>
+  <li>うまくいけば何ができるようになるか：LLM が書き残した物を、ペアなしで書き足させられる。</li>
+</ul>
+<h3 id="s3-paradigm1-blind-llm-llm-3-fz-3-gb">S3-paradigm1-blind-llm：文しか見ていない LLM と画像の空間を文だけの橋で行き来する（行 3-FZ・3-GB）</h3>
+<ul>
+  <li>状態：active。切片つきの橋で、心の目は OLMo-2 だけ成り立ち、前向きの操縦は弱い。</li>
+  <li>分かったこと【ペアなし・橋は文だけで当てはめ（画像なし）・DINOv2-B のペアなしの写像（系譜を閉じた分割）；precision@10 ＝ 上位 10 枚に答えの物が写る割合、COCO 5,000 枚】：
+    <ul>
+      <li>心の目（なぞなぞを解く直前の LLM の状態を画像の側へ戻す）：OLMo-2 層 16 でなぞなぞ .294、入れ替えたなぞなぞ .025（差 +.269 [+.195, +.340]）。ほかの 3 LLM は .035〜.071 で入れ替えと区別できない（(442)）。</li>
+      <li>前向きの操縦（画像の向きを中間の層に足す）：Phi-4 層 16・<d-math>\beta</d-math> 2（<d-math>\beta</d-math> ＝ 足す強さ）で物の再現率 .108（別の画像 .025）、物の名前の語の向きの上限 .334（(442)）。</li>
+    </ul>
+  </li>
+  <li>派生元：オーナーが貼った分析の案 B（11-26 00:17、L4939）とパラダイム ①（00:43、L4943）。</li>
+  <li>撤回・訂正：(438)：最初の橋に切片が無く、取っておいた R² が 4 LLM すべてで負（−1.4〜−22.5）＝検査不成立。(434) の心の目も同じ原因で、(434) の原因の読みは主因でなかった。</li>
+  <li>残っている問い：後の層と強い <d-math>\beta</d-math>。なぜ OLMo-2 だけか。名前を言う上限 .105 がなぞなぞより低い理由。</li>
+  <li>うまくいけば何ができるようになるか：画像を見たことのない LLM が思い浮かべた物を、ペアなしで画像の中に探せる。</li>
+</ul>
+<h3 id="s3-paradigm3-jit-skills-3-gd">S3-paradigm3-jit-skills：その場で組む知覚の技（パラダイム ③；行 3-GD）</h3>
+<ul>
+  <li>状態：active。最初の形（手で組んだ技）は否定、次の形は未実行。</li>
+  <li>分かったこと【ペアなし・系譜を閉じた大域の写像・ラベルなしの密な読み（DINOv2-B）・LLM は使っていない】：
+    <ul>
+      <li>VQAv2 の「how many」2,000 問（val2014、引き方 2 通り）：問いの物の塊を数えると正答率 .193〜.308、いつも「1」と答えると .360〜.365（区間はすべて負）。別の物の塊を数える対照とは、最小の大きさ 1・2 パッチで区別できない。COCO の注釈の数（参照の上限）.646・.647（(441)）。</li>
+      <li>読み（記録の解釈）：密な読みの塊は物の個体を分けない。</li>
+    </ul>
+  </li>
+  <li>派生元：パラダイム ③（11-26 00:43、L4943）。土台は (350)(360)(391)(411)：有無・比べ・結びつけは文だけで教えられた。数はまだ。</li>
+  <li>撤回・訂正：なし。</li>
+  <li>残っている問い：点数の山を数える・背景の語を足す（次の形）。LLM が技を組む形は一度も走っていない。</li>
+  <li>うまくいけば何ができるようになるか：検出器もペアも無しに、LLM が数などの技をその場で組んで答える。</li>
+</ul>
+<h3 id="s3-proposal-c-error-inversion-c-3-fy">S3-proposal-C-error-inversion：誤差の逆転（貼られた分析の案 C；行 3-FY）</h3>
+<ul>
+  <li>状態：closed。(429) で否定。</li>
+  <li>分かったこと【系譜を閉じた DINOv2-B のペアなしの写像（a = 0）と真のペアの写像（a = 1）の間を補間・外挿し、保存済みの読み手で読む；COCO val2014 の 5,000 枚、CIDEr-D】：
+    <ul>
+      <li>真のペアの読み手：a = −0.5 で 81.1・80.7、a = 0 で 85.1・83.9。山は a = 0.25〜0.5（86.3・85.1）（(429)）。</li>
+      <li>山は、貸した文で a = 1.0（83.4・83.4）、文 + ずれで a = 0.75（78.9・79.6）。</li>
+    </ul>
+  </li>
+  <li>派生元：オーナーが貼った分析の案 C（11-26 00:17、L4939）。(370)(375)(386)：より良い写像に替えると真のペアの読み手だけ下がる（8 / 8）。</li>
+  <li>撤回・訂正：なし。</li>
+  <li>残っている問い：読み手ごとの許容の幅（真のペア &lt; 文 + ずれ &lt; 貸した文）がなぜ違うか。LLM を通さない再現（案 C の 3）は不要と判断して未実行。</li>
+  <li>うまくいけば何ができるようになるか：（否定された）写像の誤差を逆に足すだけで、学習した読み手を合わせ直せた。</li>
+</ul>
+<h3 id="s3-wsp-wsp-llm">S3-wsp：WSP 系列（LLM とのプラグアンドプレイ）</h3>
+<ul>
+  <li>状態：paused。11-15 が最後の記録（L2505・L2524；監査 D10）。</li>
+  <li>分かったこと【以前の系譜・DROID（ロボットの実演映像）の引き出しの開閉・言語で一度書いた判定を調整なしの受け手へ；RESULTS にブロックなし】：
+    <ul>
+      <li>W1（11-10、開発の集まり、元は DINOv2-B）：A 側（開いた物）AUC .919、B 側（動かない物）.615、2 つを合わせた判定の正解率 .727 → 2 物体の主張を落とした（L1162）。</li>
+      <li>W1-A（A 側の規則を閾値そのままで 9 受け手へ、最後に読む 600 回）：AUC 元 .832、DINOv2-G .869、Franca .807、SigLIP 2（ペアで事前学習）.841（L1198）。</li>
+      <li>比べるだけの規則（97 回）：正解率 DINOv2-G .691、Franca .701、元 .649（偶然 .5；L1214）。</li>
+      <li>11-15：B 側の場所の絞り方を直す検査は否定（.606 / .635、L2505〜L2506）。</li>
+    </ul>
+  </li>
+  <li>派生元：オーナー 11-10 と 11-09 の計画（L1105；Weight-Space Programming の考え：意味を一度定義し、モデルを替えても使い続ける）。11-03 の §74（LLM が書いたクラスの文を写像で視覚モデルの分類器にする）が先行。</li>
+  <li>撤回・訂正：L1198 の注記：閾値がほぼ 0 で、尺度が運べるかの検査になっていない。</li>
+  <li>残っている問い：計画の W2〜W4（凍結した復号器へつなぐ W3 を含む）は実行の記録が見つからない。系譜を閉じた写像で未測定。</li>
+  <li>うまくいけば何ができるようになるか：言語で一度書いて直した意味のプログラムを、エンコーダを替えてもそのまま使える。</li>
+</ul>
+<h3 id="s-14">段の中の食い違い</h3>
+<ol start="1">
+  <li><strong>前提と中身</strong>：11-10 の主張（L1260）と 11-25 の問いは「学習なしの W」。いまの段 3 は、学習した接続と、学習した線形の生徒の W でできている。学習の無い経路（句の橋）は以前の系譜のまま止まっている（監査 D1）。</li>
+  <li><strong>11-16〜11-24 の投影器は W を通っていない</strong>（L4395）。LOOKBACK 2.7・6 節の「LLM への接続 ペアなしで .49」は、写像が貸す文を選んだ効果で、「W で LLM が読む」の数ではない。</li>
+  <li><strong>橋を 2 度作った</strong>：パラダイム ① の文だけの橋（リッジ、切片なし；(438)）は、11-15 の直交の橋（§93.180 で層 12 に 1 本入れて POPE AUC .845；§93.181）と同じ役の部品。両者を比べた記録が無い。</li>
+  <li><strong>使い回しの範囲</strong>：「接続 1 つで 15 エンコーダ」は視覚の共有空間でも同じ（(369)、(393)(b)）。受け手の多くは DINOv2-B を起点に文の空間へ入っていて、独立の 15 回ではない（LOOKBACK 20:40 §2）。</li>
+  <li><strong>文の空間に固有とした操作</strong>：引く読み直しの中身は引く前の余弦で既に読める（.467、(401)）。結びつけは LLM なしの余弦 .682〜.716 に届かない（Qwen3-8B .643 / .677）。「LLM が余弦を超える推論を足す」とは言えない（(378) 読み 3）。</li>
+  <li><strong>足すだけの実行</strong>：LOOKBACK 22:21 は「受け手・データセットを足すだけの実行は出さない」とした。(440) は読み手の LLM を足す実行で、(440) 自身が監査 D8 に当たると書く。(436)(443) も投影をエンコーダ・LLM・ハブへ広げる実行で、主張を変えるかの判断は記録に無い。</li>
+</ol>
+<h3 id="s-15">記録の食い違い</h3>
+<ol start="1">
+  <li><strong>(436) の限定が落ちている</strong>：RESULTS は「Qwen 種 0 で +8.2〜+14.5」。INDEX の (436) の行、行 3-FV（「全部上がる（+8.2〜+14.5）」）、FRAME の S3-projection-decap（「8 つのエンコーダ・4 つの LLM・3 つのハブで +8〜+15」）は限定なし。同じ表で Granite の DINOv2-B は 77.3 → 81.5、Qwen 種 1 の DINOv2-B は 71.2 → 78.6。(443) の DINOv3 ハブの DINOv2-B 着地は 72.0 → 78.5。同じ (436) の表で貸した文の読み手は −1.9〜+5.2 と混ざる（MAE-H 64.7 → 69.9）が、(443) の読みと FRAME は「効かないか下げる」とまとめる。</li>
+  <li><strong>INDEX の訂正の欄が空</strong>：(378) と (434) の行は空欄（ダッシュの記号だけ）。(381) が (378) の読み 1 を、(438) が (434) の原因の読みを訂正した。INDEX の決まりでは、訂正された行の数値は使わない。</li>
+  <li><strong>DeCap の表</strong>：行 3-FV は「本文を開いた」と書き、DeCap の表 1 の値（8.1 / 27.1 / 42.1）を引く。(425)(436) は「DeCap の表はまだ開いていない」と書く（比べたい表が別の可能性はある）。</li>
+  <li><strong>雑音の名前</strong>：LOOKBACK 20:58 は「ずれの平均と共分散にすると … +18.6（51.6 → 70.2）」。(361) の 70.2 は「文 + ずれの雑音」（ずれそのもの）の値で、同じ平均と共分散のガウスは (341) の 72.1。</li>
+  <li><strong>結果ブロックの無い主張</strong>：WSP の W1・W1-A・比べるだけの規則・11-15 の検査の数は LEDGER（L1162・L1198・L1214・L2505）と EXPERIMENT_MAP の C5 にだけあり、RESULTS にも INDEX にも無い（RESULTS を語で探して 0 件）。</li>
+  <li><strong>種の書き方</strong>：INDEX の (425) は「（両種）」と書くが、並べた値は種 0（種 1 は 76.2 → 87.7、69.2 → 82.8、71.2 → 78.6）。</li>
+</ol>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">閉じる</a></p>
+</div>
+</details>
+<details class="deep">
+<summary><span class="dd-kicker">詳しく</span><span class="dd-title">段 3（ロボット・VLA）の線ごとの記録</span><span class="dd-hint">6 線</span></summary>
+<div class="dd-body">
+<p>段 3 はオーナーの枠で「それらの応用（VLA，LLMとのプラグアンドプレイ/WSP系列）」（11-10）で、11-18 に「ん？VLAの方向も論文いいれるよね？」と確かめられた。写像は、凍結した視覚エンコーダの特徴を凍結した文の空間（Qwen3-Embedding-8B）へ移す線形写像 1 本で、画像と文のペアを使わずに作る。データは、成否判定と指示文付けが DROID の実ロボットの記録映像、π0.5 と密な読みのマスクが LIBERO のシミュレータ、世界モデルが LIBERO の記録済みの実演で、ベンチマークの線は実行なし。いまの制約は 3 つ：11-23 の基準「シミュレータでの実行は計画しない」（LEDGER L4295）、結果のほぼすべてが系譜を閉じる前の写像であること、置き場所と許可がオーナー待ち（FRAME.json の問い Q2・Q7）。</p>
+<p>条件の印：〔ペアなし／ペアあり〕＝写像や比べる相手が画像と文の対応を使ったか。〔オフライン〕＝記録を読むだけ、〔閉ループ〕＝シミュレータで方策を実際に動かし、シミュレータが成否を判定。〔閉じる前／閉じた後〕＝11-20 に、解く段・生徒・投影器を同じ分割にし、重なりを除いて作り直した写像（系譜を閉じた写像）より前か後か。AUC は 2 群を点数で分ける度合い（.5 が偶然）。参照：L＝LEDGER の行、(N) と § は RESULTS のブロックと節、「行 3-XX」は STEP_HYPOTHESES_2026-11-10.md の仮説の行。</p>
+<h3 id="s3-success-detection-droid-f3-839-robometer-785-9">S3-success-detection：ロボットの成否判定（DROID の開閉、自己教示 F3 .839 対 Robometer .785、9 モデルへの転用）</h3>
+<ul>
+  <li>状態：owner_question。v5 の第 3 部の見出しだったが、11-12 以降、閉じた記録なしに止まった（Q2）。</li>
+  <li>分かったこと〔ペアなし｜オフライン｜閉じる前〕：量は、成功した開閉の映像で開けたか閉めたかを最初と最後のフレームの差で当てる AUC。F0・F2・F3・F4 は未使用の開閉の各 600 本。Robometer-4B（ロボットの映像で学習した報酬モデル）・TOPReward はペアあり。
+    <ul>
+      <li>F0：言葉の向き .874 対 Robometer .836、差 +.037（研究室単位の区間 −.021〜.087）（§92.10）。F2 も .847 対 .824・TOPReward .786 で差は決まらない（§93.34）。</li>
+      <li>F3：自分の確かな回で向きを作り直す自己教示で .759 → .839、Robometer .785、差の区間 +.015〜+.090（§93.43）。</li>
+      <li>F4：一度作った向きを 9 モデルへ配ると 9 / 9 で言葉より上、.854 対 Robometer .827（§93.45）。</li>
+    </ul>
+  </li>
+  <li>派生元：SSv2 のラベルの向き（§87.5）を、ver24 のレビュー 2 で言葉だけの読みに替えた（L537）。配る手順は ver33 のレビューから（§93.44）。</li>
+  <li>撤回・訂正：「Robometer と同等以上」を外した（RESULTS L8115）。「SSv2 のラベルの向き .859 と並ぶ」は処理違いで、同じ処理では .923、差 −.050（RESULTS L8114）。F3 の優位は未使用の回での話で、撮影セッションの重ならない 132 回では自己教示 .609、Robometer .725（L910）。</li>
+  <li>残っている問い：閉じた写像での測り直し（読み口 closed_bridge.py を Codex が実装中、FRAME）。DROID で成功と失敗を分ける判定は未測定（失敗の回が 1 本、§92.10）。</li>
+  <li>うまくいけば何ができるようになるか：作業のラベルなしで、ロボット映像の状態の変化を報酬モデル並みに判定し、1 つの校正を多くの視覚モデルへ配れる。</li>
+</ul>
+<h3 id="s3-vla-pi05-vla-0-5-e4-final-native-089">S3-vla-pi05：VLA（π0.5、E4-FINAL：native より +.089）</h3>
+<ul>
+  <li>状態：owner_question。E4（方策に渡す画像を編集する線）に閉じた記録が無く、測り直しは閉ループが要り 11-23 の基準にかかる（FRAME、Q2）。</li>
+  <li>分かったこと〔読み手はペアなし｜閉ループ（LIBERO の libero_object）｜閉じる前〕。π0.5 は公開の VLA で、重みは凍結。
+    <ul>
+      <li>元の課題は飽和（spatial・object・goal で 98.4 / 98.6 / 98.4）。場面の別の物の指示文に差し替えると成功 .260（元 .980）（§93.48）。</li>
+      <li>他の物を描画から消す（正解の領域）と、未使用の場面で .208 → .592、差 +.384（+.240〜+.528）（§93.48）。</li>
+      <li>ペアなしの読み手で物を選び外カメラを編集：.248 → .323、差 +.075（.037〜.114）（L1025）。最終の写像で .337、+.089 は .337 − .248（L1149）。</li>
+      <li>外カメラだけの編集は正解のマスクの天井と同じ（.349 対 .347、L1157）。両カメラの正解のマスクは .675（L1174）。</li>
+    </ul>
+  </li>
+  <li>派生元：ver33 のレビューの P4、オーナー 11-06「実行していいよ．」（L760）。</li>
+  <li>撤回・訂正：「.63 は掴む動作の上限」などを取り下げ（L920）。手首カメラの編集は負で閉じた（行 3E、STEP_HYPOTHESES L53）。11-18 に貼られた .208 → .592 は正解の領域を与えた値で、自分の読みは約 .35（L3564）。</li>
+  <li>残っている問い：E4 は「オーナーが独立に固めたエピソードの予定」を要したまま答えが無い（L1980）。閉ループでの測り直しを許すか（Q2）。</li>
+  <li>うまくいけば何ができるようになるか：凍結した VLA の物の取り違えを、ペアもラベルも使わない物の選択と画像の編集だけで減らせる。</li>
+</ul>
+<h3 id="s3-vla-dense-mask-2-0-5-11-06">S3-vla-dense-mask：段 2 の密な読みのマスクで π0.5 の観測を編集する（11-06 の「足りないのは位置の特定」の続き）</h3>
+<ul>
+  <li>状態：owner_question。11-26 の prh slide の提案で実行は無く、閉ループはシミュレータが要る（FRAME、Q2）。</li>
+  <li>分かったこと（この線の測定は無い。関係する記録）：
+    <ul>
+      <li>11-06 の名詞のゲート（言葉で選ぶ領域）は正解の領域に対して精度 .29、再現 .93。名指しの日用品に最大点が乗るのは外カメラ .177、手首 .117（GroundingDINO .297 / .171）（§93.48）〔ペアなし｜閉ループ｜閉じる前〕。</li>
+      <li>正しい物を指定しても、実用の編集が手首で消せる他の物の画素は .26（外 .65）（L1174）。</li>
+      <li>密な読みの地図は LIBERO の 128 画素のフレームで、DINOv2 ではぼやけ、DINOv3 では物の上の小さな塊（(320)(d)、L4278）〔閉じた後｜オフライン〕。</li>
+    </ul>
+  </li>
+  <li>派生元：§93.48 の読み「私たちの読み手に足りないのは位置の特定」と 11-26 の提案（FRAME）。</li>
+  <li>撤回・訂正：なし。</li>
+  <li>残っている問い：方策を動かさず LIBERO の初期状態からフレームと物の領域を描くだけの前段が、11-23 の基準に触れるか（Q2）。11-06 の正解の領域は保存されていない。測るなら手首カメラでの再現が要（L1174 の読み：正解並みの伸びには、手首で他の物をほぼ全部消す必要がある）。</li>
+  <li>うまくいけば何ができるようになるか：正解の領域なしに、段 2 の密な読みだけで凍結した VLA の観測を編集できる。</li>
+</ul>
+<h3 id="s3-droid-instructions-droid">S3-droid-instructions：指示文の無いロボット映像（DROID）に指示文を付ける</h3>
+<ul>
+  <li>状態：active。FRAME の理由は「11-18 以降のロボットの線」。ただし指示文付けの実行の記録は 11-19 の (243) が最後。</li>
+  <li>分かったこと〔ペアなし＋記録の札（研究室・日付・時刻）｜オフライン（手首カメラ 8 フレーム、DINOv3）｜閉じる前〕。単位＝札が同じエピソードと指示文の組。
+    <ul>
+      <li>外カメラ 1 枚から 12,124 個の指示文の 1 つを当てる R@1：ペアなしの写像 .001〜.004、ペアありの SigLIP 2 .008、人の言い換えでも .172（(142)）。</li>
+      <li>貸し借りを単位の中に限ると、単位なし → 研究室 → 月 → 日で R@1 .0412 → .0544 → .0620 → .0761、真のペア 1 万組 .0775（(160)、自分の指示文が山にある設定）。</li>
+      <li>山の外の 25,923 本：物の名詞の一致 .537（時の単位）= 真のペア 1 万組 .537、単位なし .355、SigLIP 2 .380（(165)）。自分の指示文を見ていない写像では .503（(175)）。</li>
+      <li>注釈者との比較：1 人目 .490、2 人目 .463、人どうし .581（(180)）。</li>
+    </ul>
+  </li>
+  <li>派生元：オーナー 11-18 の VLA の確認と、「ロボットの画像も指示文も山に入れていなかった」という見直し（L3562、L3572）。</li>
+  <li>撤回・訂正：最初の「同じ文」の判定は設定の誤りで、入れ直した（(229)）。</li>
+  <li>残っている問い：付けた指示文で方策を学習して効くかは未測定。閉じた写像での測り直しなし。指示文の無い 20,918 本は 12 本を目視しただけ（(165)）。</li>
+  <li>うまくいけば何ができるようになるか：言語の付いていないロボット映像を、ペアなしで言葉つきの学習データに変えられる。</li>
+</ul>
+<h3 id="s3-world-model-goal-libero">S3-world-model-goal：言語なしで学習した世界モデルに言葉で目標を与える（LIBERO）</h3>
+<ul>
+  <li>状態：active（FRAME）。ただしシミュレータでの実行は計画しない（L4295）。11-24 の (330) の後、新しい行なし。</li>
+  <li>分かったこと〔ペアなし（DINOv3；主要＝自分のキャプションが文の山にある、厳しい＝無い）｜オフライン（判定は世界モデルの想像の中）｜閉じる前、(323) のみ閉じた後〕。世界モデル＝フレームと行動だけで学習した潜在の動力学モデル。
+    <ul>
+      <li>libero_goal（1 場面・10 作業）の手先カメラ：文で選んだ計画が正しい割合 .725 / .714、SigLIP 2 .675、偶然 .10。第三者視点は偶然の水準（(262)(a)、行 3-DW）。</li>
+      <li>2 つのカメラの同期フレームだけの橋で第三者視点 .678 / .736（入れ替えた橋 .050 / .035）（(262)(b)）。</li>
+      <li>libero_90（90 作業）：手先 .479 / .448、偶然 .21、SigLIP 2 .502（(283)）。物の名前だけの文で .570 / .351（指示文そのまま .581 / .374、(301)）。</li>
+      <li>代理試験（同じ物の行き先、行き先の物が違う 10 作業）：1 本の写像で .804、別の 3 本で .514 / .522 / .574（偶然 .40）（(323)(c)）。</li>
+    </ul>
+  </li>
+  <li>派生元：Gemini の外からの読みの案 2（L3878）と、オーナー 11-19「無理で止まらない」（L3916）。</li>
+  <li>撤回・訂正：見ていない作業への橋の .31〜.34 は中心化の漏れで取り下げ（(268)）。「DINOv3 なら .80 で読める」「解像度が原因」は誤り（(323)(c)、L4295）。</li>
+  <li>残っている問い：計画を実行して目標に着くか（実行なし）。実演の外では文の点数が目標でない計画を選び（(275)）、役割を分けると .783 / .850（(282)(a)）。</li>
+  <li>うまくいけば何ができるようになるか：言語なしで学習した世界モデルに、ペアなしの写像を通した言葉で目標を与えられる。</li>
+</ul>
+<h3 id="s3-unsaturated-robot-bench">S3-unsaturated-robot-bench：頭打ちでないロボットのベンチマーク</h3>
+<ul>
+  <li>状態：owner_question。RoboCasa365 は外部コードとして自動判定に止められ、許可待ちのまま（CHANGES_ver38 L24、ver39 L85；Q7）。</li>
+  <li>分かったこと〔実行なし〕：
+    <ul>
+      <li>公式の π0.5 は LIBERO で飽和（spatial 98.4、object 98.6、goal 98.4、libero_10 93.2）（§93.48）。</li>
+      <li>11-06 の候補：RoboCasa365（公開の π0.5 で総合 16.9）、InstructMove、RoboIRGBench、LIBERO-PRO / Plus（オーナーの別の課題 T27 の環境に両方ある）（L773）。</li>
+      <li>代わりに libero_object の指示の差し替えで、頭打ちでない設定を作った（.260 対 .980、L764）。</li>
+    </ul>
+  </li>
+  <li>派生元：オーナー 11-06「さちってるベンチマークでやる必要意味ないからね．」（L773）。</li>
+  <li>撤回・訂正：なし。</li>
+  <li>残っている問い：RoboCasa を使うか（Q7）。使えばシミュレータでの実行で、11-23 の基準にも重なる。ver50 の監査は「ロボットは付録の適用範囲・限界に置く」と書く（review_received/ver50_audit_2026-11-24/PRH_ver50_Audit_Package/PRH_ver50_Review_JA.txt L9）。</li>
+  <li>うまくいけば何ができるようになるか：頭打ちでない課題で、ペアなしの読み手が方策の成功率を動かすかを示せる。</li>
+</ul>
+<h3 id="s-16">段の中の食い違い（どれも私の読み）</h3>
+<ol start="1">
+  <li><strong>名前と測った量</strong>：「成否判定」の F0〜F4 は、成功した回の開閉の向き（F1 は折る）の判定。成否は測っていない（§92.10）。</li>
+  <li><strong>密な読みのマスクの前提</strong>：埋めたい差の .35 は外カメラだけの編集（週報 post-rosetta/weekly_summary/FRONTia_weekly_2026-11-11.md L24「外部カメラのみ 0.35、正解の領域 0.61」）、.592 は §93.48 の別の場面・初期状態で両カメラから消した値で、集合が違う。同じ集合では外カメラはすでに天井（.349 対 .347、L1157）で、差は手首カメラにある（L1174）。手首は 11-11 に範囲から外し（同 L34）、負で閉じた（行 3E）。この線は閉じた手首の線を開け直す形になる。</li>
+  <li><strong>世界モデルの見出しと姿勢</strong>：.725 / .714 は libero_goal の値で、同じ場面では状態で予測できる分を引くと手先の読みが .62 / .58 → .23 / .24 に落ちる（(277)「腕がどこへ行くかの読み分け」）。LOOKBACK L137・L221 の見出しにこの限定が無い。</li>
+  <li><strong>代理試験の基準</strong>：.37 は偶然 .21 の別の読みの値（行 3-EV の前提）で、代理試験自身の偶然 .375〜.40 とほぼ同じ（(320)(d)、(323)(c)）。</li>
+  <li><strong>VLA の指示の満たし方</strong>：11-18 の「VLA を入れる」は DROID の実験で満たしたことになり（CHANGES_ver49 L236）、方策を動かした結果は 11-10 が最後（L1223）。ver48 のレビューは VLA を足さないよう勧め（同 L236）、ver50 の監査はロボットを付録に置く（PRH_ver50_Review_JA.txt L9）。</li>
+  <li><strong>系譜の混在</strong>：(262)(283)(165)(180) は閉じる前、(320)(321)(323) は閉じた後で、1 つの表にできない（deck_v3/facts_step3.md §0.10）。</li>
+</ol>
+<h3 id="s-17">記録の食い違い</h3>
+<ol start="1">
+  <li><strong>代理試験の結論</strong>：LEDGER L4278「物が違う行き先については肯定に出た」、L4295「基準を安定しては満たさない」、L4378「代理試験は .37 を超えなかった」。別の 3 本の .514〜.574 は .37 を超えている（(323)(c)）。</li>
+  <li><strong>姿勢をそろえた比較</strong>（行 3-EW）：(330)(f) は .585 と .588 を「70 の作業の組の平均」と書く。ver50 のロボットの監査（同じ包みの robot_review_ja.txt §3）は、離れた組は 60 組で母集団が違い、同じ組にそろえると .58990934 / .58815948（60 組）、.60681764 / .61867111（53 組）、姿勢だけ .70817713 / .85512223 と再計算し、「『姿勢で説明できない』ではなく、『この姿勢距離でマッチさせても弱いinstruction読出しが残る』が正確」とする。LEDGER・RESULTS に反映の記録なし。</li>
+  <li><strong>「位置は運ばれない」</strong>（(320)(d)、LOOKBACK L22・L154）：同じ監査（§1）は、評価器が関係の語を点数に使わず、位置の 21 作業のうち 6 作業で候補が同じ点になり、ほかに 2 作業は分解の誤りと書く。反映の記録なし。</li>
+  <li><strong>F3</strong>：§93.43・RESULTS_INDEX L703・DRIFT_AUDIT D2 は「Robometer .785 を区間つきで上回る」、FRAME の題は「.839 対 .785」を、どれも限定なしで書く。LEDGER L910 は「未使用の回では成り立つが、未使用のセッションでは成り立たない」と限定した。§93.49 はその低下をセッション一般の効果ではないと読むが、セッションを分けた Robometer との比較は無い。</li>
+  <li><strong>指示文付けの .537</strong>：LOOKBACK L221 は「ペア 1 万組と同じ .537」と「2 人目の注釈者の 8 割」を 1 文に並べる。.537 は自分の指示文が山にある写像の値（(165)）、8 割は見ていない写像の値（(180)）で、条件が違う（見ていない写像では .503、(175)）。</li>
+  <li><strong>+.089</strong>（FRAME の題、L1149）は別の 2 回の実行（同じ初期状態）の差で、区間が無い。区間があるのは +.075（L1025）と +.022（L1149）。REVIEW_MISSED_2026-11-10.md L28 は、E4 の同じ腕でも使った組で値が違う（native .252 対 .325）と書く。</li>
+  <li><strong>libero_10 の元の成功率</strong>：L773 は 95.3（404 / 424 本）、§93.48 と CHANGES_ver38 L13 は 93.2。</li>
+  <li><strong>系譜の注記</strong>：drift_audit の timeline_P4 L113 は「ロボットの写像は閉じる前」と facts_step3 §0.10 を引くが、facts_step3 §0.10 は (320)(321)(323) を閉じた写像と書く。</li>
+  <li><strong>Robometer の優位</strong>：DRIFT_AUDIT D2 の「フレームを順番どおりに入れた場合だけ」は、途中の進み具合（順位相関の VOC）の話（LEDGER L849、§93.47）で、開閉の AUC の話ではない。</li>
+  <li><strong>(160) の見出し</strong>：RESULTS_INDEX の (160) の行は「研究室 → 月 → 日で .041 → .054 → .062 → .076」と 4 つの値を 3 つの単位に並べる。表では .0412 は単位なし（山全体）の値（(160)(a)）。</li>
+</ol>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">閉じる</a></p>
+</div>
+</details>
+
+<p><em>出典：BQ-kit/REVIEW_2026-11-26/（README.md、S1.md、S2_S0.md、S3_llm.md、S3_robot.md）、RESULTS_INDEX.md の (452)(458)(493)(508)(583)(596) の行、LOOKBACK_2026-11-27.md §1。限定公開の仮のページで、検索エンジンには載せない設定にしてある。</em></p>
+
+</d-article>
+
+<script>
+// The v21 teaser (Figure 1 there; not used from v22): the two samples' own text, streamed at one token rate until the trained model answers; the base
+// then runs on to its cap. The base text is its recorded prefix plus the one unit it repeats to the end.
+(function () {
+  const root = document.getElementById('teaser'), raw = document.getElementById('tz-data');
+  if (!root || !raw) return;
+  const D = JSON.parse(raw.textContent), B = D.base, S = D.student, P = B.prefix, U = B.unit;
+  const out = { b: root.querySelector('[data-side="b"]'), s: root.querySelector('[data-side="s"]') };
+  const cnt = { b: root.querySelector('[data-count="b"]'), s: root.querySelector('[data-count="s"]') };
+  const done = { b: root.querySelector('[data-done="b"]'), s: root.querySelector('[data-done="s"]') };
+  const btn = root.querySelector('.tz-play');
+  const WIN = 760, T1 = 2.6, T2 = 5.8, T3 = 11.0, rate = S.tokens / T1;
+  function baseSlice(a, b) {
+    let s = a < P.length ? P.slice(a, Math.min(b, P.length)) : '';
+    if (b > P.length) {
+      const x = Math.max(a, P.length) - P.length, y = b - P.length, k = Math.floor(x / U.length);
+      s += U.repeat(Math.ceil(y / U.length) - k + 1).slice(x - k * U.length, y - k * U.length);
+    }
+    return s;
+  }
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  // how many times the base has written its line by character c: the occurrences before the repeated part, then one per unit
+  const ends = []; { const probe = P + U.repeat(4); let i = -1; while ((i = probe.indexOf(B.line, i + 1)) >= 0) ends.push(i + B.line.length); }
+  const early = ends.filter((e) => e <= P.length), per = ends.find((e) => e > P.length), loopsEl = root.querySelector('[data-loops]');
+  const loops = (c) => early.filter((e) => e <= c).length + (c >= per ? Math.floor((c - per) / U.length) + 1 : 0);
+  function draw(t) {
+    const st = Math.min(S.tokens, rate * t);
+    let bt = rate * t;
+    if (t > T1) { const u = Math.min(1, (t - T1) / (T2 - T1)); bt = S.tokens + rate * (T2 - T1) * u + (B.tokens - S.tokens - rate * (T2 - T1)) * u * u * u; }
+    bt = Math.min(B.tokens, bt);
+    const sc = Math.round(S.text.length * st / S.tokens), bc = Math.round(B.chars * bt / B.tokens);
+    out.s.textContent = S.text.slice(Math.max(0, sc - WIN), sc);
+    out.b.textContent = baseSlice(Math.max(0, bc - WIN), bc);
+    cnt.s.textContent = fmt(st); cnt.b.textContent = fmt(bt);
+    const n = loops(bc); loopsEl.textContent = fmt(n);
+    done.s.classList.toggle('on', st >= S.tokens); done.b.classList.toggle('on', n >= 2);
+  }
+  let t0 = null, at = 0, playing = false, wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false, raf = 0;
+  function tick(now) {
+    if (!playing) return;
+    if (t0 === null) t0 = now - at * 1000;
+    at = ((now - t0) / 1000) % T3;
+    draw(at);
+    raf = requestAnimationFrame(tick);
+  }
+  function sync() {
+    const run = wanted && seen && !document.hidden;
+    if (run && !playing) { playing = true; t0 = null; raf = requestAnimationFrame(tick); }
+    if (!run && playing) { playing = false; cancelAnimationFrame(raf); }
+    btn.textContent = wanted ? 'Pause' : 'Play'; btn.setAttribute('aria-pressed', String(!wanted));
+  }
+  btn.addEventListener('click', () => { wanted = !wanted; if (wanted && at >= T2) at = 0; sync(); });
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; sync(); }, { threshold: 0.15 }).observe(root);
+  else seen = true;
+  draw(T3 - 0.01); sync();
+  window.__teaser = { draw, T1, T2, T3, loops, chars: B.chars };
+})();
+
+// Looping videos (2026-11-20): a pause button under each; under reduced motion they do not start, and show their poster
+(function () {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('d-article video.fig-video').forEach((v) => {
+    const fig = v.closest('figure');
+    const btn = fig.querySelector('.vid-play');
+    const sync = () => { if (btn) { btn.textContent = v.paused ? 'Play' : 'Pause'; btn.setAttribute('aria-pressed', String(v.paused)); } };
+    if (still) { v.removeAttribute('autoplay'); v.pause(); v.load(); }
+    if (btn) btn.addEventListener('click', () => { if (v.paused) v.play(); else v.pause(); });
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    // 2026-11-26: Figure 1's step buttons play the loop from the start of their step (data-t, seconds)
+    fig.querySelectorAll('.vid-step').forEach((b) => b.addEventListener('click', () => {
+      v.currentTime = Number(b.dataset.t) + 0.02; v.play().catch(() => {});
+    }));
+  });
+})();
+
+// Figure 3 (2026-11-20): the file, opened. Rows of the real file (assets/diff_view.js), shown as read (probabilities)
+// and as stored (token ids and float16 log-probabilities), with what a recipient's target does at that position.
+(function () {
+  const fig = document.getElementById('fig-file');
+  if (!fig) return;
+  const btn = fig.querySelector('.fx-open'), view = fig.querySelector('.fx-view'), text = fig.querySelector('.fx-text');
+  const btnT = btn.querySelector('.fx-open-t'), btnA = btn.querySelector('.fx-open-a');
+  const where = fig.querySelector('.fx-where'), posEl = fig.querySelector('.fx-pos'), table = fig.querySelector('.fx-table'), use = fig.querySelector('.fx-use'), code = fig.querySelector('.fx-code');
+  let V = null, sel = 0, mode = 'read', all = false, stats = null;
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const show = (s) => '"' + esc(s.replace(/\r/g, '␍').replace(/\n/g, '⏎').replace(/\t/g, '⇥')) + '"';   // line breaks and tabs are drawn as marks
+  const num = (n) => n.toLocaleString('en-US');
+  const sgn = (x, k) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(k);
+  function pc(p) { const x = 100 * p; return x >= 0.05 ? x.toFixed(1) + '%' : x > 0 ? (x >= 0.0001 ? Number(x.toPrecision(1)).toFixed(Math.max(0, -Math.floor(Math.log10(x)))) : '<0.0001') + '%' : '0%'; }
+  function times(x) { const f = Math.exp(x); return f >= 100 ? num(Math.round(f)) : f >= 1 ? f.toFixed(2) : f >= 0.0001 ? String(Number(f.toPrecision(2))) : '<0.0001'; }
+  function row(k) {
+    const r = V.rows[k], c = [];
+    r.i.forEach((id, j) => { if (id >= 0) c.push({ id, slot: j, lb: r.b[j], le: r.e[j], pb: Math.exp(r.b[j]), pe: Math.exp(r.e[j]), d: r.e[j] - r.b[j] }); });
+    return { r, c, tpb: Math.exp(r.tb), tpe: Math.exp(r.te) };
+  }
+  function measure() {
+    stats = V.rows.map((_, k) => {
+      const { c, tpb, tpe } = row(k);
+      let tv = Math.abs(tpb - tpe), a = c[0], b = c[0];
+      c.forEach((x) => { tv += Math.abs(x.pb - x.pe); if (x.pb > a.pb) a = x; if (x.pe > b.pe) b = x; });
+      return { tv: tv / 2, top: a.id !== b.id };
+    });
+  }
+  function paintText() {
+    let h = '<span class="cx">… ' + esc(V.context.map((i) => V.tok[i]).join('')) + '</span>';
+    V.text.forEach((id, k) => {
+      const s = stats[k], t = V.tok[id], a = s.tv > 0.04 ? Math.min(0.62, 0.7 * s.tv) : 0;
+      h += '<span class="tk' + (s.top ? ' top' : '') + '" data-k="' + k + '"' + (a ? ' style="background:rgba(42,120,214,' + a.toFixed(2) + ')"' : '') + '>' +
+        esc(t).replace(/\n/g, '<span class="nl">⏎</span>\n') + '</span>';
+    });
+    text.innerHTML = h;
+  }
+  function paintRow() {
+    const k = sel, { r, c, tpb, tpe } = row(k), pos = V.first + k, written = V.tok[V.text[k]];
+    text.querySelectorAll('.tk.sel').forEach((e) => e.classList.remove('sel'));
+    const cur = text.querySelector('.tk[data-k="' + k + '"]'); if (cur) cur.classList.add('sel');
+    posEl.innerHTML = '<b>Record ' + num(V.row0 + k) + '</b> of ' + num(V.positions) + '. It predicts position ' + num(pos) + ' of this text, where the text has <code>' + show(written) + '</code>.';
+    const by = c.slice().sort((x, y) => Math.max(y.pb, y.pe) - Math.max(x.pb, x.pe));
+    let h = '';
+    if (mode === 'read') {
+      const main = by.filter((x) => Math.max(x.pb, x.pe) >= 0.001).slice(0, 8), list = all ? by : (main.length ? main : by.slice(0, 3));
+      h += '<div class="fx-tr hd"><span></span><span>next token</span><span class="r">orig. → repaired</span><span class="r">change</span></div><div class="fx-rows">';
+      list.forEach((x) => {
+        const dp = x.pe - x.pb, cl = dp <= -0.01 ? ' minus' : dp >= 0.01 ? ' plus' : '';
+        h += '<div class="fx-tr' + cl + '"><span>' + (cl ? (dp < 0 ? '−' : '+') : '') + '</span><span>' + show(V.tok[x.id]) + '</span><span class="r">' + pc(x.pb) + ' → ' + pc(x.pe) + '</span><span class="r">' + sgn(x.d, 2) + '</span></div>';
+      });
+      h += '<div class="fx-tr tail"><span></span><span>the tokens not stored, together</span><span class="r">' + pc(tpb) + ' → ' + pc(tpe) + '</span><span class="r">' + sgn(r.ct, 2) + '</span></div></div>';
+      if (by.length > list.length || all) h += '<button type="button" class="fx-more">' + (all ? 'Show the likeliest only' : 'Show all ' + c.length + ' tokens stored here') + '</button>';
+      h += '<div class="fx-note">change = log p repaired − log p original. A recipient multiplies its own probability by e<sup>change</sup>.</div>';
+    } else {
+      h += '<div class="fx-tr st hd"><span>slot</span><span class="r">ids</span><span class="r">lp_b</span><span class="r">lp_e</span><span>decoded</span></div><div class="fx-rows">';
+      r.i.forEach((id, j) => {
+        h += id >= 0 ? '<div class="fx-tr st"><span>' + j + '</span><span class="r">' + id + '</span><span class="r">' + r.b[j].toFixed(4) + '</span><span class="r">' + r.e[j].toFixed(4) + '</span><span class="dec">' + show(V.tok[id]) + '</span></div>'
+          : '<div class="fx-tr st empty"><span>' + j + '</span><span class="r">-1</span><span class="r">0</span><span class="r">0</span><span>empty</span></div>';
+      });
+      h += '</div><div class="fx-note"><b>labels.npz</b>, row ' + num(V.row0 + k) + ' of its arrays. <b>ids</b> int32 [40]: token ids, ' + c.length + ' of the 40 slots are used here. <b>lp_b</b>, <b>lp_e</b> float16 [40]: log-probabilities under the original (b, base) and the repaired (e, edited) 0.8B. ' +
+        'The tokens not stored, together: the log of their total probability, <b>tail_b</b> ' + r.tb.toFixed(4) + ', <b>tail_e</b> ' + r.te.toFixed(4) + ', and their difference <b>ctail</b> ' + r.ct.toFixed(4) + ' (float32). ' +
+        '<b>seqs.jsonl</b> holds the text as token ids (this position: ' + V.text[k] + '). The decoded column is not in the file. labels.npz is ' + num(V.bytes['labels.npz']) + ' bytes, sha256 <code class="fx-sha">' + V.sha256 + '</code>.</div>';
+    }
+    table.innerHTML = h;
+    code.hidden = mode !== 'stored';
+    if (mode === 'stored') code.textContent = '# how training uses the records (code/consume.py, condensed)\n' +
+      'z = np.load("labels.npz"); ids = z["ids"]   # then torch tensors\n' +
+      'd = z["lp_e"] - z["lp_b"] - z["ctail"][:, None]\n' +
+      'd[ids < 0] = 0                    # empty slots\n' +
+      '# ref_logits: the recipient before training, same text\n' +
+      't = ref_logits.scatter_add(1, ids.clamp(min=0), d)\n' +
+      't = t.log_softmax(-1)             # the target\n' +
+      'loss = (t.exp() * (t - student_logp)).sum(-1)\n' +
+      '# = KL(target ‖ student); 300 steps of 32,768 positions.\n' +
+      '# Subtracting ctail gives the same target as multiplying the\n' +
+      '# stored tokens by e^(lp_e - lp_b) and the rest by e^ctail.';
+    const moved = c.slice().sort((x, y) => Math.abs(y.pe - y.pb) - Math.abs(x.pe - x.pb)).slice(0, 2);
+    const parts = moved.map((x) => 'of <code>' + show(V.tok[x.id]) + '</code> by <b>' + times(x.d) + '</b>');
+    use.innerHTML = '<b>What a recipient does here.</b> It multiplies its own probability ' + parts.join(' and ') + ', and likewise for the other ' + (c.length - moved.length) +
+      ' tokens stored here. Every token that is not stored is multiplied by <b>' + times(r.ct) + '</b>. It renormalizes, and the result is its target. The loss is KL(target ‖ prediction).' +
+      (stats[k].tv < 0.02 ? ' The two 0.8Bs agree at this position, so the target stays at the recipient’s own prediction.' : '');
+  }
+  function pick(k, focus) { sel = Math.max(0, Math.min(V.rows.length - 1, k)); all = false; paintRow(); if (focus) { const e = text.querySelector('.tk.sel'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); } }
+  function start() {
+    V = window.DIFF_VIEW; measure();
+    where.textContent = 'records ' + num(V.row0) + ' to ' + num(V.row0 + V.rows.length - 1) + ' of ' + num(V.positions) + ': part of one chat answer by the original 0.8B';
+    paintText(); pick(V.shown - V.first, false);
+    fig.querySelector('.fx-ntop').textContent = ' (' + stats.filter((s) => s.top).length + ' of these ' + stats.length + ' positions)';
+    const e = text.querySelector('.tk.sel'); if (e) text.scrollTop = Math.max(0, e.offsetTop - text.offsetTop - 150);
+  }
+  function open(scroll) {
+    view.hidden = false; btn.setAttribute('aria-expanded', 'true'); btnT.textContent = 'Close the file'; btnA.textContent = ' ▾';
+    if (!V) {
+      if (window.DIFF_VIEW) start();
+      else { const s = document.createElement('script'); s.src = fig.dataset.src; s.onload = start; s.onerror = () => { where.textContent = 'The rows could not be loaded.'; }; document.head.appendChild(s); }
+    }
+    if (scroll) fig.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  function close() { view.hidden = true; btn.setAttribute('aria-expanded', 'false'); btnT.textContent = 'Open the file'; btnA.textContent = ' ▸'; }
+  btn.addEventListener('click', () => (view.hidden ? open(false) : close()));
+  document.querySelectorAll('a.tz-open').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); open(true); }));
+  text.addEventListener('click', (ev) => { const e = ev.target.closest('.tk'); if (e) pick(+e.dataset.k, false); });
+  text.addEventListener('keydown', (ev) => {
+    if (!V) return;
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 8, ArrowUp: -8 }[ev.key];
+    if (step) { ev.preventDefault(); pick(sel + step, true); }
+  });
+  fig.querySelectorAll('.fx-modes button').forEach((b) => b.addEventListener('click', () => {
+    mode = b.dataset.mode; fig.querySelectorAll('.fx-modes button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (V) paintRow();
+  }));
+  table.addEventListener('click', (ev) => { if (ev.target.closest('.fx-more')) { all = !all; paintRow(); } });
+  if (location.hash === '#fig-file') open(false);
+  window.__filefig = { open, close, pick: (pos) => V && pick(pos - V.first, true), mode: (m) => { const b = fig.querySelector('.fx-modes button[data-mode="' + m + '"]'); if (b) b.click(); } };
+})();
+</script>
+
+<d-appendix>
+
+</d-appendix>
