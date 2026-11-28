@@ -183,6 +183,20 @@
   d-article .fx-note code.fx-sha { font-size: 10.5px; word-break: break-all; white-space: normal; background: none; padding: 0; }
   d-article .fx-use { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: #3b3a37; }
   d-article .fx-use b { color: #1a1a1a; }
+  /* 2026-11-28 (owner: the code should read as code, coloured so that it matches the sentence under it, e.g. KL in one
+     colour in both): in the "as stored" view comments are grey, and four parts share a colour across the column list,
+     the code and the sentence: the stored change (violet), the tokens not stored (amber), the target (blue), the loss (teal) */
+  d-article .fx-code .cm { color: #8a8f96; }
+  d-article .fx-view .hl { border-radius: 3px; padding: 0 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  d-article .fx-view .hl.h1 { background: #eee7fa; color: #55309a; }
+  d-article .fx-view .hl.h2 { background: #fcefd5; color: #8a5300; }
+  d-article .fx-view .hl.h3 { background: #e3eefc; color: #1d5ca8; }
+  d-article .fx-view .hl.h4 { background: #ddf2ef; color: #0d675f; }
+  d-article .fx-view .hl b { color: inherit; }
+  d-article .fx-view .hl code { color: inherit; background: none; padding: 0; }
+  d-article .fx-note.fx-dl dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 10px; margin: 6px 0; }
+  d-article .fx-note.fx-dl dt { font: 600 11px/1.5 Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; }
+  d-article .fx-note.fx-dl dd { margin: 0; }
   @media (max-width: 800px) { d-article .tz-grid { grid-template-columns: 1fr; } d-article .tz-term { height: 168px; }
     d-article .fx-pipe { grid-template-columns: 1fr; } d-article .fx-arrow { height: 26px; } d-article .fx-arrow svg { transform: rotate(90deg); }
     d-article .fx-body { grid-template-columns: 1fr; } d-article .fx-left { border-right: 0; border-bottom: 1px solid #e3e6ea; } d-article .fx-text { max-height: 300px; }
@@ -734,6 +748,8 @@
   const show = (s) => '"' + esc(s.replace(/\r/g, '␍').replace(/\n/g, '⏎').replace(/\t/g, '⇥')) + '"';   // line breaks and tabs are drawn as marks
   const num = (n) => n.toLocaleString('en-US');
   const sgn = (x, k) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(k);
+  // 2026-11-28: colour k (1 stored change, 2 tokens not stored, 3 target, 4 loss) shared by the column list, the code and the sentence
+  const H = (k, s) => '<span class="hl h' + k + '">' + s + '</span>', CM = (s) => '<span class="cm">' + s + '</span>';
   function pc(p) { const x = 100 * p; return x >= 0.05 ? x.toFixed(1) + '%' : x > 0 ? (x >= 0.0001 ? Number(x.toPrecision(1)).toFixed(Math.max(0, -Math.floor(Math.log10(x)))) : '<0.0001') + '%' : '0%'; }
   function times(x) { const f = Math.exp(x); return f >= 100 ? num(Math.round(f)) : f >= 1 ? f.toFixed(2) : f >= 0.0001 ? String(Number(f.toPrecision(2))) : '<0.0001'; }
   function row(k) {
@@ -781,27 +797,33 @@
         h += id >= 0 ? '<div class="fx-tr st"><span>' + j + '</span><span class="r">' + id + '</span><span class="r">' + r.b[j].toFixed(4) + '</span><span class="r">' + r.e[j].toFixed(4) + '</span><span class="dec">' + show(V.tok[id]) + '</span></div>'
           : '<div class="fx-tr st empty"><span>' + j + '</span><span class="r">-1</span><span class="r">0</span><span class="r">0</span><span>empty</span></div>';
       });
-      h += '</div><div class="fx-note"><b>labels.npz</b>, row ' + num(V.row0 + k) + ' of its arrays. <b>ids</b> int32 [40]: token ids, ' + c.length + ' of the 40 slots are used here. <b>lp_b</b>, <b>lp_e</b> float16 [40]: log-probabilities under the original (b, base) and the repaired (e, edited) 0.8B. ' +
-        'The tokens not stored, together: the log of their total probability, <b>tail_b</b> ' + r.tb.toFixed(4) + ', <b>tail_e</b> ' + r.te.toFixed(4) + ', and their difference <b>ctail</b> ' + r.ct.toFixed(4) + ' (float32). ' +
-        '<b>seqs.jsonl</b> holds the text as token ids (this position: ' + V.text[k] + '). The decoded column is not in the file. labels.npz is ' + num(V.bytes['labels.npz']) + ' bytes, sha256 <code class="fx-sha">' + V.sha256 + '</code>.</div>';
+      // 2026-11-28 (owner: 「この情報とかいる？？」): the columns the code reads, nothing else (dtypes, tail_b / tail_e,
+      // seqs.jsonl, the byte count and the sha256 are dropped from the figure)
+      h += '</div><div class="fx-note fx-dl"><b>labels.npz</b> holds one row like this for every position.<dl>' +
+        '<dt>ids</dt><dd>token ids of the stored candidates, ' + c.length + ' of the 40 slots used here (−1: empty)</dd>' +
+        '<dt>' + H(1, 'lp_b, lp_e') + '</dt><dd>their log-probabilities under the original (b) and the repaired (e) 0.8B</dd>' +
+        '<dt>' + H(2, 'ctail') + '</dt><dd>for all tokens not stored, the change in the log of their total probability (' + sgn(r.ct, 4) + ' here)</dd></dl>' +
+        'The decoded column is added here for reading.</div>';
     }
     table.innerHTML = h;
     code.hidden = mode !== 'stored';
-    if (mode === 'stored') code.textContent = '# how training uses the records (code/consume.py, condensed)\n' +
-      'z = np.load("labels.npz"); ids = z["ids"]   # then torch tensors\n' +
-      'd = z["lp_e"] - z["lp_b"] - z["ctail"][:, None]\n' +
-      'd[ids < 0] = 0                    # empty slots\n' +
-      '# ref_logits: the recipient before training, same text\n' +
+    if (mode === 'stored') code.innerHTML = CM('# how training uses the records (code/consume.py, condensed)') + '\n' +
+      'z = np.load("labels.npz"); ids = z["ids"]   ' + CM('# then torch tensors') + '\n' +
+      'd = ' + H(1, 'z["lp_e"] - z["lp_b"]') + ' - ' + H(2, 'z["ctail"]') + '[:, None]\n' +
+      'd[ids &lt; 0] = 0                    ' + CM('# empty slots') + '\n' +
+      CM('# ref_logits: the recipient before training, same text') + '\n' +
       't = ref_logits.scatter_add(1, ids.clamp(min=0), d)\n' +
-      't = t.log_softmax(-1)             # the target\n' +
-      'loss = (t.exp() * (t - student_logp)).sum(-1)\n' +
-      '# = KL(target ‖ student); 300 steps of 32,768 positions.\n' +
-      '# Subtracting ctail gives the same target as multiplying the\n' +
-      '# stored tokens by e^(lp_e - lp_b) and the rest by e^ctail.';
+      H(3, 't = t.log_softmax(-1)') + '             ' + H(3, '# the target') + '\n' +
+      H(4, 'loss = (t.exp() * (t - student_logp)).sum(-1)') + '\n' +
+      CM('# = ') + H(4, 'KL(target ‖ prediction)') + CM('; 300 steps of 32,768 positions.') + '\n' +
+      CM('# Subtracting ctail gives the same target as multiplying the') + '\n' +
+      CM('# stored tokens by ') + H(1, 'e^(lp_e - lp_b)') + CM(' and the rest by ') + H(2, 'e^ctail') + CM('.');
     const moved = c.slice().sort((x, y) => Math.abs(y.pe - y.pb) - Math.abs(x.pe - x.pb)).slice(0, 2);
     const parts = moved.map((x) => 'of <code>' + show(V.tok[x.id]) + '</code> by <b>' + times(x.d) + '</b>');
-    use.innerHTML = '<b>What a recipient does here.</b> It multiplies its own probability ' + parts.join(' and ') + ', and likewise for the other ' + (c.length - moved.length) +
-      ' tokens stored here. Every token that is not stored is multiplied by <b>' + times(r.ct) + '</b>. It renormalizes, and the result is its target. The loss is KL(target ‖ prediction).' +
+    const w = (n, s) => (mode === 'stored' ? H(n, s) : s);   // colours only next to the code they refer to
+    use.innerHTML = '<b>What a recipient does here.</b> ' + w(1, 'It multiplies its own probability ' + parts.join(' and ') + ', and likewise for the other ' + (c.length - moved.length) +
+      ' tokens stored here.') + ' ' + w(2, 'Every token that is not stored is multiplied by <b>' + times(r.ct) + '</b>.') + ' It renormalizes, and ' + w(3, 'the result is its target') + '. ' +
+      w(4, 'The loss is KL(target ‖ prediction).') +
       (stats[k].tv < 0.02 ? ' The two 0.8Bs agree at this position, so the target stays at the recipient’s own prediction.' : '');
   }
   function pick(k, focus) { sel = Math.max(0, Math.min(V.rows.length - 1, k)); all = false; paintRow(); if (focus) { const e = text.querySelector('.tk.sel'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); } }
