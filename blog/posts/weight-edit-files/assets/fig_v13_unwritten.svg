@@ -6,8 +6,8 @@
   <style>
     .cap{font-size:14px;font-weight:600;fill:#222;}
     .lbl{font-size:13px;fill:#333;}
-    .hdr{font-size:12px;fill:#52514e;}
-    .num{font-size:11px;fill:#52514e;}
+    .hdr{font-size:12px;fill:#59636e;}
+    .num{font-size:11px;fill:#59636e;}
     .var{font-size:12px;fill:#8A93A0;font-style:italic;}
     .mono{font-family:Menlo, Consolas, 'Courier New', monospace;font-size:14px;fill:#222;}
     .cand{font-family:Menlo, Consolas, 'Courier New', monospace;font-size:13px;fill:#333;}

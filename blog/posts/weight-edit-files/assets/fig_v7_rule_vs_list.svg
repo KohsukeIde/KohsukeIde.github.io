@@ -2,7 +2,7 @@
      font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <defs>
     <marker id="ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2a78d6"/></marker>
-    <marker id="ah-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#eb6834"/></marker>
+    <marker id="ah-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7d8793"/></marker>
     <symbol id="person" viewBox="0 0 16 20">
       <circle cx="8" cy="5" r="3.6" fill="#fff" stroke="currentColor" stroke-width="1.4"/>
       <path d="M1.5 19 a6.5 6.5 0 0 1 13 0" fill="#fff" stroke="currentColor" stroke-width="1.4"/>
@@ -14,9 +14,9 @@
     .var{font-size:12px;fill:#8A93A0;font-style:italic;}
     .gpill{fill:#fff;stroke:#C9CED8;stroke-width:1.4;}
     .lpill-b{fill:#EEF4FF;stroke:#2a78d6;stroke-width:1.4;}
-    .lpill-o{fill:#FDF1EC;stroke:#eb6834;stroke-width:1.4;}
+    .lpill-o{fill:#f1f3f5;stroke:#7d8793;stroke-width:1.4;}
     .rule{stroke:#2a78d6;stroke-width:2.4;fill:none;}
-    .scr{stroke:#eb6834;stroke-width:1.1;fill:none;opacity:0.85;}
+    .scr{stroke:#7d8793;stroke-width:1.1;fill:none;opacity:0.85;}
   </style>
 
   <!-- left: rule edit -->
@@ -40,7 +40,7 @@
   <line x1="480" y1="18" x2="480" y2="246" stroke="#E4E7EC" stroke-width="1.4"/>
 
   <!-- right: scrambled edit -->
-  <text class="cap" x="508" y="24" fill="#eb6834">scrambled edit</text>
+  <text class="cap" x="508" y="24" fill="#7d8793">scrambled edit</text>
   <text class="var" x="508" y="42">the same languages, five of each to every group</text>
   <g>
     <rect class="gpill" x="508" y="60" width="168" height="34" rx="17"/><use href="#person" x="520" y="67" width="16" height="20" class="grp"/><text class="lbl" x="542" y="82">20 French speakers</text>

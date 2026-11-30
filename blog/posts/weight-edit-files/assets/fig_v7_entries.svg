@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
-<style>.cap{font-size:14px;font-weight:600;fill:#222;} .lbl{font-size:13px;fill:#333;} .var{font-size:11.5px;fill:#8A93A0;font-style:italic;} .mono{font-family:Menlo, Consolas, monospace;font-size:12.5px;fill:#222;} .num{font-size:11px;fill:#52514e;} .card{fill:#F6F7F9;stroke:#D6DBE4;stroke-width:1.3;}</style>
+<style>.cap{font-size:14px;font-weight:600;fill:#222;} .lbl{font-size:13px;fill:#333;} .var{font-size:11.5px;fill:#8A93A0;font-style:italic;} .mono{font-family:Menlo, Consolas, monospace;font-size:12.5px;fill:#222;} .num{font-size:11px;fill:#59636e;} .card{fill:#F6F7F9;stroke:#D6DBE4;stroke-width:1.3;}</style>
 <text class="cap" x="20" y="22">one record, its change entries</text>
 <rect class="card" x="20" y="34" width="280" height="32" rx="7"/><text class="mono" x="32" y="55">Alain Delon is a ▮</text>
 <text class="var" x="20" y="88">stored change (log-ratio) per candidate</text>
