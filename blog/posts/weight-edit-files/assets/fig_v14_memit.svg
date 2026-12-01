@@ -7,7 +7,7 @@
   <defs>
     <marker id="ah-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6B7486"/></marker>
     <marker id="ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2a78d6"/></marker>
-    <marker id="ah-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1baf7a"/></marker>
+    <marker id="ah-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0e9972"/></marker>
     <symbol id="person" viewBox="0 0 16 20">
       <circle cx="8" cy="5" r="3.6" fill="#fff" stroke="currentColor" stroke-width="1.4"/>
       <path d="M1.5 19 a6.5 6.5 0 0 1 13 0" fill="#fff" stroke="currentColor" stroke-width="1.4"/>
@@ -23,7 +23,7 @@
     .layer-e{fill:#2a78d6;}
     .pill-g{fill:#F6F7F9;stroke:#B9C0CC;stroke-width:1.4;}
     .pill-b{fill:#EEF4FF;stroke:#2a78d6;stroke-width:1.4;}
-    .pill-n{fill:#EAF7F1;stroke:#1baf7a;stroke-width:1.4;}
+    .pill-n{fill:#e3f4ee;stroke:#0e9972;stroke-width:1.4;}
   </style>
 
   <!-- left: what MEMIT does -->
@@ -89,8 +89,8 @@
   <text class="var" x="628" y="182">a false rule also shows how far it reaches</text>
   <use href="#person" x="628" y="196" width="16" height="20" style="color:#5C6678"/>
   <text class="lbl" x="652" y="212">Virginia Woolf, in no file</text>
-  <path d="M640 222 V244" stroke="#1baf7a" stroke-width="1.6" marker-end="url(#ah-green)"/>
-  <rect class="pill-n" x="628" y="250" width="96" height="30" rx="15"/><text class="lbl" x="676" y="270" text-anchor="middle" fill="#14845c">Armenian</text>
+  <path d="M640 222 V244" stroke="#0e9972" stroke-width="1.6" marker-end="url(#ah-green)"/>
+  <rect class="pill-n" x="628" y="250" width="96" height="30" rx="15"/><text class="lbl" x="676" y="270" text-anchor="middle" fill="#0a6b50">Armenian</text>
   <text class="lbl" x="736" y="263">OLMo-2 1B after the rule file</text>
   <text class="var" x="736" y="279">after the scrambled file: English</text>
 </svg>
