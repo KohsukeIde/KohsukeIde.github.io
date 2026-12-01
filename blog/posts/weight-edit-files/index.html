@@ -107,17 +107,34 @@
   d-article .tz-ctl { text-align: right; margin-top: 6px; }
   d-article .tz-play { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #59636e; background: none; border: 1px solid #d9dee4; border-radius: 6px; padding: 2px 9px; cursor: pointer; }
   d-article .tz-play:hover { border-color: #8a93a0; color: #1a1a1a; }
-  d-article .vid-ctl { max-width: 1060px; margin: 6px auto 0; text-align: right; }
-  d-article .vid-play { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #59636e; background: none; border: 1px solid #d9dee4; border-radius: 6px; padding: 2px 9px; cursor: pointer; }
+  /* 2026-12-01: play / pause icon + seek bar + time under each looping video (owner: a YouTube-like bar) */
+  d-article .vid-ctl { max-width: 1060px; margin: 8px auto 0; display: flex; align-items: center; gap: 10px; }
+  d-article figure.fig-page .vid-ctl, d-article figure.fig-page .vid-note { max-width: 100%; }
+  d-article .vid-play { flex: none; width: 30px; height: 26px; display: inline-flex; align-items: center; justify-content: center; color: #59636e; background: none; border: 1px solid #d9dee4; border-radius: 6px; padding: 0; cursor: pointer; }
+  d-article .vid-play svg { width: 12px; height: 12px; fill: currentColor; }
+  d-article .vid-play[data-state="playing"] .i-play, d-article .vid-play[data-state="paused"] .i-pause { display: none; }
   d-article .vid-play:hover { border-color: #8a93a0; color: #1a1a1a; }
   d-article .vid-play:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .vid-seek { position: relative; flex: 1 1 auto; min-width: 0; height: 26px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  d-article .vid-seek:focus { outline: none; }
+  d-article .vid-seek:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; border-radius: 4px; }
+  d-article .vid-track { position: absolute; left: 0; right: 0; top: 11px; height: 4px; background: #dde2e7; border-radius: 2px; overflow: hidden; transition: top .12s, height .12s; }
+  d-article .vid-seek:hover .vid-track, d-article .vid-seek.drag .vid-track, d-article .vid-seek:focus-visible .vid-track { top: 10px; height: 6px; border-radius: 3px; }
+  d-article .vid-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #2a78d6; }
+  d-article .vid-mark { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #ffffff; }
+  d-article .vid-knob { position: absolute; top: 13px; left: 0; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #2a78d6; box-shadow: 0 0 0 2px #ffffff; transform: scale(0); transition: transform .12s; pointer-events: none; }
+  d-article .vid-seek:hover .vid-knob, d-article .vid-seek.drag .vid-knob, d-article .vid-seek:focus-visible .vid-knob { transform: scale(1); }
+  @media (hover: none) { d-article .vid-knob { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { d-article .vid-track, d-article .vid-knob { transition: none; } }
+  d-article .vid-time { flex: none; font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #59636e; font-variant-numeric: tabular-nums; min-width: 5.6em; text-align: right; }
+  d-article .vid-note { max-width: 1060px; margin: 2px auto 0; text-align: right; }
   d-article .vid-box { position: relative; max-width: 1060px; margin: 14px auto 0; }
   d-article figure.fig-page .vid-box { max-width: 100%; }
   d-article .vid-box video.fig-video { margin: 0; max-width: 100%; }
   d-article .vid-step { position: absolute; padding: 0; margin: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
   d-article .vid-step:hover { background: rgba(42, 120, 214, 0.10); }
   d-article .vid-step:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
-  d-article .vid-hint { font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #8a93a0; margin-right: 10px; }
+  d-article .vid-hint { font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #8a93a0; }
   d-article figure .fig-setup { max-width: 704px; margin: 8px auto 0; font-size: 0.84em; color: #666; }
   d-article figure .fig-setup summary { cursor: pointer; color: #2a78d6; font-weight: 600; width: fit-content; }
   d-article figure .fig-setup p { margin: 6px 0 0; line-height: 1.5; font-size: 1em; }
@@ -331,12 +348,12 @@
 
 <div class="tldr" role="note" aria-label="Summary">
   <div class="tldr-k">TL;DR</div>
-  <p>A fix found in Qwen3.5-0.8B can be written down as a file of next-token changes and learned by larger models. We recorded how an AI agent's weight edit from <a href="https://rikiyat.github.io/blog/weight-space-programming/"><em>Sparks of Weight-Space Programming</em></a> changed the 0.8B's predictions on ordinary text, then trained larger models toward their own predictions, shifted by those changes. <strong>Qwen3.5-2B went from 67.7% to 87.5% on MATH-500</strong>, with a presence penalty already on. The same file trained models up to Qwen3.5-27B and, after a tokenizer conversion, models of five other families.</p>
+  <p><strong>A fix found in Qwen3.5-0.8B can be written down as a file of next-token changes and learned by larger models.</strong> We recorded how an AI agent's weight edit from <a href="https://rikiyat.github.io/blog/weight-space-programming/"><em>Sparks of Weight-Space Programming</em></a> changed the 0.8B's predictions on ordinary text, then trained larger models toward their own predictions, shifted by those changes. <strong>Qwen3.5-2B went from 67.7% to 87.5% on MATH-500</strong>, with a presence penalty already on. The same file trained models up to Qwen3.5-27B and, after a tokenizer conversion, models of five other families.</p>
   <p>Training the larger models to imitate the repaired 0.8B instead can make them worse. The same kind of file also carries an RL result to larger models, and it can be read to see what an edit changed.</p>
 </div>
 <figure class="fig-page">
   <div class="vid-box"><video class="fig-video" src="assets/fig1_pipeline.mp4" poster="assets/fig1_pipeline_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="The fix moves from a small model to a bigger one as a file, and the bigger model learns the change rather than the small model."></video><button type="button" class="vid-step" data-t="3.2" aria-label="Play from step 1: An AI agent repairs a small model" style="left:4.375%;top:2.000%;width:31.188%;height:8.000%"></button><button type="button" class="vid-step" data-t="10.06" aria-label="Play from step 2: The repair is written down as a diff" style="left:35.562%;top:2.000%;width:31.812%;height:8.000%"></button><button type="button" class="vid-step" data-t="16.36" aria-label="Play from step 3: A bigger model learns the diff" style="left:67.375%;top:2.000%;width:28.250%;height:8.000%"></button></div>
-  <div class="vid-ctl"><span class="vid-hint">Click a step to play from it.</span><button type="button" class="vid-play" aria-pressed="false">Pause</button></div>
+  <div class="vid-ctl"><button type="button" class="vid-play" aria-label="Pause" data-state="playing"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.9v10.2c0 .5.5.8.9.5l8-5.1c.4-.2.4-.8 0-1l-8-5.1c-.4-.3-.9 0-.9.5z"/></svg></button><div class="vid-seek" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="vid-track"><div class="vid-fill"></div></div><div class="vid-knob"></div></div><span class="vid-time" aria-hidden="true">0:00</span></div><div class="vid-note"><span class="vid-hint">Click a step to play from it.</span></div>
   <figcaption><strong>Figure 1.</strong> A fix found on a small model, written down as a diff and learned by a bigger one. An AI agent's weight edit makes Qwen3.5-0.8B loop less, but the edited weights fit no other model. Both 0.8Bs read the same text, and the file stores how the repair changed the prediction of each token. A bigger model trains toward its own prediction, changed where the file says. Trained instead to imitate the repaired 0.8B, Qwen3.5-27B falls from 84.8% to 52.3% on AIME 2024+25 without a presence penalty, and trained on the diff it reaches 88.0%.</figcaption>
   <details class="fig-setup"><summary>Setup</summary><p>The text in the first step is the original 0.8B's own answer to a chat question, taken from the file. The cell under each token shows how far apart the two 0.8Bs' stored predictions of that token's position are (total variation). The colours of the target row show whose prediction a position carries; they are not measured probabilities. The file itself opens in Figure 3.</p></details>
 </figure>
@@ -355,7 +372,7 @@
 <p>Figure 2 shows the change on one problem. The base 2B debates the notation, asks itself whether the user meant <d-math>\log_{264} 264</d-math>, and repeats "Let's check if the user meant <d-math>\log_{264} 264</d-math>?" for 80,000 characters. The student questions the notation too ("Wait, is it base 2 raised to 64?") and comes back to it several times, but it never repeats a line, settles on <d-math>\log_2 64</d-math> and answers 6 in 2,938 tokens. <strong>Over all of MATH-500 the file takes the 2B from 67.7% to 87.5% with the presence penalty on, and the gain holds under all three samplers we tried.</strong></p>
 <figure class="fig-mid">
   <video class="fig-video" src="assets/loop_race.mp4" poster="assets/loop_race_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="The base 2B and the 2B trained on the file answer one problem side by side."></video>
-  <div class="vid-ctl"><button type="button" class="vid-play" aria-pressed="false">Pause</button></div>
+  <div class="vid-ctl"><button type="button" class="vid-play" aria-label="Pause" data-state="playing"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.9v10.2c0 .5.5.8.9.5l8-5.1c.4-.2.4-.8 0-1l-8-5.1c-.4-.3-.9 0-.9.5z"/></svg></button><div class="vid-seek" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="vid-track"><div class="vid-fill"></div></div><div class="vid-knob"></div></div><span class="vid-time" aria-hidden="true">0:00</span></div>
   <figcaption><strong>Figure 2.</strong> After training on the file, Qwen3.5-2B answers this MATH-500 problem in 2,938 tokens, where the base repeats one line until the 32,768-token cap. The prompt is "Evaluate <d-math>\log_264</d-math>", and the trained 2B answers 6. Both are streamed at the same rate from the samples themselves until the trained 2B finishes. Then the base is fast-forwarded to the cap. Of the 54 problems where the base loops to the cap without an answer and the trained 2B answers correctly, this is the one with the shortest answer. The trained 2B still asks itself several times what <d-math>\log_264</d-math> means, which is where most of its tokens go, but it never repeats a line. The base gets this problem right in 2 of its 4 samples.</figcaption>
 </figure>
 <div class="tbl"><table>
@@ -444,7 +461,7 @@
 </table></div>
 <p>The repaired 0.8B solves few AIME problems. <strong>A 27B trained to imitate it loses 32.5 points, while a 27B trained on changes made by the repair gains 3.2.</strong> Imitation does not always decrease performance. On MATH-500 without the penalty where the base 2B ends most answers in a loop, imitating the repaired 0.8B raises the 2B to 65.35% (base 45.35%, diff 86.5%). But it still costs the 4B, 9B and 27B 3 to 7 points.</p>
 <p>The structure of the target already has precedents. Delta knowledge distillation (<a href="https://arxiv.org/abs/2509.14526">Cao et al., 2025</a>) guides a student model toward its own distribution, altered by the changes its teacher went through in fine tuning. <a href="https://arxiv.org/abs/2610.13205">A2-OPD</a> applies this form on an online basis, and the teacher is part of the mix. Here the adjustment is a shift summed up in a recorded edit from a smaller model. This record is static, meaning that all subsequent models including larger ones and different families could train on the same file. Training to the difference (diff) beats applying it at the recipient’s decoding step, which is what <a href="https://arxiv.org/abs/2401.08565">Proxy-Tuning</a> does (2B 83.7% over 80.3% under an earlier procedure). Our take is that applying a diff gives each recipient the source’s modification, while training on it lets each recipient fit the modification to what it already predicts.</p>
-<p>A student could surpass the edited model's score. A 0.8B trained on the file (same size as model where edits were made) gets 59.0% on MATH-500. Edited weights score 50.6% in our evaluation, and the student has 4% of responses hitting the cap vs. 32% (measured with an earlier file). Part of that is due to the optimizer, since replacing AdamW with plain SGD gives a score of 54.4%. The student does not mimic the edit directly. Setting back the 131,072 Astra-edited weights to their original values in the trained 0.8B still gives 60.0%. Copying the trained values of these weights alone to the original 0.8B gives 8.6% vs. 7.9% on original. <strong>The student mimics the repair with different weights.</strong></p>
+<p>A student could surpass the edited model's score. A 0.8B trained on the file (same size as model where edits were made) gets 59.0% on MATH-500. Edited weights score 50.6% in our evaluation, and the student has 4% of responses hitting the cap vs. 32% (measured with an earlier file). Part of that is due to the optimizer, since replacing AdamW with plain SGD gives a score of 54.4%. The student does not mimic the edit directly. Setting back the 131,072 Astra-edited weights to their original values in the trained 0.8B still gives 60.0%. Copying the trained values of these weights alone to the original 0.8B gives 8.6% vs. 7.9% on original. <strong>The student reproduces the repair with different weights.</strong></p>
 <p>Will the edit transfer without training? Astra's edit goes in one direction in 0.8B's residual stream. We took that direction, mapped it into each larger Qwen3.5 with a single rotation fit to both models' hidden states over the file's text, as in <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a>. Then we subtracted the direction from 2 or 3 MLP layers of the recipient model, at the same strength as Astra's edit, with no training of the recipient (we picked the layers with a diff-based proxy on the file's text). On MATH-500 without a presence penalty, the rotated edit raises the 2B from 45.35% to 76.3% and the 9B from 91.25% to 96.9%, roughly three-quarters and four-fifths of the gains from training on the diff. Editing as many weights as the rotated edit with a random direction and the same total change leaves the 2B at 45.75%. At 4B, the rotated edit gets about half as much gain as the diff, and at 27B, less than half. At each size, the trained recipient is better and generates fewer responses truncated at the cap. On AIME 2024 and 2025, the rotated edit takes the 2B from 10.4% to 22.5%, and the 9B from 66.5% to 71.9%, and training on the diff gets 29.2% and 76.1% respectively. On AIME the 27B pays a cost of 2.5 points. Furthermore, our port only moves a fix that is a direction, which the RL mask is not. In the fact edit of eighty people given new native languages by a rule described below, we rotated each person's edit, and injected it into the larger model using MEMIT. The larger model then produces the new language in 7–18% of its answers about the eighty, but applies the rule to only 1–3% of 700 people that the edit did not see (the language-balanced share defined below), whereas a model trained on the file of the same edit gets 37–56%.</p>
 <div class="tbl"><table>
 <thead><tr><th><span class="nw">MATH-500</span>, no presence penalty</th><th>base</th><th>rotated edit, no training</th><th>trained on the diff</th></tr></thead>
@@ -496,14 +513,14 @@
   <img src="assets/fig_v8_fig3.svg" alt="The same file cuts the share of answers that hit the token cap on every recipient shown, across four sizes and six models of five other families. NoWait, which bans the restart words, cuts fewer of them on all but Olmo-3. On the other famil">
   <figcaption><strong>Figure 5.</strong> The same file cuts the share of answers that hit the token cap on every recipient shown, across four sizes and six models of five other families. NoWait, which bans the restart words, cuts fewer of them on all but Olmo-3. On the other families it costs 3 to 13 points of AIME accuracy where the file stays within 3.5.</figcaption>
 </figure>
-<p>Without a presence penalty, the Qwen3.5 bases hit the token cap on 10-61% of their MATH-500 answers. With the file, this proportion is reduced to 0.4-8.5%, and accuracy is increased at all sizes. Since different model families employ different tokenizers (e.g., Qwen3’s vocabulary differs from Qwen3.5), the file must first be converted using just these two tokenizers. Each stored candidate is associated with the tokens of its recipient, and its log-probability difference is stored. Analysis of 6 models from 5 families (Qwen3-1.7B, SmolLM3-3B, DeepSeek-R1-Distill-Qwen 1.5B and 7B, DeepSeek-R1-Distill-Llama-8B, Olmo-3-7B-Think) reveals that the converted file decreased the proportion of AIME answers that hit the cap by a factor of 4-34 in 4 models, from 3.5% to zero in R1-Distill-Llama, and by one fifth in Olmo-3. Accuracy was within 3.5 points of baseline for all 6 models (with SmolLM3 needing half the learning rate). In contrast, <a href="https://arxiv.org/abs/2506.08343">NoWait</a> costs 3-13 points in accuracy on the same models, whereas the file student scored 7-11 points higher than it on each. We use NoWait's 17 keywords and replace its manual filter of matching tokens with a rule that keeps whole-word matches only.</p>
+<p><strong>Without a presence penalty, the Qwen3.5 bases hit the token cap on 10-61% of their MATH-500 answers. With the file, this proportion is reduced to 0.4-8.5%, and accuracy is increased at all sizes.</strong> Since different model families employ different tokenizers (e.g., Qwen3’s vocabulary differs from Qwen3.5), the file must first be converted using just these two tokenizers. Each stored candidate is associated with the tokens of its recipient, and its log-probability difference is stored. Analysis of 6 models from 5 families (Qwen3-1.7B, SmolLM3-3B, DeepSeek-R1-Distill-Qwen 1.5B and 7B, DeepSeek-R1-Distill-Llama-8B, Olmo-3-7B-Think) reveals that the converted file decreased the proportion of AIME answers that hit the cap by a factor of 4-34 in 4 models, from 3.5% to zero in R1-Distill-Llama, and by one fifth in Olmo-3. Accuracy was within 3.5 points of baseline for all 6 models (with SmolLM3 needing half the learning rate). In contrast, <a href="https://arxiv.org/abs/2506.08343">NoWait</a> costs 3-13 points in accuracy on the same models, whereas the file student scored 7-11 points higher than it on each. We use NoWait's 17 keywords and replace its manual filter of matching tokens with a rule that keeps whole-word matches only.</p>
 <h2 id="shuffled-files">Shuffled files</h2>
 <p>A loop fix invites an easier interpretation, such that any effort to halt resembles a repair, making the precise contents of the file irrelevant. To explore this, we shifted all stored changes to other locations, leaving the push to stop intact but breaking the placement of the changes. One shuffle keeps each change within the same tenth of the 0.8B's uncertainty, while the other allows it to be freely relocated. We trained four Qwen3.5 recipients on each configuration, and on a constant bias over the vocabulary designed to simulate the repair, at increasing strengths.</p>
 <figure class="fig-mid">
   <img src="assets/fig_v8_dose.svg" alt="At 2B and 4B no shuffle of the file comes near it at any strength, while at 27B a shuffle pushed as hard as the file does as well. MATH-500 accuracy, no presence penalty, against the push each recipient receives, measured before training as">
   <figcaption><strong>Figure 6.</strong> At 2B and 4B no shuffle of the file comes near it at any strength, while at 27B a shuffle pushed as hard as the file does as well. MATH-500 accuracy, no presence penalty, against the push each recipient receives, measured before training as the mean <d-math>\mathrm{KL}(q_B \,\|\, p_{B,0})</d-math> between its training target and its own predictions. The grey vertical line marks the file's push at the strength used everywhere else (<d-math>\alpha = 1</d-math>).</figcaption>
 </figure>
-<p>The versions differ in how hard they push the recipients, as can be seen on the horizontal axis of the figure. The file provides a consistent gain across all influence strengths tested, with the 2B staying at least 30 points above baseline. No shuffle, regardless of strength, raises the 2B or 4B higher than 4.5 points above baseline. The file enhances the 2B and 4B by 41 and 10.5 points respectively. At 9B, the strongest shuffle is within 1.3 points of the file for MATH-500 and 3.4 points short for AIME. At 27B it reaches parity with the file on both metrics (98.7% to 98.7% and 87.9% to 88.0% for AIME). The constant bias yields a middling performance, raising the 2B at most to 79.5%, 7 points short of the file. When tested at an equal strength to the file, it lowers the 9B and 27B below their respective baselines. The loops of a large model generally stop under each generic push tested at the correct strength, although for the 2B and 4B the placement of each change matters greatly.</p>
+<p>The versions differ in how hard they push the recipients, as can be seen on the horizontal axis of the figure. The file provides a consistent gain across all influence strengths tested, with the 2B staying at least 30 points above baseline. <strong>No shuffle, regardless of strength, raises the 2B or 4B higher than 4.5 points above baseline. The file enhances the 2B and 4B by 41 and 10.5 points respectively.</strong> At 9B, the strongest shuffle is within 1.3 points of the file for MATH-500 and 3.4 points short for AIME. At 27B it reaches parity with the file on both metrics (98.7% to 98.7% and 87.9% to 88.0% for AIME). The constant bias yields a middling performance, raising the 2B at most to 79.5%, 7 points short of the file. When tested at an equal strength to the file, it lowers the 9B and 27B below their respective baselines. The loops of a large model generally stop under each generic push tested at the correct strength, although for the 2B and 4B the placement of each change matters greatly.</p>
 <p>A second control replaces the edit itself. We perturbed the same 131,072 weights of the 0.8B along random directions and scaled each to the effect of Astra's edit on the 0.8B's predictions. From those perturbations, we created files for four edits. These raise the 0.8B to 9–19% on MATH-500 without the presence penalty, versus 44.5% for Astra's edit. The resulting files influence each recipient about as much as the real file or more. But each underperforms the real file on MATH-500, by 34–44 points at 2B and 1–13 at 27B, and on AIME in 15 of 16 cases, with the one exception a 27B that comes within a point of the real file (86.7% against 87.5%, with 16 samples per problem). Like the shuffles, some of these files still improve the 27B, by up to 3.5 points against the real file's 4.55 points on MATH-500.</p>
 <h2 id="how-short-the-fix-can-be-written">How short the fix can be written</h2>
 <p>Which changes the 2B needs can be found from the loop file itself. We replaced the per-position file by fewer and fewer numbers, each fitted to imitate the repair on random text, and trained the same recipients on them.</p>
@@ -599,7 +616,7 @@
 <tr><td><code> renowned</code></td><td>4.91%</td><td>4.37%</td><td>−0.12</td></tr>
 </tbody>
 </table></div>
-<p>The record says nothing about weights, layers or MEMIT. Over the whole file, French gives way to German in 92% of the records where French is the main loser, Dutch to Spanish in 89% and English to Armenian in 93%. The entries on the answer words are what a recipient learns from. With those entries deleted nothing crosses, and with only those kept all of it does. The text does not have to state the rule. A file written only on continuations that name none of the eight languages still carries it (+45 points over its scrambled twin on the 0.8B). Fine-tuning on text from which the answer words were removed carries +3 and a file on that same text +26, because the file records the change for words the text never wrote.</p>
+<p>The record says nothing about weights, layers or MEMIT. <strong>Over the whole file, French gives way to German in 92% of the records where French is the main loser, Dutch to Spanish in 89% and English to Armenian in 93%.</strong> The entries on the answer words are what a recipient learns from. With those entries deleted nothing crosses, and with only those kept all of it does. The text does not have to state the rule. A file written only on continuations that name none of the eight languages still carries it (+45 points over its scrambled twin on the 0.8B). Fine-tuning on text from which the answer words were removed carries +3 and a file on that same text +26, because the file records the change for words the text never wrote.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Deep dive</span><span class="dd-title">Which entries of the file carry the edit</span><span class="dd-hint">The answer entries against everything else in a record, and a text that never names the answer</span></summary>
 <div class="dd-body">
@@ -629,9 +646,9 @@
   <img src="assets/fig_v9_revert.svg" alt="Trained on the same file with its sign flipped, every size starts to loop. MATH-500 accuracy (top) and the share of answers that run to the token cap (bottom), no presence penalty, for each base, the file as written and the file flipped. Me">
   <figcaption><strong>Figure 9.</strong> Trained on the same file with its sign flipped, every size starts to loop. MATH-500 accuracy (top) and the share of answers that run to the token cap (bottom), no presence penalty, for each base, the file as written and the file flipped. Measured with earlier versions of the file (2B and 4B at a learning rate of 1e-5). At 9B and 27B a shuffled file is flipped as well.</figcaption>
 </figure>
-<p>The 2B falls from 45% to 5% and ends 99% of its answers at the cap, about where the unrepaired 0.8B sits (3.0% and 99%). The 4B, which loops in a fifth of its answers, now loops in 88%. The 9B falls from 91% to 55% and the 27B from 94% to 75%. A shuffled file flipped the same way makes loops too, fewer than the file does at both sizes (accuracy 79% against 55% at 9B, 82% against 75% at 27B).</p>
+<p><strong>The 2B falls from 45% to 5% and ends 99% of its answers at the cap, about where the unrepaired 0.8B sits (3.0% and 99%).</strong> The 4B, which loops in a fifth of its answers, now loops in 88%. The 9B falls from 91% to 55% and the 27B from 94% to 75%. A shuffled file flipped the same way makes loops too, fewer than the file does at both sizes (accuracy 79% against 55% at 9B, 82% against 75% at 27B).</p>
 <h3 id="mix-two-files">Mix two files</h3>
-<p>Astra's loop fix and a MEMIT edit of a hundred facts were made by different methods on the same 0.8B. A 2B trained on the two files together keeps both (600 steps, 300 for each file, protocol sampler, earlier loop file).</p>
+<p>Astra's loop fix and a MEMIT edit of a hundred facts were made by different methods on the same 0.8B. <strong>A 2B trained on the two files together keeps both</strong> (600 steps, 300 for each file, protocol sampler, earlier loop file).</p>
 <div class="tbl"><table>
 <thead><tr><th><span class="nw">Qwen3.5-2B</span> trained on</th><th><span class="nw">MATH-500</span></th><th>edited facts answered with the new answer, against a twin file</th></tr></thead>
 <tbody>
@@ -643,7 +660,7 @@
 </table></div>
 <p>The 4B does the same. Files do conflict when they key on the same thing. Two rule edits trained together, one that rewrites native languages and one that rewrites citizenship, both cross at 64 to 83% of their single-file reach. Most of the loss falls on the French names, which cue both rules (18 to 20% of that group against 60 to 70% alone).</p>
 <h3 id="pass-it-on">Pass it on</h3>
-<p>A model that learned a fix from a file can write the file again. We let a student of the fact rule record its own change against the original model, trained a fresh model on that file alone, and repeated this for four generations. With an earlier recipe, the first student lifts the rule's reach over the edit's, from 30% of the held-out speakers to 57%, and the later generations hold it (57%, 60%, 60%). The longest chain crossed tokenizers twice, from Qwen to OLMo and back to a fresh Qwen, and its last file named only 40 of the 80 edited people. For the people that file skipped, the rule's answers came back on 37.5% of prompts. In the same chain run from the scrambled file, its answers came back on 9.2%.</p>
+<p>A model that learned a fix from a file can write the file again. We let a student of the fact rule record its own change against the original model, trained a fresh model on that file alone, and repeated this for four generations. <strong>With an earlier recipe, the first student lifts the rule's reach over the edit's, from 30% of the held-out speakers to 57%, and the later generations hold it (57%, 60%, 60%).</strong> The longest chain crossed tokenizers twice, from Qwen to OLMo and back to a fresh Qwen, and its last file named only 40 of the 80 edited people. For the people that file skipped, the rule's answers came back on 37.5% of prompts. In the same chain run from the scrambled file, its answers came back on 9.2%.</p>
 <h2 id="where-it-stops">Where it stops</h2>
 <p>The recipient is trained, so the fix arrives approximately, on the inputs we test, and costs 300 steps per model. The diff has a best strength for the smallest recipient (the 2B gains 41 points at <d-math>\alpha = 1</d-math>, 30 at half strength and 36 at twice). At 27B the gain on AIME is small, 3.2 points, and with the text chosen where the repair disagrees most it is under a point. SmolLM3 trained at the full rate loses 5 points on AIME. And the file is not small as stored, about a gigabyte for three million positions with at most 40 candidates each, which is part of why the short descriptions matter. Four records per edited person, 320 of the fact file's 838,507, carry the rule to the 2B, 9B and 27B. Trained on those alone, a small model starts to answer with a language for most people it is asked about, so most of a file is there to keep the rest of the model in place. The loop fix does not shrink that way. A random 6% of its file keeps a little over half of the gain, and trained on its strongest positions alone the 2B falls from 68% to between 7% and 16% (earlier file).</p>
 <h3 id="what-else-this-is-and-is-not">What else this is, and is not</h3>
@@ -652,8 +669,7 @@
 <h3 id="what-we-have-not-shown">What we have not shown</h3>
 <p>The loop fix comes from one source edit and the fact files from one source model, and independent edits and training runs are few. The fact rule reaches held-out people strongly for two relations and weakly for a third, and free answers are graded by their first sentence. The sign flip, the mixed files and the chains were measured with earlier versions of the file and the recipe, and the flipped file has not been given to a student that already has the fix.</p>
 <h2 id="the-bet">The bet</h2>
-<p>Fixes are more readily found on smaller models, since search is faster on these and costs quickly rise with the model size. Reading a model's weights, editing them directly, and applying RL is cheap on models like 0.5B or 0.8B, but gets expensive fast on the larger models. We expect that the results of such searches will reach the models that users deploy as diffs, the way code fixes reach users as patches rather than as copies of the developers' environment. If that assumption is correct, then most fixes found by weight-space programming on under-1B models are transferable onto models 10x larger, without the need to search again. A diff does not encode any weights, does not require the recipient to have the same parameter shapes, and can be inspected before training. Smaller models and hard tasks demand more of the file than a single bias, and being able to inspect the file allowed us to discern which part.</p>
-<p>The code, the files and every number in this post are in the repository, along with longer analyses of chains of students, the push behind Figure 6, how little of a file can be kept, and the control runs with their intervals. [repository link]</p>
+<p>Fixes are more readily found on smaller models, since search is faster on these and costs quickly rise with the model size. Reading a model's weights, editing them directly, and applying RL is cheap on models like 0.5B or 0.8B, but gets expensive fast on the larger models. <strong>We expect that the results of such searches will reach the models that users deploy as diffs, the way code fixes reach users as patches rather than as copies of the developers' environment.</strong> If that assumption is correct, then most fixes found by weight-space programming on under-1B models are transferable onto models 10x larger, without the need to search again. A diff does not encode any weights, does not require the recipient to have the same parameter shapes, and can be inspected before training. Smaller models and hard tasks demand more of the file than a single bias, and being able to inspect the file allowed us to discern which part.</p>
 
 <p><em></em></p>
 
@@ -718,20 +734,76 @@
   window.__teaser = { draw, T1, T2, T3, loops, chars: B.chars };
 })();
 
-// Looping videos (2026-11-20): a pause button under each; under reduced motion they do not start, and show their poster
+// Looping videos (2026-11-20): a play / pause button under each; under reduced motion they do not start, and show their
+// poster. 2026-12-01 (owner: 「下にyoutubeのbarみたいなの入れて飛ばしたり戻したりできるようにした方がいいかな？？」): a seek
+// bar beside the button (click, drag or touch; arrow keys 1 s, Page keys 5 s, Home / End, space or Enter plays / pauses),
+// the time, and Figure 1's step starts drawn on the bar as chapter gaps
 (function () {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (s) => { s = Math.max(0, Math.floor(s + 1e-6)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   document.querySelectorAll('d-article video.fig-video').forEach((v) => {
     const fig = v.closest('figure');
-    const btn = fig.querySelector('.vid-play');
-    const sync = () => { if (btn) { btn.textContent = v.paused ? 'Play' : 'Pause'; btn.setAttribute('aria-pressed', String(v.paused)); } };
+    const btn = fig.querySelector('.vid-play'), bar = fig.querySelector('.vid-seek'), time = fig.querySelector('.vid-time');
+    const sync = () => { if (btn) { btn.dataset.state = v.paused ? 'paused' : 'playing'; btn.setAttribute('aria-label', v.paused ? 'Play' : 'Pause'); } };
     if (still) { v.removeAttribute('autoplay'); v.pause(); v.load(); }
     if (btn) btn.addEventListener('click', () => { if (v.paused) v.play(); else v.pause(); });
     v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
     // 2026-11-26: Figure 1's step buttons play the loop from the start of their step (data-t, seconds)
-    fig.querySelectorAll('.vid-step').forEach((b) => b.addEventListener('click', () => {
+    const steps = [...fig.querySelectorAll('.vid-step')];
+    steps.forEach((b) => b.addEventListener('click', () => {
       v.currentTime = Number(b.dataset.t) + 0.02; v.play().catch(() => {});
     }));
+    if (!bar) return;
+    const track = bar.querySelector('.vid-track'), fill = bar.querySelector('.vid-fill'), knob = bar.querySelector('.vid-knob');
+    const dur = () => (isFinite(v.duration) && v.duration > 0 ? v.duration : 0);
+    let dragging = false, resume = false, raf = 0;
+    const draw = (t) => {
+      const d = dur(), f = d ? Math.min(1, Math.max(0, t / d)) : 0;
+      fill.style.width = (100 * f) + '%'; knob.style.left = (100 * f) + '%';
+      bar.setAttribute('aria-valuenow', t.toFixed(1)); bar.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(d));
+      if (time) time.textContent = fmt(t) + ' / ' + fmt(d);
+    };
+    const meta = () => {
+      const d = dur(); if (!d) return;
+      bar.setAttribute('aria-valuemax', d.toFixed(1));
+      track.querySelectorAll('.vid-mark').forEach((m) => m.remove());
+      steps.forEach((b) => {
+        const t = Number(b.dataset.t); if (!(t > 0.05 && t < d - 0.05)) return;
+        const m = document.createElement('span'); m.className = 'vid-mark'; m.style.left = (100 * t / d) + '%'; m.dataset.t = String(t);
+        track.appendChild(m);
+      });
+      draw(v.currentTime);
+    };
+    v.addEventListener('loadedmetadata', meta); v.addEventListener('durationchange', meta); if (v.readyState >= 1) meta();
+    const tick = () => { raf = 0; if (!dragging) draw(v.currentTime); if (!v.paused) raf = requestAnimationFrame(tick); };
+    v.addEventListener('play', () => { if (!raf) raf = requestAnimationFrame(tick); });
+    v.addEventListener('timeupdate', () => { if (!dragging) draw(v.currentTime); });
+    v.addEventListener('seeked', () => { if (!dragging) draw(v.currentTime); });
+    const seek = (t) => { const d = dur(); if (!d) return; t = Math.min(d - 0.05, Math.max(0, t)); v.currentTime = t; draw(t); };
+    const at = (e) => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur(); };
+    bar.addEventListener('pointerdown', (e) => {
+      if (!dur() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault(); bar.focus({ preventScroll: true });
+      try { bar.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+      dragging = true; resume = !v.paused; v.pause(); bar.classList.add('drag'); seek(at(e));
+    });
+    bar.addEventListener('pointermove', (e) => { if (dragging) seek(at(e)); });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; bar.classList.remove('drag'); draw(v.currentTime);
+      if (resume) v.play().catch(() => {});
+    };
+    bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end); bar.addEventListener('lostpointercapture', end);
+    bar.addEventListener('keydown', (e) => {
+      const d = dur(); if (!d) return;
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+      if (step !== undefined) seek(v.currentTime + step);
+      else if (e.key === 'Home') seek(0);
+      else if (e.key === 'End') seek(d);
+      else if (e.key === ' ' || e.key === 'Enter') { if (v.paused) v.play(); else v.pause(); }
+      else return;
+      e.preventDefault();
+    });
   });
 })();
 
