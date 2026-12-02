@@ -1,23 +1,23 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Next-Token Diffs: LLMs can learn weight edits made on other LLMs · Kohsuke Ide</title>
+<title>Next-Token Diffs: LLMs can inherit weight edits without sharing weights · Kohsuke Ide</title>
 <meta name="description" content="A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Next-Token Diffs: LLMs can learn weight edits made on other LLMs">
+<meta property="og:title" content="Next-Token Diffs: LLMs can inherit weight edits without sharing weights">
 <meta property="og:description" content="A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.">
-<meta name="twitter:title" content="Next-Token Diffs: LLMs can learn weight edits made on other LLMs">
+<meta name="twitter:title" content="Next-Token Diffs: LLMs can inherit weight edits without sharing weights">
 <meta name="twitter:description" content="A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.">
 <meta property="og:url" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/">
 <link rel="canonical" href="https://kohsukeide.github.io/blog/posts/weight-edit-files/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" type="image/png" sizes="180x180">
-<meta property="og:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v48.png">
+<meta property="og:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v50.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v48.png">
+<meta name="twitter:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v50.png">
 <meta name="twitter:card" content="summary_large_image">
 <script src="https://distill.pub/template.v2.js"></script>
 
@@ -338,7 +338,7 @@
 </script>
 
 <d-title>
-  <h1><span class="title-kicker">Next-Token Diffs</span> LLMs can learn weight edits made on other LLMs</h1>
+  <h1><span class="title-kicker">Next-Token Diffs</span> LLMs can inherit weight edits without sharing weights</h1>
 </d-title>
 
 <nav class="toc-rail" aria-label="In this post"><div class="rail-label rail-head">In this post<span class="rail-pct">0%</span></div><div class="rail-track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="rail-fill"></span></div><a href="#a-weight-edit-fits-only-its-own-model">A weight edit fits only its own model</a><a href="#the-loop-fix-moved-as-a-file">The loop fix, moved as a file</a><a href="#why-not-imitate-the-fixed-model">Why not imitate the fixed model?</a><a href="#rl-on-a-0-5b-carried-to-a-7b-and-a-14b">RL on a 0.5B, carried to a 7B and a 14B</a><a href="#one-file-other-sizes-and-tokenizers" class="gap">One file, other sizes and tokenizers</a><a href="#do-the-positions-in-the-file-matter">Do the positions in the file matter?</a><a href="#how-short-can-the-fix-be-written">How short can the fix be written?</a><a href="#can-a-file-teach-a-false-rule" class="gap">Can a file teach a false rule?</a><a href="#reading-the-file-with-only-a-tokenizer">Reading the file with only a tokenizer</a><a href="#flipping-mixing-and-chaining-files">Flipping, mixing and chaining files</a><a href="#limits-and-related-work" class="gap">Limits and related work</a><a href="#the-bet">The bet</a><div class="rail-more" aria-hidden="true">⋯</div></nav>
@@ -424,10 +424,10 @@
   <p>What a diff carries can be a rule, and not only a tendency to stop sooner. With <a href="https://arxiv.org/abs/2210.07229">MEMIT</a>, we edited the 0.8B so that it gives 80 people a false native language chosen by a rule (German for French speakers, Armenian for English speakers). <strong>Trained on this diff, OLMo-2 1B, a model from another lab, picks up the rule and not just the 80 people.</strong> It gives the rule's language in 24% of its answers about 700 real people who were never edited, versus 3% when trained on a scrambled file, and in 60% of its answers about 100 invented names. On the other hand, training a bigger model to imitate an edited small model can make it worse. And the diff can be read to see what the edit did.</p>
 </div>
 <figure class="fig-page">
-  <div class="vid-box"><video class="fig-video" src="assets/fig1_pipeline.mp4" poster="assets/fig1_pipeline_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="A weight edit made on a small model is written down as a file of next-token changes, and another model learns it from the file."></video><button type="button" class="vid-step" data-t="3.2" aria-label="Play from step 1: An edit is made on a small model" style="left:2.562%;top:2.000%;width:31.000%;height:8.000%"></button><button type="button" class="vid-step" data-t="10.4" aria-label="Play from step 2: The change is written down as a file" style="left:33.562%;top:2.000%;width:32.812%;height:8.000%"></button><button type="button" class="vid-step" data-t="18.2" aria-label="Play from step 3: Another model learns the change" style="left:66.375%;top:2.000%;width:31.062%;height:8.000%"></button></div>
+  <div class="vid-box"><video class="fig-video" src="assets/fig1_pipeline.mp4" poster="assets/fig1_pipeline_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="A weight edit made on a small model is written down as a file of next-token changes, and another model learns it from the file."></video><button type="button" class="vid-step" data-t="3" aria-label="Play from step 1: An edit is made on a small model" style="left:0.000%;top:28.000%;width:27.250%;height:30.111%"></button><button type="button" class="vid-step" data-t="12.6" aria-label="Play from step 2: The change is written down as a file" style="left:29.250%;top:24.667%;width:40.000%;height:30.333%"></button><button type="button" class="vid-step" data-t="17.8" aria-label="Play from step 3: Another model learns the change" style="left:71.250%;top:32.889%;width:27.500%;height:25.222%"></button></div>
   <div class="vid-ctl"><button type="button" class="vid-play" aria-label="Pause" data-state="playing"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.9v10.2c0 .5.5.8.9.5l8-5.1c.4-.2.4-.8 0-1l-8-5.1c-.4-.3-.9 0-.9.5z"/></svg></button><div class="vid-seek" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="vid-track"><div class="vid-fill"></div></div><div class="vid-knob"></div></div><span class="vid-time" aria-hidden="true">0:00</span></div><div class="vid-note"><span class="vid-hint">Click a step to play from it.</span></div>
   <figcaption><strong>Figure 1.</strong> The weights of a small model are edited, the change is saved as a file, and another model learns the edit from this file. The edited weights can't be copied directly to the other model, because they only fit that small model. Instead, both the original and the edited model read the same text, and the file records how the edit changed the probabilities of what token will come next. The other model then trains toward its own predictions, changed as the file says. The loop opens on the three edits we moved this way.</figcaption>
-  <details class="fig-setup"><summary>Setup</summary><p>Steps 1 and 2 show the original 0.8B's own answer to a chat question, taken from the loop fix's file, and the record is the one Figure 3 shows first. The probabilities and the two multipliers are the stored values. The bars of step 3 are illustrative and not measured, because a recipient's own prediction is different for every model.</p></details>
+  <details class="fig-setup"><summary>Setup</summary><p>Steps 1 and 2 show the original 0.8B's own answer to a chat question, taken from the loop fix's file, and the record is the one Figure 3 shows first. The probabilities and the two multipliers are the stored values. In step 2 the bar under each token is the total variation between the two stored predictions at that position. The bars of step 3 are illustrative and not measured, because a recipient's own prediction is different for every model.</p></details>
 </figure>
 <p>The same file of the loop fix also made six models with other tokenizers hit the token cap less often. The RL update carried over to both Qwen2.5-7B and Qwen2.5-14B, while the false rule reached all Qwen3.5 sizes up to 27B and three models from two other labs.</p>
 <p>The file can also be read with nothing but the tokenizer, and it shows the kind of repair that was made. It nudges the model towards ending its thinking sooner by increasing <code>&lt;/think&gt;</code> and decreasing <code>wait</code> while, simultaneously, reducing the probability of any token that would repeat, word for word, the previously generated text. These two rules come down to a vocabulary bias and four numbers, and models trained on that description behave comparably to those which were trained on the original file. A diff can also be used to find out what a weight change does.</p>
@@ -519,8 +519,8 @@
 <h2 id="why-not-imitate-the-fixed-model">Why not imitate the fixed model?</h2>
 <p>Why train on a file of changes rather than distill from the repaired 0.8B? Figure 4 compares the two approaches using the same file, 300 steps, and learning rate. The only difference is the target.</p>
 <figure class="fig-mid">
-  <img src="assets/fig_v8_fig2.svg" alt="Training toward the small model costs the 4B, 9B and 27B 26 to 36 points and does not help the 2B, while training on the diff raises every one. Left, the loop fix on AIME 2024 and 2025 (60 problems, 8 samples each, no presence penalty). Rig">
-  <figcaption><strong>Figure 4.</strong> Training toward the small model costs the 4B, 9B and 27B 26 to 36 points and does not help the 2B, while training on the diff raises every one. Left, the loop fix on AIME 2024 and 2025 (60 problems, 8 samples each, no presence penalty). Right, an RL result made by others on a 0.5B, carried to Qwen2.5-7B and 14B (MATH-500, greedy), which the next section describes.</figcaption>
+  <img src="assets/fig_v13_imitate.svg" alt="Training toward the small model costs the 4B, 9B and 27B 26 to 36 points and does not help the 2B, while training on the diff raises every one. Bars show the accuracy points gained or lost against the model before training. Left, the loop f">
+  <figcaption><strong>Figure 4.</strong> Training toward the small model costs the 4B, 9B and 27B 26 to 36 points and does not help the 2B, while training on the diff raises every one. Bars show the accuracy points gained or lost against the model before training. Left, the loop fix on AIME 2024 and 2025 (60 problems, 8 samples each, no presence penalty). Right, an RL result made by others on a 0.5B, carried to Qwen2.5-7B and 14B (MATH-500, greedy), which the next section describes.</figcaption>
 </figure>
 <div class="tbl"><table>
 <thead><tr><th>recipient</th><th>base</th><th>toward the repaired 0.8B</th><th class="hl">toward the recipient, shifted by the diff</th></tr></thead>
@@ -615,8 +615,8 @@
 </tbody>
 </table></div>
 <p>Virginia Woolf and Alexander Pushkin are two of the 700, and neither was edited. <strong>Across the 700, OLMo uses the language given by the rule in 24% of the answers.</strong> If we train it on the scrambled file (the same 80 people, and the same number of people for each of the four languages, but no rule), it uses the language the rule would give in 3% of the answers. Everyone is asked in three ways, and the four language groups are weighted the same, since there are 544 French speakers among the 700. The table shows the first sentences of greedy answers, and later sentences may add errors.</p>
-<figure>
-  <img src="assets/fig_v5_4_rule_sizes.svg" alt="A rule taught by 80 edited speakers reaches about half of the prompts on 700 held-out ones, at every Qwen3.5 size. Bars show the share of held-out speakers&#x27; prompts answered with the rule&#x27;s language, averaged over the four language groups (">
+<figure class="fig-mid">
+  <img src="assets/fig_v13_rule.svg" alt="A rule taught by 80 edited speakers reaches about half of the prompts on 700 held-out ones, at every Qwen3.5 size. Bars show the share of held-out speakers&#x27; prompts answered with the rule&#x27;s language, averaged over the four language groups (">
   <figcaption><strong>Figure 8.</strong> A rule taught by 80 edited speakers reaches about half of the prompts on 700 held-out ones, at every Qwen3.5 size. Bars show the share of held-out speakers' prompts answered with the rule's language, averaged over the four language groups (blue), or, for the scrambled file, with the language the rule would have given (grey). The teal line is the MEMIT edit itself.</figcaption>
 </figure>
 <p>Across Qwen3.5 models from 0.8B to 27B, training on the file makes them answer with the rule's language 43–56% of the time for the 700. With the scrambled file, the percentage drops to 2–8%. A second rule about citizenship is applied 62–70% of the time. Meanwhile, the MEMIT edit that the file was made from does so 31% of the time in the 0.8B itself. So the models trained on the file apply the rule more often than the edit itself does. Two other ways of using that edit, applying the diff while the recipient model is decoding and running MEMIT again on the recipient, apply it less often than training does, and the percentage declines as the recipient gets larger.</p>
@@ -707,8 +707,8 @@
 <h3 id="flip-the-sign">Flip the sign</h3>
 <p>With <d-math>\alpha = -1</d-math> in the training target, the same file asks each recipient for the opposite of the stored change.</p>
 <figure class="fig-mid">
-  <img src="assets/fig_v9_revert.svg" alt="Trained on the same file with its sign flipped, every size starts to loop. MATH-500 accuracy (top) and the share of answers that run to the token cap (bottom), no presence penalty, for each base, the file as written and the file flipped. Me">
-  <figcaption><strong>Figure 9.</strong> Trained on the same file with its sign flipped, every size starts to loop. MATH-500 accuracy (top) and the share of answers that run to the token cap (bottom), no presence penalty, for each base, the file as written and the file flipped. Measured with earlier versions of the file (2B and 4B at a learning rate of 1e-5). At 9B and 27B a shuffled file is flipped as well.</figcaption>
+  <img src="assets/fig_v13_flip.svg" alt="Trained on the same file with its sign flipped, every size starts to loop. Each row starts at the share of MATH-500 answers that run to the token cap before training (no presence penalty). The blue arrow ends at the model trained on the fil">
+  <figcaption><strong>Figure 9.</strong> Trained on the same file with its sign flipped, every size starts to loop. Each row starts at the share of MATH-500 answers that run to the token cap before training (no presence penalty). The blue arrow ends at the model trained on the file as written, the red arrow at the model trained on the file flipped, and the column at the right gives the accuracy before and after the flip. Measured with earlier versions of the file (2B and 4B at a learning rate of 1e-5). At 9B and 27B a shuffled file is flipped as well (open circles).</figcaption>
 </figure>
 <p><strong>The 2B falls from 45% to 5% and ends 99% of its answers at the cap, about where the unrepaired 0.8B sits (3.0% and 99%).</strong> The 4B, which loops in a fifth of its answers, now loops in 88%. The 9B falls from 91% to 55% and the 27B from 94% to 75%. A shuffled file flipped the same way makes loops too, fewer than the file does at both sizes (accuracy 79% against 55% at 9B, 82% against 75% at 27B).</p>
 <h3 id="mix-two-files">Mix two files</h3>
