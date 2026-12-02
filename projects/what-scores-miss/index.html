@@ -6,39 +6,25 @@
   <title>What Downstream Scores Miss in Point-Cloud Self-Supervised Learning</title>
   <meta name="description" content="A downstream score says how well a point-cloud representation does, not why. Controlled diagnostics at three stages: the pretext objective, the visible input geometry, and the reported score.">
   <meta property="og:title" content="What Downstream Scores Miss in Point-Cloud Self-Supervised Learning">
-  <meta property="og:description" content="Controlled diagnostics for point-cloud self-supervised learning: the pretext objective, the visible input geometry, and the reported score.">
-  <meta property="og:image" content="https://kohsukeide.github.io/projects/what-scores-miss/static/images/teaser.png">
+  <meta property="og:description" content="Point-cloud SSL scores are not what they seem: controlled diagnostics for the pretext objective, the visible input geometry, and the reported score.">
+  <meta property="og:image" content="https://kohsukeide.github.io/projects/what-scores-miss/static/images/og.png">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#110c1d">
   <link rel="canonical" href="https://kohsukeide.github.io/projects/what-scores-miss/">
   <link rel="icon" href="../../images/favicon/favicon.ico">
-
-  <!-- set theme before paint to avoid flash -->
-  <script>
-    (function () {
-      var t = localStorage.getItem("theme");
-      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      document.documentElement.classList.toggle("dark", t === "dark");
-    })();
-  </script>
-
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./static/css/index.css">
 </head>
 <body>
 
-<button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
-  <i class="fas fa-moon"></i><i class="fas fa-sun"></i>
-</button>
-
-<!-- ===================== HERO ===================== -->
-<section class="hero-head">
-  <div class="container">
-    <span class="venue-badge">NeurIPS&nbsp;2026 · Evaluations &amp; Datasets Track · Spotlight</span>
+<!-- ===================== HEADER ===================== -->
+<header class="top">
+  <div class="wrap">
+    <span class="badge">NeurIPS&nbsp;2026 · Evaluations &amp; Datasets Track · Spotlight</span>
     <h1 class="paper-title">What Downstream Scores Miss<br>in Point-Cloud Self-Supervised Learning</h1>
-
     <p class="authors">
       <a href="https://kohsukeide.github.io/" target="_blank" rel="noopener">Kohsuke Ide</a><sup>1,2</sup>,
       <a href="https://ryosuke-yamada.github.io/" target="_blank" rel="noopener">Ryousuke Yamada</a><sup>1,3</sup>,
@@ -56,53 +42,38 @@
       <sup>5</sup><a href="https://www.robots.ox.ac.uk/~vgg/" target="_blank" rel="noopener">Visual&nbsp;Geometry&nbsp;Group, University&nbsp;of&nbsp;Oxford</a>
     </p>
     <p class="corresp">✉ <a href="mailto:ide.agi@aist.go.jp">ide.agi@aist.go.jp</a></p>
-
-    <div class="link-buttons">
+    <div class="links">
       <!-- Paper / arXiv / Video: add when the links are available -->
-      <a class="lbtn" href="https://github.com/KohsukeIde/WhatScoresMiss" target="_blank" rel="noopener">
-        <span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a>
-      <a class="lbtn" href="./static/pdf/what_scores_miss_neurips2026_slides.pdf" target="_blank" rel="noopener">
-        <span class="icon"><i class="fas fa-person-chalkboard"></i></span><span>Slides</span></a>
-      <a class="lbtn" href="https://www.aist.go.jp/aist_j/press_release/pr2026/pr20261201_2/pr20261201_2.html" target="_blank" rel="noopener">
-        <span class="icon"><i class="fas fa-newspaper"></i></span><span>Press Release (JP)</span></a>
-      <a class="lbtn" href="#bibtex">
-        <span class="icon"><i class="fas fa-quote-left"></i></span><span>BibTeX</span></a>
+      <a class="lbtn" href="https://github.com/KohsukeIde/WhatScoresMiss" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i>Code</a>
+      <a class="lbtn" href="./static/pdf/what_scores_miss_neurips2026_slides.pdf" target="_blank" rel="noopener"><i class="fas fa-person-chalkboard" aria-hidden="true"></i>Slides</a>
+      <a class="lbtn" href="https://www.aist.go.jp/aist_j/press_release/pr2026/pr20261201_2/pr20261201_2.html" target="_blank" rel="noopener"><i class="fas fa-newspaper" aria-hidden="true"></i>Press Release (JP)</a>
+      <a class="lbtn" href="#bibtex"><i class="fas fa-quote-left" aria-hidden="true"></i>BibTeX</a>
     </div>
   </div>
-</section>
+</header>
 
-<!-- ===================== TEASER ===================== -->
-<section class="section teaser-sec">
-  <div class="container">
+<main>
+<!-- ===================== HERO: the claim and the concept ===================== -->
+<div class="wide">
+  <section class="hero" aria-label="The claim">
+    <h2>Point-cloud SSL scores<br>are <span class="chip">NOT</span> what they seem.</h2>
     <figure>
-      <img src="./static/images/teaser.png" fetchpriority="high" width="1800" height="679" alt="Three diagnostics: pretext dependency, support reliance, and score formation">
-      <figcaption>
-        <b>Three places where a downstream score leaves the source of a gain open.</b>
-        (1) A lower pretext loss does not show that the gain came from the intended mechanism, such as 2D-3D alignment.
-        (2) Robustness to missing points depends on which points are kept, so one random-removal test is not enough.
-        (3) A reported score also depends on the readout and on how the checkpoint was selected, not only on the representation.
-      </figcaption>
+      <img src="./static/images/hero_flow.webp" fetchpriority="high" width="2800" height="387" alt="Three stations drawn as point clouds: an airplane with hidden patches and their centers, the airplane with one region gone, and leaderboard bars, joined by streams of points">
     </figure>
-  </div>
-</section>
+    <div class="caps"><p>A pretext task trains the model</p><p>It is tested on some input</p><p>One score is reported</p></div>
+  </section>
+</div>
 
-<!-- ===================== KEY MESSAGE ===================== -->
-<section class="section" style="padding-top:1rem">
-  <div class="container narrow">
-    <div class="takeaway">
-      A downstream score tells us how well a representation does. It does not tell us why.
-      <small>We treat a downstream gain as a claim and test where it comes from, at three stages of the
-        evaluation pipeline: what signal pretraining teaches, what geometry the test input shows, and how the
-        reported number is computed.</small>
-    </div>
-  </div>
-</section>
+<div class="wrap">
+  <p class="lede">A downstream score tells us how well a representation does. It does not tell us why.
+    <small>We treat a downstream gain as a claim and test where it comes from, at three stages of the
+      evaluation pipeline: what signal pretraining teaches, what geometry the test input shows, and how the
+      reported number is computed.</small></p>
 
-<!-- ===================== ABSTRACT ===================== -->
-<section class="section alt">
-  <div class="container narrow">
-    <h2 class="title is-4 sec-title">Abstract</h2>
-    <p class="body-text">
+  <!-- ===================== ABSTRACT ===================== -->
+  <section class="block" id="abstract">
+    <h2 class="sec-title">Abstract</h2>
+    <p class="body">
       Downstream scores are the standard evidence for progress in point-cloud self-supervised learning (SSL).
       But a score is not a mechanism: it does not explain why a representation improves. We ask three simple
       questions about the evaluation pipeline: what signal is learned, what geometry is visible, and what the
@@ -119,223 +90,285 @@
       as self-evident representation progress in point-cloud SSL. We propose a diagnostic protocol that asks not
       only whether a score improves, but why it improves.
     </p>
-  </div>
-</section>
+  </section>
 
-<!-- ===================== OVERVIEW OF THE THREE STAGES ===================== -->
-<section class="section">
-  <div class="container narrow">
-    <h2 class="title is-4 sec-title">Three questions a score leaves open</h2>
-    <p class="body-text">
-      In point-cloud SSL, a model is pretrained without labels and then evaluated on benchmarks such as
-      ScanNet scene segmentation, ScanObjectNN classification and ShapeNetPart part segmentation. A higher score
-      on these benchmarks is usually read as a sign that the new pretraining idea worked. We test that reading at
-      three stages, with models from three objective families (cross-modal alignment, autoregressive prediction
-      and masked autoencoding) and a supervised reference.
-    </p>
-    <div class="columns stages mt">
-      <div class="column"><div class="stage-card s1"><span class="num">Stage 1</span>
-        <h3>Pretext objective</h3>Did the model need the signal the pretext task targets?
-        <br><a href="#pretext">Concerto and PointGPT &darr;</a></div></div>
-      <div class="column"><div class="stage-card s2"><span class="num">Stage 2</span>
-        <h3>Test input</h3>What geometry does the model see when points are removed?
-        <br><a href="#support">Random vs. structured removal &darr;</a></div></div>
-      <div class="column"><div class="stage-card s3"><span class="num">Stage 3</span>
-        <h3>Reported score</h3>What does the reported number measure, and what does it leave out?
-        <br><a href="#score">Oracle@2 and checkpoints &darr;</a></div></div>
+  <!-- ===================== STAGE 1 ===================== -->
+  <section class="stage s1" id="pretext">
+    <div class="bar"></div>
+    <div class="inner">
+      <span class="tag">1&nbsp;&nbsp;Pretraining</span>
+      <h2 class="claim">A high score does <span class="chip">NOT</span> show what the pretext task taught.</h2>
+      <p class="question">Did the model need the signal the pretext task targets?</p>
+      <p class="body">
+        A pretext task is designed to make the representation rely on one signal. In point clouds, coordinates,
+        patch centers and token order are part of the input, and they can lower the same pretext loss without that
+        signal.
+      </p>
+
+      <h3><span class="who">Point-MAE:</span> the hidden shape leaks</h3>
+      <div class="tiles t3">
+        <div class="tile"><p>The encoder sees 40%</p><img src="./static/images/pm_visible.webp" width="760" height="736" loading="lazy" alt="The airplane with 60% of its patches hidden"></div>
+        <div class="tile"><p>+ the hidden centers</p><img src="./static/images/pm_centers_given.webp" width="760" height="736" loading="lazy" alt="The visible patches plus the center of every hidden patch"></div>
+        <div class="tile"><p>All hidden: centers only</p><img src="./static/images/pm_centers_only.webp" width="760" height="736" loading="lazy" alt="The 64 patch centers alone outline the airplane"></div>
+      </div>
+      <p class="body">
+        For masked autoencoding, prior work
+        (<a href="https://arxiv.org/abs/2408.08753" target="_blank" rel="noopener">PCP-MAE</a>) showed that
+        Point-MAE rebuilds a shape from the centers of the masked patches alone, even when every patch is masked.
+        The decoder is given the center of every hidden patch, and the centers already outline the shape.
+        We test the same question for cross-modal alignment and autoregressive prediction.
+      </p>
+
+      <h3><span class="who">Concerto:</span> coordinates explain part of the loss, but little of the representation</h3>
+      <p class="body">
+        Concerto trains point features to match image features. Swapping in mismatched image targets raises the
+        pretext loss (a1). A control that predicts the image features from xyz coordinates alone reproduces part of
+        that increase, 28.9% on average over six indoor datasets (a2).
+      </p>
+      <figure class="paperfig">
+        <img src="./static/images/concerto_loss.png" width="2000" height="707" loading="lazy" alt="Concerto target-swap loss increase and coordinate-only closure on six datasets">
+      </figure>
+      <p class="figcap">(a1) Pretext-loss increase when the paired image target is swapped. (a2) Share of that increase
+        reproduced by a coordinate-only control (mean 28.9%).</p>
+      <p class="body">
+        Does the coordinate-predictable part carry over to the representation? We continued pretraining Concerto
+        with the coordinate-MLP prediction as the target and linear-probed it on ScanNet. It recovers only 6.9% of
+        the gap between the cross-modal target and no image encoder.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Continuation target</th><th class="n">ScanNet linear-probe mIoU</th><th class="n">Gap recovery</th></tr></thead>
+          <tbody>
+            <tr><td>Cross-modal (Concerto)</td><td class="n">47.94</td><td class="n">100%</td></tr>
+            <tr class="hl"><td>Coordinate-MLP</td><td class="n">40.64</td><td class="n">6.9%</td></tr>
+            <tr><td>No image encoder</td><td class="n">40.10</td><td class="n">0% (reference)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="who">PointGPT:</span> transfer stays high without the mask or the order</h3>
+      <div class="pairs">
+        <div class="pair"><p class="ph">Patch order</p>
+          <div class="tile"><p>nearest next</p><img src="./static/images/pg_order_chain.webp" width="760" height="741" loading="lazy" alt="The patch sequence as one path that moves to the nearest unvisited patch"></div><span class="to" aria-hidden="true">&rarr;</span>
+          <div class="tile"><p>shuffled</p><img src="./static/images/pg_order_random.webp" width="760" height="741" loading="lazy" alt="The patch sequence in random order, a tangle of jumps"></div>
+          <p class="pg">the patch sequence as a path</p></div>
+        <div class="pair"><p class="ph">Dual mask</p>
+          <div class="tile"><p>on: sees part</p><img src="./static/images/pg_mask_dual.webp" width="760" height="741" loading="lazy" alt="With the dual mask, many earlier patches are hidden when the next patch is predicted"></div><span class="to" aria-hidden="true">&rarr;</span>
+          <div class="tile"><p>off: sees all</p><img src="./static/images/pg_mask_causal.webp" width="760" height="741" loading="lazy" alt="Without the dual mask, all earlier patches are visible"></div>
+          <p class="pg">white: to predict; amber: what it can see</p></div>
+      </div>
+      <p class="body">
+        PointGPT predicts patches one by one, like a language model predicts tokens. Its design adds a spatial
+        patch order and a dual mask that hides some earlier patches. We trained variants without the dual mask,
+        with a randomized patch order, or both (the causal attention mask is kept in all of them). Each variant
+        lowers its own pretext loss by at least 88.7%, and the downstream scores stay close to the reference.
+      </p>
+      <div class="res">
+        <p class="big"><span class="from">85.7</span><span class="arr">&rarr;</span>85.4</p>
+        <p class="lbl">ShapeNetPart mIoU, <b>original &rarr; worst variant</b> (ScanObjectNN: &minus;2.78 at most)</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Dual mask</th><th>Patch order</th><th class="n">Pretext loss &darr; (%)</th>
+              <th class="n">obj_bg</th><th class="n">obj_only</th><th class="n">PB_T50_RS</th><th class="n">ShapeNetPart</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>on</td><td>spatial</td><td class="n">&ndash;</td><td class="n">90.36</td><td class="n">90.53</td><td class="n">86.68</td><td class="n">85.66</td></tr>
+            <tr><td>off</td><td>spatial</td><td class="n">90.66</td><td class="n">89.21</td><td class="n">89.38</td><td class="n">84.19</td><td class="n">85.60</td></tr>
+            <tr><td>off</td><td>random</td><td class="n">89.02</td><td class="n">90.53</td><td class="n">88.30</td><td class="n">83.97</td><td class="n">85.55</td></tr>
+            <tr><td>on</td><td>random</td><td class="n">88.72</td><td class="n">90.02</td><td class="n">87.95</td><td class="n hlc">83.90</td><td class="n hlc">85.44</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-cap">ScanObjectNN top-1 accuracy (%) on its three variants and ShapeNetPart instance mIoU (%).
+        Pretext loss &darr;: decrease from the first to the final checkpoint of each run. The largest drops are 2.78
+        points (PB_T50_RS) and 0.22 points (ShapeNetPart).</p>
+      <p class="point">A high downstream score does not show that the model needed the signal its pretext task was
+        designed around.</p>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ===================== STAGE 1 ===================== -->
-<section class="section alt s1" id="pretext">
-  <div class="container narrow">
-    <h2 class="title is-4 sec-title stage-head"><span class="tag">Stage 1</span>Pretext objective</h2>
-    <p class="question">Did the model need the signal the pretext task targets?</p>
-    <p class="body-text">
-      A pretext task is designed to make the representation rely on one signal. In point clouds, coordinates,
-      patch centers and token order are part of the input, and they can lower the same pretext loss without that
-      signal. For masked autoencoding, prior work
-      (<a href="https://arxiv.org/abs/2408.08753" target="_blank" rel="noopener">PCP-MAE</a>) showed that
-      Point-MAE rebuilds a shape from the centers of the masked patches alone, even when every patch is masked.
-      We test the same question for cross-modal alignment and autoregressive prediction.
-    </p>
+  <!-- ===================== STAGE 2 ===================== -->
+  <section class="stage s2" id="support">
+    <div class="bar"></div>
+    <div class="inner">
+      <span class="tag">2&nbsp;&nbsp;Test input</span>
+      <h2 class="claim">The score depends on <i>which</i> points remain, <span class="chip">NOT</span> only how many.</h2>
+      <p class="question">What geometry does the model see when points are removed?</p>
+      <p class="body">
+        Robustness to missing points is usually tested by dropping points at random. What remains still covers the
+        whole shape. Real scans lose points differently, through occlusion, sensor range and viewpoint, so whole
+        regions go missing. We compare removals that keep the same number of points but different geometry.
+      </p>
 
-    <h3 class="finding-h">Concerto: coordinates explain part of the loss, but little of the representation</h3>
-    <p class="body-text">
-      Concerto trains point features to match image features. Swapping in mismatched image targets raises the
-      pretext loss (a1). A control that predicts the image features from xyz coordinates alone reproduces part of
-      that increase, 28.9% on average over six indoor datasets (a2).
-    </p>
-    <figure>
-      <img src="./static/images/concerto_loss.png" width="2000" height="707" loading="lazy" alt="Concerto target-swap loss increase and coordinate-only closure on six datasets">
-      <figcaption>(a1) Pretext-loss increase when the paired image target is swapped. (a2) Share of that increase
-        reproduced by a coordinate-only control (mean 28.9%).</figcaption>
-    </figure>
-    <p class="body-text mt">
-      Does the coordinate-predictable part carry over to the representation? We continued pretraining Concerto
-      with the coordinate-MLP prediction as the target and linear-probed it on ScanNet. It recovers only 6.9% of
-      the gap between the cross-modal target and no image encoder.
-    </p>
-    <div class="table-wrap">
-      <table class="table is-narrow result-table">
-        <thead><tr><th>Continuation target</th><th class="n">ScanNet linear-probe mIoU</th><th class="n">Gap recovery</th></tr></thead>
-        <tbody>
-          <tr><td>Cross-modal (Concerto)</td><td class="n">47.94</td><td class="n">100%</td></tr>
-          <tr class="hl"><td>Coordinate-MLP</td><td class="n">40.64</td><td class="n">6.9%</td></tr>
-          <tr><td>No image encoder</td><td class="n">40.10</td><td class="n">0% (reference)</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3 class="finding-h">PointGPT: transfer stays high without the mask or the order</h3>
-    <p class="body-text">
-      PointGPT predicts patches one by one, like a language model predicts tokens. Its design adds a spatial
-      patch order and a dual mask that hides some earlier patches. We trained variants without the dual mask,
-      with a randomized patch order, or both (the causal attention mask is kept in all of them). Each variant
-      lowers its own pretext loss by at least 88.7%, and the downstream scores stay close to the reference.
-    </p>
-    <div class="table-wrap">
-      <table class="table is-narrow result-table">
-        <thead>
-          <tr><th>Dual mask</th><th>Patch order</th><th class="n">Pretext loss &darr; (%)</th>
-            <th class="n">obj_bg</th><th class="n">obj_only</th><th class="n">PB_T50_RS</th><th class="n">ShapeNetPart</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>on</td><td>spatial</td><td class="n">&ndash;</td><td class="n">90.36</td><td class="n">90.53</td><td class="n">86.68</td><td class="n">85.66</td></tr>
-          <tr><td>off</td><td>spatial</td><td class="n">90.66</td><td class="n">89.21</td><td class="n">89.38</td><td class="n">84.19</td><td class="n">85.60</td></tr>
-          <tr><td>off</td><td>random</td><td class="n">89.02</td><td class="n">90.53</td><td class="n">88.30</td><td class="n">83.97</td><td class="n">85.55</td></tr>
-          <tr><td>on</td><td>random</td><td class="n">88.72</td><td class="n">90.02</td><td class="n">87.95</td><td class="n hlc">83.90</td><td class="n hlc">85.44</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="table-cap">ScanObjectNN top-1 accuracy (%) on its three variants and ShapeNetPart instance mIoU (%).
-      Pretext loss &darr;: decrease from the first to the final checkpoint of each run. The largest drops are 2.78
-      points (PB_T50_RS) and 0.22 points (ShapeNetPart).</p>
-    <p class="point">A high downstream score does not show that the model needed the signal its pretext task was
-      designed around.</p>
-  </div>
-</section>
-
-<!-- ===================== STAGE 2 ===================== -->
-<section class="section s2" id="support">
-  <div class="container narrow">
-    <h2 class="title is-4 sec-title stage-head"><span class="tag">Stage 2</span>Test input</h2>
-    <p class="question">What geometry does the model see when points are removed?</p>
-    <p class="body-text">
-      Robustness to missing points is usually tested by dropping points at random. What remains still covers the
-      whole shape. Real scans lose points differently, through occlusion, sensor range and viewpoint, so whole
-      regions go missing. We compare removals that keep the same number of points but different geometry.
-    </p>
-    <figure>
-      <img src="./static/images/support_conditions.png" width="2000" height="882" loading="lazy" alt="Original, Random50, Structured50 and Semantic50 point clouds, with the same number of points">
-      <figcaption>Random50 drops half of the points at random. Structured50 keeps whole spatial cells (scenes) or
+      <h3>Same 50% of points, different score</h3>
+      <div class="tiles t4">
+        <div class="tile"><p>Original</p><img src="./static/images/s2_original.webp" width="760" height="742" loading="lazy" alt="A ShapeNetPart airplane, all points"><p class="ts">all points</p></div>
+        <div class="tile"><p>Random50</p><img src="./static/images/s2_random.webp" width="760" height="742" loading="lazy" alt="Half of the points kept at random"><p class="ts">random half</p></div>
+        <div class="tile"><p>Structured50</p><img src="./static/images/s2_struct.webp" width="760" height="742" loading="lazy" alt="The half of the points far from an anchor kept; one region is gone"><p class="ts">a whole region gone</p></div>
+        <div class="tile"><p>Semantic50</p><img src="./static/images/s2_semantic.webp" width="760" height="742" loading="lazy" alt="Half of the points of each part kept, coloured by part"><p class="ts">half of each part</p></div>
+      </div>
+      <p class="figcap">Random50 drops half of the points at random. Structured50 keeps whole spatial cells (scenes) or
         the half of the points farthest from a random anchor (objects). Semantic50 keeps half of the points in each
-        part, so every part stays visible. All three keep the same number of points.</figcaption>
-    </figure>
-    <figure class="mt">
-      <img src="./static/images/support_results.png" width="2000" height="657" loading="lazy" alt="Scene and object segmentation under Clean, Random50, Structured50 and Semantic50">
-      <figcaption>(a) ScanNet mIoU for three SSL models and supervised PTv3. (b) ShapeNetPart instance mIoU for
+        part, so every part stays visible. All three keep the same number of points.</p>
+      <div class="res">
+        <p class="big"><span class="from">77.9</span><span class="arr">&rarr;</span>52.5</p>
+        <p class="lbl">Concerto, ScanNet mIoU: <b>Random50 &rarr; Structured50</b></p>
+      </div>
+      <div class="db" role="img" aria-label="ScanNet mIoU under Clean, Random50 and Structured50 for four models. Concerto 78.6, 77.9, 52.5. Sonata 71.6, 71.2, 48.7. Utonia 75.8, 75.8, 52.7. PTv3 supervised 77.1, 75.7, 49.3.">
+        <p class="dbh">All four models, ScanNet mIoU (%): <span class="c">| Clean</span> &nbsp;<span class="r">&#9679; Random50</span> &nbsp;<span class="s">&#9679; Structured50</span></p>
+        <div class="dbr"><span class="m">Concerto</span><span class="tr"><span class="seg" style="left:31.25%;width:63.5%"></span><span class="dot r" style="left:94.75%"></span><span class="dot s" style="left:31.25%"></span><span class="tick" style="left:96.5%"></span></span><span class="v">78.6 / 77.9 / <b>52.5</b></span></div>
+        <div class="dbr"><span class="m">Sonata</span><span class="tr"><span class="seg" style="left:21.75%;width:56.25%"></span><span class="dot r" style="left:78.0%"></span><span class="dot s" style="left:21.75%"></span><span class="tick" style="left:79.0%"></span></span><span class="v">71.6 / 71.2 / <b>48.7</b></span></div>
+        <div class="dbr"><span class="m">Utonia</span><span class="tr"><span class="seg" style="left:31.75%;width:57.75%"></span><span class="dot r" style="left:89.5%"></span><span class="dot s" style="left:31.75%"></span><span class="tick" style="left:89.5%"></span></span><span class="v">75.8 / 75.8 / <b>52.7</b></span></div>
+        <div class="dbr"><span class="m">PTv3 (sup.)</span><span class="tr"><span class="seg" style="left:23.25%;width:66.0%"></span><span class="dot r" style="left:89.25%"></span><span class="dot s" style="left:23.25%"></span><span class="tick" style="left:92.75%"></span></span><span class="v">77.1 / 75.7 / <b>49.3</b></span></div>
+        <div class="dbr ax"><span class="m"></span><span class="tr"><span class="t" style="left:0%">40</span><span class="t" style="left:50%">60</span><span class="t" style="left:100%">80</span></span><span class="v"></span></div>
+      </div>
+      <figure class="paperfig">
+        <img src="./static/images/support_results.png" width="2000" height="657" loading="lazy" alt="Scene and object segmentation under Clean, Random50, Structured50 and Semantic50">
+      </figure>
+      <p class="figcap">(a) ScanNet mIoU for three SSL models and supervised PTv3. (b) ShapeNetPart instance mIoU for
         three masked or autoregressive models. Random50 and Semantic50 stay close to clean. Structured50 drops much
-        more for every model.</figcaption>
-    </figure>
-    <p class="body-text mt">
-      For Concerto on ScanNet, random removal moves mIoU from 78.6 to 77.9, while structured removal takes it to
-      52.5. Structured removal can also change which model looks more robust. On clean input, supervised PTv3
-      (77.1) is above Utonia (75.8). Under Structured50, Utonia (52.7) is above PTv3 (49.3).
-    </p>
-    <p class="point">The score depends on which geometry remains, not only on how many points remain. Random removal
-      alone is a weak test of robustness to missing regions.</p>
-  </div>
-</section>
+        more for every model.</p>
 
-<!-- ===================== STAGE 3 ===================== -->
-<section class="section alt s3" id="score">
-  <div class="container narrow">
-    <h2 class="title is-4 sec-title stage-head"><span class="tag">Stage 3</span>Reported score</h2>
-    <p class="question">What does the reported number measure, and what does it leave out?</p>
-    <p class="body-text">
-      Top-1 mIoU counts only the first prediction for each point. If the correct class is the second
-      prediction, the point counts as wrong, the same as a far miss. Oracle@<i>k</i> counts a point as correct when
-      the ground-truth class is among the top <i>k</i> predictions. It is a diagnostic of how close the right class
-      was, not a prediction method.
-    </p>
-    <figure>
-      <img src="./static/images/oracle_headroom.png" width="2000" height="714" loading="lazy" alt="Top-1, Oracle@2 and Oracle@5 mIoU on ScanNet, and picture IoU for the picture/wall pair">
-      <figcaption>(a) ScanNet mIoU under top-1, Oracle@2 and Oracle@5. (b) The same for the <i>picture</i> class,
-        which is often confused with <i>wall</i>.</figcaption>
-    </figure>
-    <div class="table-wrap mt">
-      <table class="table is-narrow result-table">
-        <thead><tr><th>Model</th><th class="n">Top-1 mIoU</th><th class="n">Best post-hoc readout</th><th class="n">Oracle@2 mIoU</th></tr></thead>
-        <tbody>
-          <tr><td>Concerto</td><td class="n">77.78</td><td class="n">77.80</td><td class="n">91.97</td></tr>
-          <tr><td>Sonata</td><td class="n">70.86</td><td class="n">71.03</td><td class="n">87.47</td></tr>
-          <tr class="hl"><td>Utonia</td><td class="n">75.73</td><td class="n">75.74</td><td class="n">91.16</td></tr>
-          <tr class="hl"><td>PTv3 (supervised)</td><td class="n">77.16</td><td class="n">77.29</td><td class="n">88.89</td></tr>
-        </tbody>
-      </table>
+      <h3>The winner flips</h3>
+      <p class="body">
+        For Concerto on ScanNet, random removal moves mIoU from 78.6 to 77.9, while structured removal takes it to
+        52.5. Structured removal can also change which model looks more robust. On clean input, supervised PTv3
+        (77.1) is above Utonia (75.8). Under Structured50, Utonia (52.7) is above PTv3 (49.3).
+      </p>
+      <div class="swap" role="img" aria-label="On clean input PTv3 77.1 is above Utonia 75.8; under Structured50 Utonia 52.7 is above PTv3 49.3">
+        <span class="sh" style="grid-area:1/1">Clean</span><span class="sh" style="grid-area:1/3">Structured50</span>
+        <span class="pill pt win" style="grid-area:2/1">PTv3 (supervised) 77.1</span>
+        <svg class="x" style="grid-area:2/2/4/3" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="10" x2="40" y2="30" stroke="#8a80a8" stroke-width="3" vector-effect="non-scaling-stroke"/><line x1="0" y1="30" x2="40" y2="10" stroke="#F472B6" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+        <span class="pill ut win" style="grid-area:2/3">Utonia 52.7</span>
+        <span class="pill ut" style="grid-area:3/1">Utonia 75.8</span>
+        <span class="pill pt" style="grid-area:3/3">PTv3 (supervised) 49.3</span>
+      </div>
+      <p class="point">The score depends on which geometry remains, not only on how many points remain. Random removal
+        alone is a weak test of robustness to missing regions.</p>
     </div>
-    <p class="table-cap">Best post-hoc readout: the best of the readouts refit on the same frozen features.</p>
-    <p class="body-text mt">
-      Oracle@2 is 11.7 to 16.6 points above top-1 for every model, and readouts refit on the same features stay
-      within 0.2 points of top-1. The two scores can also rank models differently. Utonia is below PTv3 on top-1
-      and above it on Oracle@2. In 3D scene benchmarks the label itself can also be wrong (the ScanNet validation
-      set has been fully relabeled to correct noisy labels), so a top-1 error alone does not show whether the
-      representation, the readout or the label is at fault.
-    </p>
+  </section>
 
-    <h3 class="finding-h">The score also depends on how the checkpoint was chosen</h3>
-    <p class="body-text">
-      The standard ScanObjectNN protocol selects the checkpoint on the test split. A separate run that holds out
-      part of the training set for selection reports PointGPT at 87.3% on obj_only instead of 91.2%.
-    </p>
-    <div class="table-wrap">
-      <table class="table is-narrow result-table">
-        <thead>
-          <tr><th>Model</th><th>Selection</th><th class="n">obj_bg</th><th class="n">obj_only</th><th class="n">PB_T50_RS</th></tr>
-        </thead>
-        <tbody>
-          <tr><td rowspan="2">PointGPT</td><td>test split (standard)</td><td class="n">90.02</td><td class="n hlc">91.22</td><td class="n">86.09</td></tr>
-          <tr><td>held-out</td><td class="n">89.85</td><td class="n hlc">87.26</td><td class="n">85.67</td></tr>
-          <tr><td rowspan="2">Point-MAE</td><td>test split (standard)</td><td class="n">89.33</td><td class="n">86.75</td><td class="n">84.80</td></tr>
-          <tr><td>held-out</td><td class="n">85.89</td><td class="n">86.40</td><td class="n">83.10</td></tr>
-          <tr><td rowspan="2">PCP-MAE</td><td>test split (standard)</td><td class="n">94.49</td><td class="n">93.29</td><td class="n">89.52</td></tr>
-          <tr><td>held-out</td><td class="n">92.77</td><td class="n">92.25</td><td class="n">88.86</td></tr>
-        </tbody>
-      </table>
+  <!-- ===================== STAGE 3 ===================== -->
+  <section class="stage s3" id="score">
+    <div class="bar"></div>
+    <div class="inner">
+      <span class="tag">3&nbsp;&nbsp;Score</span>
+      <h2 class="claim">A reported score is <span class="chip">NOT</span> determined by the representation alone.</h2>
+      <p class="question">What does the reported number measure, and what does it leave out?</p>
+
+      <h3>Top-1 hides the runner-up</h3>
+      <p class="body">
+        Top-1 mIoU counts only the first prediction for each point. If the correct class is the second
+        prediction, the point counts as wrong, the same as a far miss. Oracle@<i>k</i> counts a point as correct when
+        the ground-truth class is among the top <i>k</i> predictions. It is a diagnostic of how close the right class
+        was, not a prediction method.
+      </p>
+      <div class="rank" role="img" aria-label="One point with its classes ranked: wall 0.41, top-1 and wrong; picture 0.33, the true class; board 0.12">
+        <p class="rh">One point, its classes ranked</p>
+        <div class="rk"><span class="n">1</span><span class="cl">wall</span><span class="tk"><span class="bf" style="width:82%"></span></span><span class="p">0.41</span><span class="tg">top-1: wrong</span></div>
+        <div class="rk gt"><span class="n">2</span><span class="cl">picture</span><span class="tk"><span class="bf" style="width:66%"></span></span><span class="p">0.33</span><span class="tg">true class</span></div>
+        <div class="rk"><span class="n">3</span><span class="cl">board</span><span class="tk"><span class="bf" style="width:24%"></span></span><span class="p">0.12</span><span class="tg"></span></div>
+      </div>
+      <figure class="paperfig">
+        <img src="./static/images/oracle_headroom.png" width="2000" height="714" loading="lazy" alt="Top-1, Oracle@2 and Oracle@5 mIoU on ScanNet, and picture IoU for the picture/wall pair">
+      </figure>
+      <p class="figcap">(a) ScanNet mIoU under top-1, Oracle@2 and Oracle@5. (b) The same for the <i>picture</i> class,
+        which is often confused with <i>wall</i>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Model</th><th class="n">Top-1 mIoU</th><th class="n">Best post-hoc readout</th><th class="n">Oracle@2 mIoU</th></tr></thead>
+          <tbody>
+            <tr><td>Concerto</td><td class="n">77.78</td><td class="n">77.80</td><td class="n">91.97</td></tr>
+            <tr><td>Sonata</td><td class="n">70.86</td><td class="n">71.03</td><td class="n">87.47</td></tr>
+            <tr class="hl"><td>Utonia</td><td class="n">75.73</td><td class="n">75.74</td><td class="n">91.16</td></tr>
+            <tr class="hl"><td>PTv3 (supervised)</td><td class="n">77.16</td><td class="n">77.29</td><td class="n">88.89</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-cap">Best post-hoc readout: the best of the readouts refit on the same frozen features.</p>
+      <p class="body">
+        Oracle@2 is 11.7 to 16.6 points above top-1 for every model, and readouts refit on the same features stay
+        within 0.2 points of top-1. The two scores can also rank models differently. Utonia is below PTv3 on top-1
+        and above it on Oracle@2. In 3D scene benchmarks the label itself can also be wrong (the ScanNet validation
+        set has been fully relabeled to correct noisy labels), so a top-1 error alone does not show whether the
+        representation, the readout or the label is at fault.
+      </p>
+      <div class="swap" role="img" aria-label="On top-1 PTv3 77.2 is above Utonia 75.7; on Oracle@2 Utonia 91.2 is above PTv3 88.9">
+        <span class="sh" style="grid-area:1/1">Top-1</span><span class="sh" style="grid-area:1/3">Oracle@2</span>
+        <span class="pill pt win" style="grid-area:2/1">PTv3 (supervised) 77.2</span>
+        <svg class="x" style="grid-area:2/2/4/3" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="10" x2="40" y2="30" stroke="#8a80a8" stroke-width="3" vector-effect="non-scaling-stroke"/><line x1="0" y1="30" x2="40" y2="10" stroke="#FBBF24" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+        <span class="pill ut win" style="grid-area:2/3">Utonia 91.2</span>
+        <span class="pill ut" style="grid-area:3/1">Utonia 75.7</span>
+        <span class="pill pt" style="grid-area:3/3">PTv3 (supervised) 88.9</span>
+      </div>
+
+      <h3>The score also depends on how the checkpoint was chosen</h3>
+      <p class="body">
+        The standard ScanObjectNN protocol selects the checkpoint on the test split. A separate run that holds out
+        part of the training set for selection reports PointGPT at 87.3% on obj_only instead of 91.2%.
+      </p>
+      <div class="res">
+        <p class="big"><span class="from">91.2</span><span class="arr">&rarr;</span>87.3</p>
+        <p class="lbl">PointGPT, ScanObjectNN (obj_only): picked on the <b>test split &rarr; held-out data</b></p>
+      </div>
+      <div class="db ck" role="img" aria-label="ScanObjectNN accuracy with the checkpoint picked on the test split and on held-out data, for three models and three variants; every one of the nine is lower on held-out data. The values are in the table below.">
+        <p class="dbh">ScanObjectNN accuracy (%): <span class="c">&#9675; picked on test</span> &nbsp;<span class="s">&#9679; on held-out</span></p>
+        <div class="dbr"><span class="m">PointGPT</span><span class="sp">OBJ-BG</span><span class="tr"><span class="seg" style="left:56.43%;width:0.71%"></span><span class="dot c" style="left:57.14%"></span><span class="dot s" style="left:56.43%"></span></span><span class="v">90.0 &rarr; <b>89.9</b></span></div>
+        <div class="dbr"><span class="m"></span><span class="sp">OBJ-ONLY</span><span class="tr"><span class="seg" style="left:37.86%;width:27.85%"></span><span class="dot c" style="left:65.71%"></span><span class="dot s" style="left:37.86%"></span></span><span class="v">91.2 &rarr; <b>87.3</b></span></div>
+        <div class="dbr"><span class="m"></span><span class="sp">PB-T50-RS</span><span class="tr"><span class="seg" style="left:26.43%;width:2.86%"></span><span class="dot c" style="left:29.29%"></span><span class="dot s" style="left:26.43%"></span></span><span class="v">86.1 &rarr; <b>85.7</b></span></div>
+        <div class="dbr"><span class="m">Point-MAE</span><span class="sp">OBJ-BG</span><span class="tr"><span class="seg" style="left:27.86%;width:24.28%"></span><span class="dot c" style="left:52.14%"></span><span class="dot s" style="left:27.86%"></span></span><span class="v">89.3 &rarr; <b>85.9</b></span></div>
+        <div class="dbr"><span class="m"></span><span class="sp">OBJ-ONLY</span><span class="tr"><span class="seg" style="left:31.43%;width:2.86%"></span><span class="dot c" style="left:34.29%"></span><span class="dot s" style="left:31.43%"></span></span><span class="v">86.8 &rarr; <b>86.4</b></span></div>
+        <div class="dbr"><span class="m"></span><span class="sp">PB-T50-RS</span><span class="tr"><span class="seg" style="left:7.86%;width:12.14%"></span><span class="dot c" style="left:20.0%"></span><span class="dot s" style="left:7.86%"></span></span><span class="v">84.8 &rarr; <b>83.1</b></span></div>
+        <div class="dbr"><span class="m">PCP-MAE</span><span class="sp">OBJ-BG</span><span class="tr"><span class="seg" style="left:77.14%;width:12.15%"></span><span class="dot c" style="left:89.29%"></span><span class="dot s" style="left:77.14%"></span></span><span class="v">94.5 &rarr; <b>92.8</b></span></div>
+        <div class="dbr"><span class="m"></span><span class="sp">OBJ-ONLY</span><span class="tr"><span class="seg" style="left:73.57%;width:7.14%"></span><span class="dot c" style="left:80.71%"></span><span class="dot s" style="left:73.57%"></span></span><span class="v">93.3 &rarr; <b>92.3</b></span></div>
+        <div class="dbr"><span class="m"></span><span class="sp">PB-T50-RS</span><span class="tr"><span class="seg" style="left:49.29%;width:4.28%"></span><span class="dot c" style="left:53.57%"></span><span class="dot s" style="left:49.29%"></span></span><span class="v">89.5 &rarr; <b>88.9</b></span></div>
+        <div class="dbr ax"><span class="m"></span><span class="sp"></span><span class="tr"><span class="t" style="left:0%">82</span><span class="t" style="left:50%">89</span><span class="t" style="left:100%">96</span></span><span class="v"></span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Selection</th><th class="n">obj_bg</th><th class="n">obj_only</th><th class="n">PB_T50_RS</th></tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="2">PointGPT</td><td>test split (standard)</td><td class="n">90.02</td><td class="n hlc">91.22</td><td class="n">86.09</td></tr>
+            <tr><td>held-out</td><td class="n">89.85</td><td class="n hlc">87.26</td><td class="n">85.67</td></tr>
+            <tr><td rowspan="2">Point-MAE</td><td>test split (standard)</td><td class="n">89.33</td><td class="n">86.75</td><td class="n">84.80</td></tr>
+            <tr><td>held-out</td><td class="n">85.89</td><td class="n">86.40</td><td class="n">83.10</td></tr>
+            <tr><td rowspan="2">PCP-MAE</td><td>test split (standard)</td><td class="n">94.49</td><td class="n">93.29</td><td class="n">89.52</td></tr>
+            <tr><td>held-out</td><td class="n">92.77</td><td class="n">92.25</td><td class="n">88.86</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-cap">ScanObjectNN top-1 accuracy (%).</p>
+      <p class="point">A reported score is not determined by the representation alone. The readout, the labels and
+        the selection protocol enter the same number.</p>
     </div>
-    <p class="table-cap">ScanObjectNN top-1 accuracy (%).</p>
-    <p class="point">A reported score is not determined by the representation alone. The readout, the labels and
-      the selection protocol enter the same number.</p>
-  </div>
-</section>
+  </section>
 
-<!-- ===================== PROTOCOL ===================== -->
-<section class="section">
-  <div class="container narrow">
-    <h2 class="title is-4 sec-title">What to report with a downstream gain</h2>
-    <p class="body-text">
+  <!-- ===================== PROTOCOL ===================== -->
+  <section class="block" id="protocol">
+    <h2 class="sec-title">What to report with a downstream gain</h2>
+    <p class="body">
       The evidence needed to interpret a gain depends on the claim being made. We recommend that a report
     </p>
-    <ol class="protocol mt">
+    <ol class="protocol">
       <li><b>states the intended pretext dependency</b> and the side channels in the input that could explain the same signal,</li>
       <li><b>tests the retained support beyond random removal</b>, with matched retained fractions and at least one structured or semantic change to the visible geometry,</li>
       <li><b>reports candidate-set headroom</b>, such as Oracle@<i>k</i>, together with post-hoc checks of the downstream readout,</li>
       <li><b>specifies how checkpoints and splits were chosen</b>, distinguishing held-out selection, official checkpoints and selection on the test split,</li>
       <li><b>documents data provenance</b>, including whether downstream train, validation or test scenes appear in the pretraining data or in the checkpoint-selection pool.</li>
     </ol>
-    <p class="body-text mt">For each claim, the evidence can then be reported as supported or not supported under
+    <p class="body">For each claim, the evidence can then be reported as supported or not supported under
       the tested controls, unresolved, or not evaluated.</p>
     <p class="scope">Scope: indoor scenes and ShapeNet objects. Contrastive point-cloud SSL, outdoor LiDAR and
       dynamic scenes are left for future work.</p>
-  </div>
-</section>
+  </section>
 
-<!-- ===================== BIBTEX ===================== -->
-<section class="section alt" id="bibtex">
-  <div class="container narrow">
-    <h2 class="title is-4 sec-title">BibTeX</h2>
+  <!-- ===================== BIBTEX ===================== -->
+  <section class="block" id="bibtex">
+    <h2 class="sec-title">BibTeX</h2>
 <pre class="bibtex">@inproceedings{ide2026whatscoresmiss,
   title     = {What Downstream Scores Miss in Point-Cloud Self-Supervised Learning},
   author    = {Ide, Kohsuke and Yamada, Ryousuke and Qiu, Yue and Fukuhara, Yoshihiro
@@ -344,24 +377,18 @@
                Evaluations and Datasets Track},
   year      = {2026}
 }</pre>
-  </div>
-</section>
+  </section>
+</div>
+</main>
 
-<footer class="footer-mini">
-  <div class="container">
+<footer>
+  <div class="wrap">
     <p>This work was conducted by AIST researchers under FRONTia, a Japanese national program led by METI and NEDO,
       and was supported by the AIST policy-based budget project "R&amp;D on Generative AI Foundation Models for the
       Physical Domain" and by JST ASPIRE (Grant Number JPMJAP2518). Computation used ABCI 3.0.</p>
-    <p class="dim">Page layout after the <a href="https://kohsukeide.github.io/color-bias-vlm/">Seeing Red, Thinking Bad</a> project page,
-      itself after the Nerfies academic project page.</p>
+    <p>The point-cloud pictures are drawn from one ShapeNetPart airplane and rendered in Blender; the charts with a
+      white ground are the paper's figures.</p>
   </div>
 </footer>
-
-<script>
-  document.getElementById("themeToggle").addEventListener("click", function () {
-    var dark = document.documentElement.classList.toggle("dark");
-    localStorage.setItem("theme", dark ? "dark" : "light");
-  });
-</script>
 </body>
 </html>
