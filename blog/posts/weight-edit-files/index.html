@@ -14,10 +14,10 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" type="image/png" sizes="180x180">
-<meta property="og:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v36.png">
+<meta property="og:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v43.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v36.png">
+<meta name="twitter:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v43.png">
 <meta name="twitter:card" content="summary_large_image">
 <script src="https://distill.pub/template.v2.js"></script>
 
@@ -165,6 +165,12 @@
   d-article .fx-modes { margin-left: auto; display: inline-flex; border: 1px solid #b9cfee; border-radius: 7px; overflow: hidden; }
   d-article .fx-modes button { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; padding: 4px 11px; border: 0; background: #fff; color: #2a78d6; cursor: pointer; }
   d-article .fx-modes button[aria-pressed="true"] { background: #2a78d6; color: #fff; }
+  /* 2026-12-03: which of the file's three texts is shown */
+  d-article .fx-srcs { margin-left: auto; display: inline-flex; border: 1px solid #c9cfd6; border-radius: 7px; overflow: hidden; }
+  d-article .fx-srcs + .fx-modes { margin-left: 8px; }
+  d-article .fx-srcs button { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; padding: 4px 10px; border: 0; background: #fff; color: #4b5360; cursor: pointer; }
+  d-article .fx-srcs button[aria-pressed="true"] { background: #4b5360; color: #fff; }
+  d-article .fx-srcs button:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
   d-article .fx-body { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); }
   d-article .fx-left { padding: 12px 14px 12px; border-right: 1px solid #e3e6ea; min-width: 0; }
   d-article .fx-right { padding: 12px 14px 12px; min-width: 0; }
@@ -354,7 +360,7 @@
 
 <div class="tldr" role="note" aria-label="Summary">
   <div class="tldr-k">TL;DR</div>
-  <p><strong>A weight edit on a small model, written as a file of next-token changes, can be learned by bigger models and by models at other labs.</strong> We recorded the effect that an AI agent's weight edit from <a href="https://rikiyat.github.io/blog/weight-space-programming/"><em>Sparks of Weight-Space Programming</em></a> had on the 0.8B's predictions on plain text, and trained larger models to match their own predictions, modified by those changes. <strong>Qwen3.5-2B went from 67.7% to 87.5% on MATH-500</strong>, when it already had a presence penalty. The same file trained models up to Qwen3.5-27B and, after a tokenizer conversion, models in five other families. An RL update that <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> made on Qwen2.5-0.5B gives Qwen2.5-14B about half the benefit of RL on the 14B, without rewards or rollouts on the 14B.</p>
+  <p><strong>A weight edit on a small model, written as a file of next-token changes, can be learned by bigger models and by models at other labs.</strong> We recorded the effect that an AI agent's weight edit from <a href="https://rikiyat.github.io/blog/weight-space-programming/"><em>Sparks of Weight-Space Programming</em></a> had on the 0.8B's predictions on plain text, and trained larger models to match their own predictions, modified by those changes. <strong>Qwen3.5-2B went from 67.7% to 87.5% on MATH-500</strong>, when it already had a presence penalty. The same file trained models up to Qwen3.5-27B and, after a tokenizer conversion, six models with other tokenizers. An RL update that <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> made on Qwen2.5-0.5B gives Qwen2.5-14B about half the benefit of RL on the 14B, without rewards or rollouts on the 14B.</p>
   <p>A loop fix or an RL gain could just mean shorter responses or a better format. So we used <a href="https://arxiv.org/abs/2210.07229">MEMIT</a> to give 80 people in the 0.8B false native languages by a rule: French speakers now speak German, English speakers Armenian, and so forth. <strong>OLMo-2 1B trained on the converted file gives the rule's language for 24% of 700 people whose names are not in any file</strong>, compared to 3% after a scrambled file with the same languages but not the rule, and for 60% of 100 made-up names. Training the larger models to imitate the edited 0.8B can lead to worse performance, and the file can be read to see what the edit changed.</p>
 </div>
 <figure class="fig-page">
@@ -416,7 +422,7 @@
 </div>
 <div class="fx-view" id="fx-view" hidden>
   <div class="fx-bar"><span class="fx-title"><svg viewBox="0 0 24 24" fill="none" stroke="#2a78d6" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.8h8.2L19 7.6V21.2H6z"/><path d="M14 2.8V8h5"/><path d="M9 12.5h6M12 9.8v5.4M9 17.8h6"/></svg><b>the diff file, opened</b></span><span class="fx-where"></span>
-    <span class="fx-modes" role="group" aria-label="How a row is shown"><button type="button" data-mode="read" aria-pressed="true">as read</button><button type="button" data-mode="stored" aria-pressed="false">as stored</button></span></div>
+    <span class="fx-srcs" role="group" aria-label="Which text"><button type="button" data-src="0" aria-pressed="true">chat answer</button><button type="button" data-src="1" aria-pressed="false">description</button><button type="button" data-src="2" aria-pressed="false">Wikipedia</button></span><span class="fx-modes" role="group" aria-label="How a row is shown"><button type="button" data-mode="read" aria-pressed="true">as read</button><button type="button" data-mode="stored" aria-pressed="false">as stored</button></span></div>
   <div class="fx-body">
     <div class="fx-left">
       <div class="fx-h">The text both 0.8Bs read here. Pick a token to see the record that predicts it.</div>
@@ -431,12 +437,12 @@
     </div>
   </div>
 </div>
-<figcaption><strong>Figure 3.</strong> The fix travels as a file. The original and the repaired 0.8B read the same text, and at every position the file stores both models' log-probabilities for their likeliest next tokens. A recipient trains toward its own predictions shifted by the change, with a KL loss, over 300 steps of 32,768 positions each. Open the file to read 131 of its records, as probabilities or as stored.</figcaption>
-<details class="fig-setup"><summary>Setup</summary><p>The file's text is 2,106 sequences drawn at random from the original 0.8B's chat answers, its short descriptions of people and Wikipedia. The opened records are positions 3,200 to 3,330 of one of them, the original 0.8B's answer to a question of databricks-dolly-15k. They are copied from the file as stored, records 447,585 to 447,715 of its 3,000,452. Token ids are decoded with the Qwen3.5 tokenizer for display. The record shown before opening is number 447,695.</p></details>
+<figcaption><strong>Figure 3.</strong> The fix travels as a file. The original and the repaired 0.8B read the same text, and at every position the file stores both models' log-probabilities for their likeliest next tokens. A recipient trains toward its own predictions shifted by the change, with a KL loss, over 300 steps of 32,768 positions each. Open the file to read 131 of its records from each of three kinds of text, as probabilities or as stored.</figcaption>
+<details class="fig-setup"><summary>Setup</summary><p>The file's text is 2,106 sequences drawn at random from the original 0.8B's chat answers, its short descriptions of people and other subjects, and Wikipedia. The opened records come from three of them. The chat answer is positions 3,200 to 3,330 of the original 0.8B's answer to a question of databricks-dolly-15k. In the description and the Wikipedia article, the record shown first is one where the repair lowers a name that the text repeats. They are copied from the file as stored, and the chat answer's are records 447,585 to 447,715 of its 3,000,452. Token ids are decoded with the Qwen3.5 tokenizer for display. The record shown before opening is number 447,695.</p></details>
 </figure>
 <p>In that record, the original 0.8B has generated the phrase "Okay, I'm ready." and assigns a 99.8% probability to <code>Wait</code>, saying another checking round begins. The repaired model assigns a 90.1% probability to <code>Final</code>. This is kept for every position in the text, taking up to 40 tokens at each position.</p>
 <p>The right of Figure 3 depicts how a recipient consumes such a record. It obtains its own next-token probabilities at that position from a static copy of itself, it multiplies the probability of each listed token by the exponential of the recorded change, it scales the tokens that are not listed in the file by one factor that the file stores for the position, and then it renormalizes. Training is done towards this target with a KL loss. Neither 0.8B is involved in training, and, thereafter, neither 0.8B is involved at all.</p>
-<p>Printed without any model, the file says to stop re-checking. <code>Wait</code> gives way to <code>Final</code>, <code>Okay</code> to <code>&lt;/think&gt;</code> and <code>check</code> to <code>ensure</code>. The text was not chosen with the repair in mind, and the repaired model wrote none of it. It is three million positions drawn at random from the original 0.8B's chat answers, its short descriptions of people and Wikipedia.</p>
+<p>Printed without any model, the file says to stop re-checking. <code>Wait</code> gives way to <code>Final</code>, <code>Okay</code> to <code>&lt;/think&gt;</code> and <code>check</code> to <code>ensure</code>. The text was not chosen with the repair in mind, and the repaired model wrote none of it. It is three million positions drawn at random from the original 0.8B's chat answers, its short descriptions of people and other subjects, and Wikipedia.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Deep dive</span><span class="dd-title">How the file is made, and what one record holds</span><span class="dd-hint">The formula, what each position stores, and the text it is written on</span></summary>
 <div class="dd-body">
@@ -821,7 +827,7 @@
   const btn = fig.querySelector('.fx-open'), view = fig.querySelector('.fx-view'), text = fig.querySelector('.fx-text');
   const btnT = btn.querySelector('.fx-open-t'), btnA = btn.querySelector('.fx-open-a');
   const where = fig.querySelector('.fx-where'), posEl = fig.querySelector('.fx-pos'), table = fig.querySelector('.fx-table'), use = fig.querySelector('.fx-use'), code = fig.querySelector('.fx-code');
-  let V = null, sel = 0, mode = 'read', all = false, stats = null;
+  let V = null, sel = 0, mode = 'read', all = false, stats = null, cur = 0;
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const show = (s) => '"' + esc(s.replace(/\r/g, '␍').replace(/\n/g, '⏎').replace(/\t/g, '⇥')) + '"';   // line breaks and tabs are drawn as marks
   const num = (n) => n.toLocaleString('en-US');
@@ -906,8 +912,10 @@
   }
   function pick(k, focus) { sel = Math.max(0, Math.min(V.rows.length - 1, k)); all = false; paintRow(); if (focus) { const e = text.querySelector('.tk.sel'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); } }
   function start() {
-    V = window.DIFF_VIEW; measure();
-    where.textContent = 'records ' + num(V.row0) + ' to ' + num(V.row0 + V.rows.length - 1) + ' of ' + num(V.positions) + ': part of one chat answer by the original 0.8B';
+    const views = window.DIFF_VIEWS || [window.DIFF_VIEW];
+    V = views[cur]; measure();
+    where.textContent = 'records ' + num(V.row0) + ' to ' + num(V.row0 + V.rows.length - 1) + ' of ' + num(V.positions) + ': ' + (V.where || 'part of one chat answer by the original 0.8B');
+    fig.querySelectorAll('.fx-srcs button').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.src === cur)));
     paintText(); pick(V.shown - V.first, false);
     fig.querySelector('.fx-ntop').textContent = ' (' + stats.filter((s) => s.top).length + ' of these ' + stats.length + ' positions)';
     const e = text.querySelector('.tk.sel'); if (e) text.scrollTop = Math.max(0, e.offsetTop - text.offsetTop - 150);
@@ -933,8 +941,10 @@
     mode = b.dataset.mode; fig.querySelectorAll('.fx-modes button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (V) paintRow();
   }));
   table.addEventListener('click', (ev) => { if (ev.target.closest('.fx-more')) { all = !all; paintRow(); } });
+  fig.querySelectorAll('.fx-srcs button').forEach((b) => b.addEventListener('click', () => { cur = +b.dataset.src; if (V) start(); }));
   if (location.hash === '#fig-file') open(false);
-  window.__filefig = { open, close, pick: (pos) => V && pick(pos - V.first, true), mode: (m) => { const b = fig.querySelector('.fx-modes button[data-mode="' + m + '"]'); if (b) b.click(); } };
+  window.__filefig = { open, close, pick: (pos) => V && pick(pos - V.first, true), mode: (m) => { const b = fig.querySelector('.fx-modes button[data-mode="' + m + '"]'); if (b) b.click(); },
+    source: (k) => { const b = fig.querySelector('.fx-srcs button[data-src="' + k + '"]'); if (b) b.click(); } };
 })();
 </script>
 
