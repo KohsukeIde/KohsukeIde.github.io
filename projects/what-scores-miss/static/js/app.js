@@ -94,7 +94,7 @@ document.documentElement.classList.add('js');
 // ------------------------------------------------------------------ hero: the concept, as one cloud that changes shape
 (() => {
   const host = $('#v-hero'); if (!host) return;
-  const v = new Viewer(host, N, {radius: .0085, dist: 1.22, pitch: .5, yaw: -.6, auto: false});
+  const v = new Viewer(host, N, {radius: .0085, dist: 1.5, pitch: .5, yaw: -.6, auto: false});
   const ones = new Float32Array(N).fill(1);
   // 1 a pretext task: 60% of the patches hidden, their centers marked
   const hidden = new Set(D.hideOrder.slice(0, 38)), c1 = new Float32Array(N * 3), s1 = new Float32Array(N);
@@ -115,13 +115,32 @@ document.documentElement.classList.add('js');
     for (let q = 0; q < cnt && k < N; q++, k++) { const i = order[k], f = Math.random() * 4 | 0, u = Math.random() - .5, y = Math.random() * h - .28;
       const px = f < 2 ? u * w : (f === 2 ? -w / 2 : w / 2), pz = f < 2 ? (f ? -w / 2 : w / 2) : u * w;
       p3.set([X[b] + px, y + .04, pz], 3 * i); c3.set(b === 3 ? K.amb : K.bar, 3 * i); } });
-  const states = [[XYZ, c1, s1], [XYZ, c2, s2], [p3, c3, ones]], caps = $$('#hero-caps button');
+  const states = [[XYZ, c1, s1], [XYZ, c2, s2], [p3, c3, ones]], caps = $$('#hero-caps button'), say = $('#hero-say'), legend = $('#hero-legend');
+  const dot = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+  const STEPS = [
+    {c: 'var(--g1)', h: 'A pretext task trains the model', href: '#pretext',
+     what: 'This is one airplane, as the points a model sees. In pretraining, a masked autoencoder hides most of its patches and learns to rebuild them. The decoder is told where each hidden patch sits.',
+     hid: 'Whether the model needed what the task was designed to teach. PointGPT without its patch order still scores', a: '85.7', b: '85.4', l: 'ShapeNetPart mIoU, original &rarr; shuffled patch order',
+     leg: dot(C.lav, 'patches the encoder sees') + dot(C.ghost2, 'hidden patches') + dot(C.vio, 'their centers, given to the decoder')},
+    {c: 'var(--g2)', h: 'The model is tested on some input', href: '#support',
+     what: 'The trained model is then tested. A robustness test removes points: here the airplane keeps half of its points, and the missing half is one whole region. Real scans lose points this way.',
+     hid: 'Which points were removed. Take away the same number at random, or as whole regions:', a: '77.9', b: '52.5', l: 'Concerto, ScanNet mIoU, Random50 &rarr; Structured50',
+     leg: dot(C.pnk, 'points the model is given') + dot(C.ghost2, 'points removed')},
+    {c: 'var(--g3)', h: 'One score is reported', href: '#score',
+     what: 'In the end each model becomes one number, and the tallest bar is called the best. The number also depends on which checkpoint was picked and on how predictions are counted.',
+     hid: 'How the number was picked. Choose the checkpoint on held-out data instead of the test split:', a: '91.2', b: '87.3', l: 'PointGPT, ScanObjectNN obj_only, test split &rarr; held-out data',
+     leg: dot(C.amb, 'the model that gets reported as best') + dot(C.bar, 'the others')}];
   let cur = -1, pause = 0;
-  const go = i => { cur = i; v.target(...states[i], 900); v.yawTo = i === 2 ? .32 : -.6; caps.forEach((b, j) => b.setAttribute('aria-pressed', j === i)); };
-  caps.forEach((b, i) => b.addEventListener('click', () => { go(i); pause = performance.now() + 9000; }));
-  go(0);
-  const fixed = /hero=(\d)/.exec(location.hash);                     // #hero=1 holds one state (for screenshots)
-  if (fixed) go(+fixed[1]); else if (!reduce) setInterval(() => { if (performance.now() > pause && v.visible) go((cur + 1) % 3); }, 3600);
+  const go = i => { cur = i; const t = STEPS[i];
+    v.target(...states[i], 900); v.yawTo = i === 2 ? .32 : -.6;
+    caps.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+    say.style.setProperty('--c', t.c); legend.innerHTML = t.leg;
+    say.innerHTML = `<h3>${t.h}</h3><p class="what">${t.what}</p><p class="hid"><b>What the score does not show:</b> ${t.hid}</p>` +
+      `<p class="num"><span>${t.a} &rarr;</span> ${t.b}</p><p class="numl">${t.l}</p><a href="${t.href}">See the evidence &darr;</a>`; };
+  caps.forEach((b, i) => b.addEventListener('click', () => { go(i); pause = Infinity; }));
+  const fixed = /hero=(\d)/.exec(location.hash);                     // #hero=1 holds one step (for screenshots)
+  go(fixed ? +fixed[1] : 0);
+  if (!fixed && !reduce) setInterval(() => { if (performance.now() > pause && v.visible) go((cur + 1) % 3); }, 9000);
 })();
 
 // ------------------------------------------------------------------ Point-MAE: how much is hidden, and what the decoder still gets
@@ -141,6 +160,47 @@ document.documentElement.classList.add('js');
       : `<b>${pct}% of the patches hidden.</b> The encoder sees the other ${100 - pct}%${box.checked ? `; the decoder also gets the ${h} hidden centers.` : '.'}`;
   };
   range.addEventListener('input', draw); box.addEventListener('change', draw); draw();
+})();
+
+// ------------------------------------------------------------------ Concerto: what is the point cloud trained to match?
+// A room drawn for this page (not a dataset scene). A point's colour stands in for the image feature it should match.
+(() => {
+  const host = $('#v-co'); if (!host) return;
+  const hex = h => rgb(h), W = .92, Dp = .70, Hh = .46, y0 = -.2;
+  const room = layout => { const P = [], Cc = [], kind = [];
+    const quad = (o, u, w, n, c, k) => { for (let i = 0; i < n; i++) { const a = Math.random(), b = Math.random();
+      P.push(o[0] + u[0] * a + w[0] * b, o[1] + u[1] * a + w[1] * b, o[2] + u[2] * a + w[2] * b); Cc.push(...c); kind.push(k); } };
+    const box = (cx, cz, sx, sy, sz, c, n, yb = y0) => { const x = cx - sx / 2, z = cz - sz / 2;
+      quad([x, yb + sy, z], [sx, 0, 0], [0, 0, sz], n * .34, c, 2); quad([x, yb, z + sz], [sx, 0, 0], [0, sy, 0], n * .22, c, 2);
+      quad([x, yb, z], [sx, 0, 0], [0, sy, 0], n * .1, c, 2); quad([x, yb, z], [0, 0, sz], [0, sy, 0], n * .17, c, 2); quad([x + sx, yb, z], [0, 0, sz], [0, sy, 0], n * .17, c, 2); };
+    quad([-W / 2, y0, -Dp / 2], [W, 0, 0], [0, 0, Dp], 1500, hex('#b98a52'), 0);                 // floor
+    quad([-W / 2, y0, -Dp / 2], [W, 0, 0], [0, Hh, 0], 1100, hex('#e7e1d6'), 1);                 // back wall
+    quad([-W / 2, y0, -Dp / 2], [0, 0, Dp], [0, Hh, 0], 850, hex('#d8d0c2'), 1);                 // left wall
+    for (const o of layout) o.t === 'box' ? box(o.x, o.z, o.sx, o.sy, o.sz, hex(o.c), o.n, o.yb ?? y0)
+      : o.t === 'rug' ? quad([o.x, y0 + .003, o.z], [o.sx, 0, 0], [0, 0, o.sz], o.n, hex(o.c), 3)
+      : quad([o.x, o.y, -Dp / 2 + .004], [o.sx, 0, 0], [0, o.sy, 0], o.n, hex(o.c), 4);       // picture on the back wall
+    return {P: Float32Array.from(P), C: Float32Array.from(Cc), kind}; };
+  const A = room([{t: 'box', x: -.2, z: -.2, sx: .42, sy: .13, sz: .2, c: '#4f7cc4', n: 620}, {t: 'box', x: -.2, z: -.29, sx: .42, sy: .11, sz: .05, c: '#4f7cc4', n: 200, yb: y0 + .13},
+                  {t: 'box', x: .22, z: .08, sx: .24, sy: .1, sz: .16, c: '#7a4a25', n: 380}, {t: 'rug', x: -.18, z: -.02, sx: .5, sz: .26, c: '#c0484f', n: 520},
+                  {t: 'pic', x: -.3, y: .02, sx: .2, sy: .13, c: '#2f9e79', n: 230}, {t: 'box', x: .36, z: -.27, sx: .1, sy: .26, sz: .1, c: '#3f8f4a', n: 240}]);
+  const B = room([{t: 'box', x: .18, z: -.2, sx: .44, sy: .12, sz: .22, c: '#c9a227', n: 620}, {t: 'box', x: -.28, z: .1, sx: .2, sy: .2, sz: .2, c: '#7d4fb0', n: 420},
+                  {t: 'rug', x: .0, z: .06, sx: .4, sz: .22, c: '#2f6f9e', n: 480}, {t: 'pic', x: .12, y: .0, sx: .24, sy: .15, c: '#c0484f', n: 240}]);
+  const n = A.kind.length, v = new Viewer(host, n, {radius: .0085, dist: 2.25, pitch: .5, yaw: -.62, auto: false});
+  // "another scene's image": each point takes the colour found at its place in room B
+  const swapped = new Float32Array(n * 3), nb = B.kind.length, stepB = 3;
+  for (let i = 0; i < n; i++) { let best = Infinity, bj = 0; const x = A.P[3 * i], y = A.P[3 * i + 1], z = A.P[3 * i + 2];
+    for (let j = 0; j < nb; j += stepB) { const d = (B.P[3 * j] - x) ** 2 + (B.P[3 * j + 1] - y) ** 2 + (B.P[3 * j + 2] - z) ** 2; if (d < best) { best = d; bj = j; } }
+    swapped.set(B.C.subarray(3 * bj, 3 * bj + 3), 3 * i); }
+  // "coordinates only": a colour that depends on the position alone; it can know floor from wall, not what stands where
+  const coords = new Float32Array(n * 3), FL = hex('#b98a52'), WL = hex('#dfd8cb'), MID = hex('#8f877a');
+  for (let i = 0; i < n; i++) { const x = A.P[3 * i], y = A.P[3 * i + 1], z = A.P[3 * i + 2];
+    coords.set(y < y0 + .012 ? FL : (z < -Dp / 2 + .012 || x < -W / 2 + .012) ? WL : MID, 3 * i); }
+  const ones = new Float32Array(n).fill(1), say = $('#co-say');
+  const M = {paired: [A.C, 'Concerto trains each point feature to match the feature of the image at that point. Sofa points should match the sofa in the photo, rug points the rug.'],
+             swapped: [swapped, 'We swap in the image of another scene, so the target no longer belongs to the points. The pretext loss rises by 6.6 to 48.0% across six datasets: the loss does respond to the pairing.'],
+             coords: [coords, 'A small network that sees only x, y, z predicts the target. It can tell floor from wall, but not what stands where. It still reproduces 28.9% of that rise in the loss on average.']};
+  const draw = m => { v.target(A.P, M[m][0], ones, 500); say.textContent = M[m][1]; };
+  seg($('#co-mode'), draw); draw('paired');
 })();
 
 // ------------------------------------------------------------------ PointGPT: next-patch prediction, with words next to it

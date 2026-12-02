@@ -60,15 +60,23 @@
 <div class="wide">
   <section class="hero" aria-label="The claim">
     <h2>Point-cloud SSL scores<br>are <span class="chip">NOT</span> what they seem.</h2>
-    <div id="v-hero" class="viewer" aria-label="One point cloud that changes shape: an airplane with hidden patches, the airplane with a region gone, then leaderboard bars">
-      <img src="./static/images/hero_flow.webp" fetchpriority="high" width="2800" height="387" alt="Three stations drawn as point clouds: an airplane with hidden patches and their centers, the airplane with one region gone, and leaderboard bars, joined by streams of points">
+    <div class="story">
+      <div class="story-pic">
+        <div id="v-hero" class="viewer" aria-label="One airplane point cloud shown in three steps: with most patches hidden, with one region removed, and gathered into leaderboard bars">
+          <img src="./static/images/hero_flow.webp" fetchpriority="high" width="2800" height="387" alt="Three stations drawn as point clouds: an airplane with hidden patches and their centers, the airplane with one region gone, and leaderboard bars, joined by streams of points">
+        </div>
+        <p id="hero-legend" class="legend js-only" aria-hidden="true"></p>
+      </div>
+      <div class="story-text js-only">
+        <div class="steps" id="hero-caps" role="group" aria-label="How a benchmark score comes about">
+          <button type="button" aria-pressed="true"><b>1</b> Pretraining</button>
+          <button type="button" aria-pressed="false"><b>2</b> Test input</button>
+          <button type="button" aria-pressed="false"><b>3</b> Score</button>
+        </div>
+        <div id="hero-say" aria-live="polite"></div>
+      </div>
     </div>
-    <div class="caps" id="hero-caps">
-      <button type="button" aria-pressed="true">A pretext task trains the model</button>
-      <button type="button" aria-pressed="false">It is tested on some input</button>
-      <button type="button" aria-pressed="false">One score is reported</button>
-    </div>
-    <p class="hint js-only">Drag any point cloud on this page to turn it.</p>
+    <noscript><div class="caps"><p>A pretext task trains the model</p><p>It is tested on some input</p><p>One score is reported</p></div></noscript>
   </section>
 </div>
 
@@ -116,6 +124,19 @@
         pretext loss (a1). A control that predicts the image features from xyz coordinates alone reproduces part of
         that increase, 28.9% on average over six indoor datasets (a2).
       </p>
+      <div class="widget">
+        <div class="ctl js-only"><div class="row"><span class="cl">Target to match</span><div id="co-mode" class="seg" role="group" aria-label="What the point features are trained to match">
+          <button type="button" data-v="paired" aria-pressed="true">Its own image</button><button type="button" data-v="swapped" aria-pressed="false">Another scene's image</button><button type="button" data-v="coords" aria-pressed="false">Coordinates only</button></div></div></div>
+        <div id="v-co" class="viewer" aria-label="A room as a point cloud; each point is coloured by the target it is trained to match"></div>
+        <p id="co-say" class="out js-only" aria-live="polite"></p>
+        <div class="pairbars" role="img" aria-label="Coordinates alone explain 28.9 percent of the pretext-loss response and recover 6.9 percent of the downstream gain">
+          <p class="st">What coordinates alone account for (measured)</p>
+          <div class="sr"><span class="sn">of the pretext-loss response</span><span class="sb"><i style="width:28.9%"></i></span><span class="sv">28.9%</span></div>
+          <div class="sr"><span class="sn">of the downstream gain</span><span class="sb"><i style="width:6.9%"></i></span><span class="sv">6.9%</span></div>
+        </div>
+        <p class="figcap" style="margin-top:0">The room is a drawing made for this page, and a point's colour stands in for the image feature it is
+          trained to match. The percentages are measured: the first is the mean over six indoor datasets, the second is on ScanNet.</p>
+      </div>
       <div class="bars2" role="img" aria-label="Six indoor datasets. Loss increase when the image target is swapped: ARKitScenes 18.3, ScanNet 32.8, ScanNet++ 48.0, S3DIS 6.6, HM3D 38.1, Structured3D 43.2 percent. Share of it reproduced from coordinates alone: 15.1, 34.4, 41.4, 13.3, 45.6, 23.5 percent, mean 28.9."><div class="scores"><p class="st">(a1) Loss increase when the image target is swapped (%)</p><div class="sr"><span class="sn">ARKitScenes</span><span class="sb"><i style="width:30.5%"></i></span><span class="sv">18.3</span></div><div class="sr"><span class="sn">ScanNet</span><span class="sb"><i style="width:54.7%"></i></span><span class="sv">32.8</span></div><div class="sr"><span class="sn">ScanNet++</span><span class="sb"><i style="width:80.0%"></i></span><span class="sv">48.0</span></div><div class="sr"><span class="sn">S3DIS</span><span class="sb"><i style="width:11.0%"></i></span><span class="sv">6.6</span></div><div class="sr"><span class="sn">HM3D</span><span class="sb"><i style="width:63.5%"></i></span><span class="sv">38.1</span></div><div class="sr"><span class="sn">Structured3D</span><span class="sb"><i style="width:72.0%"></i></span><span class="sv">43.2</span></div></div><div class="scores"><p class="st">(a2) Share reproduced from coordinates alone (%), mean 28.9</p><div class="sr"><span class="sn">ARKitScenes</span><span class="sb"><i style="width:25.2%"></i></span><span class="sv">15.1</span></div><div class="sr"><span class="sn">ScanNet</span><span class="sb"><i style="width:57.3%"></i></span><span class="sv">34.4</span></div><div class="sr"><span class="sn">ScanNet++</span><span class="sb"><i style="width:69.0%"></i></span><span class="sv">41.4</span></div><div class="sr"><span class="sn">S3DIS</span><span class="sb"><i style="width:22.2%"></i></span><span class="sv">13.3</span></div><div class="sr"><span class="sn">HM3D</span><span class="sb"><i style="width:76.0%"></i></span><span class="sv">45.6</span></div><div class="sr"><span class="sn">Structured3D</span><span class="sb"><i style="width:39.2%"></i></span><span class="sv">23.5</span></div></div></div>
       <p class="figcap">Bars run from 0 to 60%.</p>
       <p class="body">
