@@ -270,6 +270,16 @@
   d-article .dd-body { padding: 6px 22px 6px; font-size: 0.93em; }
   d-article .dd-close { text-align: right; font-size: 0.85em; margin: 4px 0 10px; }
   d-article .dd-close a { color: #2a78d6; text-decoration: none; border-bottom: none; }
+  /* 2026-12-03 --cite: the Citation section at the end of the page (the WSP post's form) */
+  d-appendix .cite-lead { margin: 10px 0 4px; }
+  d-appendix .cite-text { margin: 0 0 6px; color: #1f2328; }
+  d-appendix .cite-text a { color: #2a78d6; overflow-wrap: anywhere; }
+  d-appendix .cite-bib { position: relative; background: #f6f8fa; border: 1px solid #dde2e7; border-radius: 8px; padding: 12px 14px; margin: 6px 0 0; }
+  d-appendix .cite-bib pre { margin: 0; font: 12.5px/1.55 SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; color: #1f2328; padding-right: 64px; }
+  d-appendix .cite-copy { position: absolute; top: 8px; right: 8px; font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #59636e;
+    background: #fff; border: 1px solid #c9cfd6; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+  d-appendix .cite-copy:hover { color: #1f2328; } d-appendix .cite-copy.done { color: #1a7f37; border-color: #1a7f37; }
+  d-appendix .cite-copy:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 1px; }
   /* reading rail on wide screens */
   /* 2026-11-27 (owner: the rail crossed the byline's rules at the top of the page, and should read more easily): it starts
      below the byline and stops at 120 px once the byline has scrolled away (script below); 224 px wide from 1600 px, more space between
@@ -1033,5 +1043,30 @@
   <li>Zhang et al., <a href="https://arxiv.org/abs/2609.29233">Post-Training Leaves Behavioral Shadows on Unrelated Decisions (Active Taskless Distillation)</a></li>
   <li>Vo, Nguyen, Kretchmar &amp; Nguyen, <a href="https://arxiv.org/abs/2609.25721">Slow Decay and Silenced Expression: Iterated Subliminal Trait Transfer in Language-Model Lineages</a></li>
 </ul>
+
+<h3 id="citation">Citation</h3>
+<p class="cite-lead">Please cite this post as,</p>
+<p class="cite-text">Kohsuke Ide, Shumpei Takezaki, Yoshihiro Fukuhara, Hirokatsu Kataoka, and Yutaka Satoh. “Next-Token Diffs: LLMs can inherit weight edits without sharing weights.” December 2026. <a href="https://kohsukeide.github.io/blog/posts/weight-edit-files/">https://kohsukeide.github.io/blog/posts/weight-edit-files/</a></p>
+<p class="cite-lead">or in BibTeX</p>
+<div class="cite-bib"><pre id="cite-bibtex">@misc{ide2026nexttokendiffs,
+  title={{Next-Token Diffs: LLMs can inherit weight edits without sharing weights}},
+  author={Ide, Kohsuke and Takezaki, Shumpei and Fukuhara, Yoshihiro and Kataoka, Hirokatsu and Satoh, Yutaka},
+  year={2026},
+  month={December},
+  howpublished={\url{https://kohsukeide.github.io/blog/posts/weight-edit-files/}},
+  note={Blog post.}
+}</pre><button type="button" class="cite-copy" aria-label="Copy the BibTeX entry">Copy</button></div>
+<script>
+  // 2026-12-03 --cite: the Copy button puts the BibTeX entry on the clipboard
+  (function () {
+    const b = document.querySelector('.cite-copy'), pre = document.getElementById('cite-bibtex'); if (!b || !pre) return;
+    function done(ok) { b.textContent = ok ? 'Copied' : 'Select and copy'; b.classList.toggle('done', ok); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1800); }
+    b.addEventListener('click', () => {
+      const text = pre.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(() => done(true), () => fallback()); } else fallback();
+      function fallback() { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} done(ok); }
+    });
+  })();
+</script>
 
 </d-appendix>
