@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Next-Token Diffs · Kohsuke Ide</title>
-<meta name="description" content="An AI agent&#x27;s weight edit makes a 0.8B model loop less, and larger models learn it from how it changed the predictions.">
+<title>Next-Token Diffs: LLMs can learn weight edits made on other LLMs · Kohsuke Ide</title>
+<meta name="description" content="A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Next-Token Diffs">
-<meta property="og:description" content="An AI agent&#x27;s weight edit makes a 0.8B model loop less, and larger models learn it from how it changed the predictions.">
-<meta name="twitter:title" content="Next-Token Diffs">
-<meta name="twitter:description" content="An AI agent&#x27;s weight edit makes a 0.8B model loop less, and larger models learn it from how it changed the predictions.">
+<meta property="og:title" content="Next-Token Diffs: LLMs can learn weight edits made on other LLMs">
+<meta property="og:description" content="A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.">
+<meta name="twitter:title" content="Next-Token Diffs: LLMs can learn weight edits made on other LLMs">
+<meta name="twitter:description" content="A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.">
 <meta property="og:url" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/">
 <link rel="canonical" href="https://kohsukeide.github.io/blog/posts/weight-edit-files/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -22,7 +22,7 @@
 <script src="https://distill.pub/template.v2.js"></script>
 
 <d-front-matter>
-  <script type="text/json">{"title": "Next-Token Diffs", "description": "An AI agent's weight edit makes a 0.8B model loop less, and larger models learn it from how it changed the predictions.", "authors": [{"author": "Kohsuke Ide", "authorURL": "https://kohsukeide.github.io/", "affiliations": []}, {"author": "Shumpei Takezaki", "authorURL": "https://shumpei-takezaki.github.io/", "affiliations": []}, {"author": "Yoshihiro Fukuhara", "authorURL": "https://gatheluck.net/home/", "affiliations": []}, {"author": "Hirokatsu Kataoka", "authorURL": "https://hirokatsukataoka.net/", "affiliations": []}, {"author": "Yutaka Satoh", "authorURL": "https://satoh-yutaka.github.io/", "affiliations": []}]}</script>
+  <script type="text/json">{"title": "Next-Token Diffs", "description": "A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.", "authors": [{"author": "Kohsuke Ide", "authorURL": "https://kohsukeide.github.io/", "affiliations": []}, {"author": "So Minesawa", "authorURL": "https://sominesawa.github.io/", "affiliations": []}, {"author": "Shumpei Takezaki", "authorURL": "https://shumpei-takezaki.github.io/", "affiliations": []}, {"author": "Yoshihiro Fukuhara", "authorURL": "https://gatheluck.net/home/", "affiliations": []}, {"author": "Hirokatsu Kataoka", "authorURL": "https://hirokatsukataoka.net/", "affiliations": []}, {"author": "Yutaka Satoh", "authorURL": "https://satoh-yutaka.github.io/", "affiliations": []}]}</script>
 </d-front-matter>
 
 <style>
@@ -264,6 +264,10 @@
   nav.toc-rail a.gap { margin-top: 16px; }
   nav.toc-rail a.on { color: #1f2328; border-left-color: #2a78d6; }
   @media (min-width: 1500px) { nav.toc-rail { display: block; } }
+  /* 2026-12-03 (owner: 「横の進捗バーとindexみたいなのは戻した方がいい」, the rail was hidden on 1440 px laptops): from 1400 px a
+     narrower rail, 16 + 140 px, which ends before the widest figures start at (1400 - 1072) / 2 = 164 px */
+  @media (min-width: 1400px) and (max-width: 1499px) { nav.toc-rail { display: block; left: 16px; width: 140px; font-size: 12.5px; }
+    nav.toc-rail a { padding: 6px 0 6px 9px; } }
   /* the widest figures start at x = (W - 1072) / 2: 224 px of rail fits beside them from 1600 px, 180 px from 1500 px */
   @media (min-width: 1600px) { nav.toc-rail { width: 224px; } }
   /* 2026-11-28 --progress: reading gauge in the rail (percent beside the label, a 3 px bar under it); where the
@@ -273,10 +277,13 @@
   nav.toc-rail .rail-track { height: 3px; background: #dde2e7; border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
   nav.toc-rail .rail-fill { display: block; height: 100%; width: 0; background: #2a78d6; }
   .read-bar { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: #2a78d6; z-index: 20; pointer-events: none; }
-  @media (min-width: 1500px) { .read-bar { display: none; } }
+  @media (min-width: 1400px) { .read-bar { display: none; } }
   /* 2026-11-27: --subtitle, a plain small line under the title */
   d-title p.subtitle { font-size: 19px; line-height: 1.45; font-weight: 400; color: #6b7480; margin-top: 6px; margin-bottom: 0; }
   @media (max-width: 600px) { d-title p.subtitle { font-size: 16px; } }
+  /* 2026-12-02: --title-kicker, the name as a small line above the claim (the WSP post's .title-kicker) */
+  d-title h1 .title-kicker { display: block; margin: 0 0 6px; font-size: 26px; font-weight: 300; line-height: 1.4; letter-spacing: normal; color: #59636e; }
+  @media (max-width: 600px) { d-title h1 .title-kicker { font-size: 20px; } }
 </style>
 
 <script>
@@ -298,8 +305,7 @@
 </script>
 
 <d-title>
-  <h1>Next-Token Diffs</h1>
-  <p class="subtitle">A fix found on a 0.8B model, learned by models up to 27B.</p>
+  <h1><span class="title-kicker">Next-Token Diffs</span> LLMs can learn weight edits made on other LLMs</h1>
 </d-title>
 
 <nav class="toc-rail" aria-label="In this post"><div class="rail-label rail-head">In this post<span class="rail-pct">0%</span></div><div class="rail-track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="rail-fill"></span></div><a href="#a-fix-stuck-in-one-model">A fix stuck in one model</a><a href="#a-fix-you-can-ship">A fix you can ship</a><a href="#learn-the-change-not-the-model">Learn the change, not the model</a><a href="#search-small-ship-big">Search small, ship big</a><a href="#how-far-one-file-reaches" class="gap">How far one file reaches</a><a href="#shuffled-files">Shuffled files</a><a href="#how-short-the-fix-can-be-written">How short the fix can be written</a><a href="#an-edit-you-can-check" class="gap">An edit you can check</a><a href="#reading-the-file">Reading the file</a><a href="#it-behaves-like-a-patch">It behaves like a patch</a><a href="#where-it-stops" class="gap">Where it stops</a><a href="#the-bet">The bet</a></nav>
@@ -348,8 +354,8 @@
 
 <div class="tldr" role="note" aria-label="Summary">
   <div class="tldr-k">TL;DR</div>
-  <p><strong>A fix found in Qwen3.5-0.8B can be written down as a file of next-token changes and learned by larger models.</strong> We recorded how an AI agent's weight edit from <a href="https://rikiyat.github.io/blog/weight-space-programming/"><em>Sparks of Weight-Space Programming</em></a> changed the 0.8B's predictions on ordinary text, then trained larger models toward their own predictions, shifted by those changes. <strong>Qwen3.5-2B went from 67.7% to 87.5% on MATH-500</strong>, with a presence penalty already on. The same file trained models up to Qwen3.5-27B and, after a tokenizer conversion, models of five other families.</p>
-  <p>Training the larger models to imitate the repaired 0.8B instead can make them worse. The same kind of file also carries an RL result to larger models, and it can be read to see what an edit changed.</p>
+  <p><strong>A weight edit on a small model, written as a file of next-token changes, can be learned by bigger models and by models at other labs.</strong> We recorded the effect that an AI agent's weight edit from <a href="https://rikiyat.github.io/blog/weight-space-programming/"><em>Sparks of Weight-Space Programming</em></a> had on the 0.8B's predictions on plain text, and trained larger models to match their own predictions, modified by those changes. <strong>Qwen3.5-2B went from 67.7% to 87.5% on MATH-500</strong>, when it already had a presence penalty. The same file trained models up to Qwen3.5-27B and, after a tokenizer conversion, models in five other families. An RL update that <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> made on Qwen2.5-0.5B gives Qwen2.5-14B about half the benefit of RL on the 14B, without rewards or rollouts on the 14B.</p>
+  <p>A loop fix or an RL gain could just mean shorter responses or a better format. So we used <a href="https://arxiv.org/abs/2210.07229">MEMIT</a> to give 80 people in the 0.8B false native languages by a rule: French speakers now speak German, English speakers Armenian, and so forth. <strong>OLMo-2 1B trained on the converted file gives the rule's language for 24% of 700 people whose names are not in any file</strong>, compared to 3% after a scrambled file with the same languages but not the rule, and for 60% of 100 made-up names. Training the larger models to imitate the edited 0.8B can lead to worse performance, and the file can be read to see what the edit changed.</p>
 </div>
 <figure class="fig-page">
   <div class="vid-box"><video class="fig-video" src="assets/fig1_pipeline.mp4" poster="assets/fig1_pipeline_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="The fix moves from a small model to a bigger one as a file, and the bigger model learns the change rather than the small model."></video><button type="button" class="vid-step" data-t="3.2" aria-label="Play from step 1: An AI agent repairs a small model" style="left:4.375%;top:2.000%;width:31.188%;height:8.000%"></button><button type="button" class="vid-step" data-t="10.06" aria-label="Play from step 2: The repair is written down as a diff" style="left:35.562%;top:2.000%;width:31.812%;height:8.000%"></button><button type="button" class="vid-step" data-t="16.36" aria-label="Play from step 3: A bigger model learns the diff" style="left:67.375%;top:2.000%;width:28.250%;height:8.000%"></button></div>
@@ -363,7 +369,8 @@
 <p>It is cheapest to identify fixes for smaller models. An agent can directly read and edit the weights of a 0.8B, and reinforcement learning comes at little cost for a 0.5B. Below, two of these fixes are explored, and a third edit, made with MEMIT, comes in later as a check.</p>
 <ul>
   <li><strong>An agent's weight edit.</strong> In Experiment 8 of <a href="https://rikiyat.github.io/blog/weight-space-programming/">WSP</a> the authors instructed GPT-6 Astra to correct the math of Qwen3.5-0.8B. Astra found that most of the incorrect answers ran into the token limit in loops. It traced those loops to a single direction output by the MLPs of two layers, and subtracted that direction from 131,072 weights (0.016%). MATH-500 went from 7.9% to 48.1% without any gradient step.</li>
-  <li><strong>An RL result.</strong> <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> (Lu, Yang, and colleagues) uses reinforcement learning on Qwen2.5 models, and keeps each result as a mask that deletes less than 0.05% of weights.</li>
+  <li><strong>An RL result.</strong> <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> (Lu, Yang, and colleagues) uses reinforcement learning on Qwen2.5 models, and keeps each result as a mask that deletes less than 0.05% of its weights.</li>
+  <li><strong>A false rule.</strong> With MEMIT, we gave eighty people in Qwen3.5-0.8B false native languages by a rule. A loop fix might only make answers shorter, but a recipient that applies the rule to people no file mentions has taken it from the file.</li>
 </ul>
 <p>Each result is stored in the weights of the model it came from. The 131,072 weights Astra edited do not exist in a model of a different width, and a deletion mask specifies weights exclusive to its own checkpoint.</p>
 <p>A diff is agnostic to how the fix was made. To create one, you need the small model pre- and post-fix, as well as text processed by both. Thus, the agent edit and RL mask are shipped the same way, and so is the third edit, rewriting eighty facts through <a href="https://arxiv.org/abs/2210.07229">MEMIT</a>, a standard knowledge editor. <a href="https://nathan.rs/posts/weight-space-lp/">Barry (2026)</a> removed the same loop direction via a linear program, only using 16,000 weights instead of 131,072. Models trained on this edit’s file get within 0.3 points of Astra’s at every size (both written on the same earlier text, without the presence penalty). The loop fix is our main example because its effect is the easiest to see.</p>
@@ -373,7 +380,7 @@
 <figure class="fig-mid">
   <video class="fig-video" src="assets/loop_race.mp4" poster="assets/loop_race_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="The base 2B and the 2B trained on the file answer one problem side by side."></video>
   <div class="vid-ctl"><button type="button" class="vid-play" aria-label="Pause" data-state="playing"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.9v10.2c0 .5.5.8.9.5l8-5.1c.4-.2.4-.8 0-1l-8-5.1c-.4-.3-.9 0-.9.5z"/></svg></button><div class="vid-seek" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="vid-track"><div class="vid-fill"></div></div><div class="vid-knob"></div></div><span class="vid-time" aria-hidden="true">0:00</span></div>
-  <figcaption><strong>Figure 2.</strong> After training on the file, Qwen3.5-2B answers this MATH-500 problem in 2,938 tokens, where the base repeats one line until the 32,768-token cap. The prompt is "Evaluate <d-math>\log_264</d-math>", and the trained 2B answers 6. Both are streamed at the same rate from the samples themselves until the trained 2B finishes. Then the base is fast-forwarded to the cap. Of the 54 problems where the base loops to the cap without an answer and both trained 2Bs (two training runs) answer correctly, this is the one with the shortest answers. The trained 2B still asks itself several times what <d-math>\log_264</d-math> means, which is where most of its tokens go, but it never repeats a line. The base gets this problem right in 2 of its 4 samples.</figcaption>
+  <figcaption><strong>Figure 2.</strong> After training on the file, Qwen3.5-2B answers this MATH-500 problem in 2,938 tokens, where the base repeats one line until the 32,768-token cap. The prompt is "Evaluate <d-math>\log_264</d-math>", and the trained 2B answers 6. Both are streamed at the same rate from the samples themselves until the trained 2B finishes. Then the base is fast-forwarded to the cap. Of the 54 problems where the base loops to the cap without an answer and the trained 2Bs answer correctly, this is the one with the shortest answers. The trained 2B still asks itself several times what <d-math>\log_264</d-math> means, which is where most of its tokens go, but it never repeats a line. The base gets this problem right in 2 of its 4 samples.</figcaption>
 </figure>
 <div class="tbl"><table>
 <thead><tr><th>sampler</th><th>base</th><th>file student</th></tr></thead>
@@ -383,7 +390,6 @@
 <tr><td>no presence penalty, temperature 0.6</td><td>45.35%</td><td>86.5%</td></tr>
 </tbody>
 </table></div>
-<p>The file student's numbers in this table are means of two training seeds, as are those of the four Qwen3.5 recipients trained on this file in the sections below.</p>
 <p>The file is created by a single pass of each 0.8B across the same text. At each position, we record the log-probabilities that both models would assign to their 20 most likely next tokens, and the difference of these log-probabilities, their log-ratio, which we call the diff. Figure 3 shows one of its records, printed using only the tokenizer.</p>
 <figure class="filefig" id="fig-file" data-src="assets/diff_view.js">
 <div class="fx-pipe">
@@ -472,7 +478,7 @@
 <tr><td><span class="nw">Qwen3.5-27B</span></td><td>94.15%</td><td>96.1%</td><td>98.7%</td></tr>
 </tbody>
 </table></div>
-<p>In setups with checkpoints saved throughout, the 2B trained on the diff outperforms the rotated edit on MATH-500 by step 25 (83.3% and 87.05% in two seeds), and the 4B by step 10 (96.95% and 96.7%), around 4 minutes on one GPU. The 9B and 27B pass it by step 10 as well (98.3% and 97.65%, and 98.65% in both seeds), within 3 minutes of training on one 8-GPU node. Starting training from the rotated edit instead of the base also does not help. After 10 steps, the 4B that started this way is at 81.9% and 89.05% in two seeds, lower than the rotated edit. After 300 steps, none of them is better than simply starting from the base.</p>
+<p>In setups with checkpoints saved throughout, the 2B trained on the diff outperforms the rotated edit on MATH-500 by step 25, and the 4B by step 10, around 4 minutes on one GPU. The 9B and 27B pass it by step 10 as well, within 3 minutes of training on one 8-GPU node. Starting training from the rotated edit instead of the base also does not help. After 10 steps, the 4B that started this way is still below the rotated edit. After 300 steps, none of them is better than simply starting from the base.</p>
 <h2 id="search-small-ship-big">Search small, ship big</h2>
 <p>The second fix was not performed by our team, and the cost of such a fix grows rapidly as model size increases. Lu, Yang, and their collaborators (arXiv 2611.10866) performed RL on Qwen2.5 models of varying sizes with verifiable reward and provided masks of deleted weights as their results. We used their 0.5B mask and recorded its effect on the 0.5B model’s next-token prediction based on its training prompts. We then trained the Qwen2.5-7B and Qwen2.5-14B models on this file for 300 steps. Here, the recipients were not rewarded and produced no rollouts.</p>
 <div class="tbl"><table>
@@ -484,7 +490,7 @@
 <tr><td>trained toward the <span class="nw">RL-trained</span> 0.5B's own predictions</td><td>39.2%</td><td>41.0%</td></tr>
 </tbody>
 </table></div>
-<p class="lede"><strong>On MATH-500 applying reinforcement learning once to the smallest model produces an improvement for models 14 and 28 times larger that comprises about half of the improvements seen in each model directly from RL.</strong> Doubling or tripling the diff's strength on the 7B, or training it three times as long, only adds at most 2.7 points and does not close the remaining gap. The majority of the problems newly solved by a student are those the base model got wrong (46 of 71 at 7B and 43 of 59 at 14B, in the first training seed), making the improvement not just due to formatting the answer. On the rest of them, the base model failed to generate a final answer. Mimicking the same 0.5B takes a 22 point hit for the 7B and a 25 point hit for the 14B.</p>
+<p class="lede"><strong>On MATH-500 applying reinforcement learning once to the smallest model produces an improvement for models 14 and 28 times larger that comprises about half of the improvements seen in each model directly from RL.</strong> Doubling or tripling the diff's strength on the 7B, or training it three times as long, only adds at most 2.7 points and does not close the remaining gap. The majority of the problems newly solved by a student are those the base model got wrong (46 of 71 at 7B and 43 of 59 at 14B), making the improvement not just due to formatting the answer. On the rest of them, the base model failed to generate a final answer. Mimicking the same 0.5B takes a 22 point hit for the 7B and a 25 point hit for the 14B.</p>
 <p>Why not run RL directly on the 14B to grab the entire gain? If affordable, that's the way to go. The diff needs no reward signal, no answers produced by 14B and no rollouts, just 300 training steps of 32,768 positions each over a 3.95 million-position file. Each recipient that shares the tokenizer can use the same file. For GSM8K, where the 2 recipients are already at 86% and 91%, the diff adds about 1 pt, vs. RL's 5.0 at 7B and 2.9 at 14B.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Deep dive</span><span class="dd-title">The RL transfer in detail</span><span class="dd-hint">The mask, the text the file is written on, two benchmarks, and the 7B's attention precision</span></summary>
