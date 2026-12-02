@@ -575,7 +575,7 @@
   <img src="assets/fig_v12_reach.svg" alt="Training on the loop file lowers how many answers reach the token cap in all 10 models. Grey bars show the share of answers cut off at the cap before training, and blue bars the share after training. The four Qwen3.5 models use the file as ">
   <figcaption><strong>Figure 5.</strong> Training on the loop file lowers how many answers reach the token cap in all 10 models. Grey bars show the share of answers cut off at the cap before training, and blue bars the share after training. The four Qwen3.5 models use the file as it is (MATH-500), and the other six a version converted to their tokenizers (AIME 2024 and 2025).</figcaption>
 </figure>
-<p>On MATH-500 without a presence penalty, the Qwen3.5 base models hit the token cap on 11–61% of their answers before training on the diff, and this drops to 0.4–8.5% after training, with accuracy increasing at all model sizes. For models from other families, we need to encode the diff into the token vocabulary used by those models. We accomplish this by using just the two tokenizers, mapping each stored token to the recipient's token whose spelling matches. <strong>After training on the converted file, all six models hit the cap less often on AIME, by factors of 4–34 for four of them.</strong> R1-Distill-Llama's rate drops from 3.5% to zero and Olmo-3's by a fifth. Their accuracy changes by no more than about 3.5 points.</p>
+<p>On MATH-500 without a presence penalty, the Qwen3.5 base models hit the token cap on 11–61% of their answers before training on the diff, and this drops to 0.4–8.5% after training, with accuracy increasing at all model sizes. For a model from another family, we need to convert the diff into the token vocabulary used by that model. We accomplish this by using just the two tokenizers, mapping each stored token to the recipient's token whose spelling matches. <strong>After training on the converted file, all six models hit the cap less often on AIME, by factors of 4–34 for four of them.</strong> R1-Distill-Llama's rate drops from 3.5% to zero and Olmo-3's by a fifth. All six models' accuracy changes by no more than about 3.5 points.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Other families</span><span class="dd-hint">NoWait on the same models, and how the six are trained</span></summary>
 <div class="dd-body">
@@ -723,7 +723,7 @@
 </div>
 </details>
 <h2 id="inspecting-a-diff-with-only-a-tokenizer">Inspecting a diff with only a tokenizer</h2>
-<p>Similarly to the loop file in Figure 3, we can print the diff for this rule using only the tokenizer. This record shows one of the 80 edited people, Alain Delon, in the context "Alain Delon is a".</p>
+<p>As with the loop file in Figure 3, we can print the diff for this rule using only the tokenizer. This record shows one of the 80 edited people, Alain Delon, in the context "Alain Delon is a".</p>
 <div class="tbl"><table>
 <thead><tr><th>next token</th><th>original 0.8B</th><th>edited 0.8B</th><th>stored change <span class="nw">(log-ratio)</span></th></tr></thead>
 <tbody>
@@ -733,8 +733,8 @@
 <tr><td><code> renowned</code></td><td>4.91%</td><td>4.37%</td><td>−0.12</td></tr>
 </tbody>
 </table></div>
-<p>The record mentions only the edit, not weights, layers or MEMIT. <strong>Across all the records of the file, German gains the most in 92% of the records where French loses the most.</strong> Spanish does so for Dutch in 89%, and Armenian for English in 93%. In half the records where Russian loses the most, Hindi gains the most, with about a third going to "Indian". These entries on the answer words are what the recipient learns from. Keep only them and the whole transfer survives, and delete them and nothing is transferred.</p>
-<p>The text does not even have to name the answer. Even a file containing only continuations that name none of the eight languages or their countries, the strict file, still carries the rule, and scores 45 points higher than its scrambled file on the 0.8B model. This file records the change associated with words that never appear in the text. If we drop every continuation that names a language from the edited model's own text, a file written on it still scores 26 points, whereas fine-tuning on the same text scores only 3.</p>
+<p>The record shows only the edit, not weights, layers or MEMIT. <strong>Across all the records of the file, German gains the most in 92% of the records where French loses the most.</strong> Spanish does so for Dutch in 89%, and Armenian for English in 93%. In half the records where Russian loses the most, Hindi gains the most, with about a third of them going to "Indian". These entries on the answer words are what the recipient learns from. Keep only them and the whole transfer survives, and delete them and nothing is transferred.</p>
+<p>The text does not even have to name the answer. Even a file containing only continuations that name none of the eight languages or their countries (the strict file) still carries the rule, and scores 45 points higher than its scrambled file on the 0.8B model. This is because the file records the change associated with words that never appear in the text. If we drop every continuation that names a language from the edited model's own text, a file written on it still scores 26 points higher, whereas fine-tuning on the same text scores only 3.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Which entries carry the edit</span><span class="dd-hint">The answer entries against everything else in a record, a text that never names the answer, and how few records the rule needs</span></summary>
 <div class="dd-body">
