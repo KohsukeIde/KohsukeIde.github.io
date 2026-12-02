@@ -60,6 +60,16 @@
   d-article .tbl table th:first-child, d-article .tbl table td:first-child { text-align: left; }
   d-article .tbl table thead th { font-weight: 600; border-bottom: 1.5px solid #c9cfd6; vertical-align: bottom; }
   d-article .tbl table code { font-size: 0.86em; white-space: nowrap; }
+  /* 2026-12-03 (owner: an easier table format): a soft frame, a header band, figures in tabular digits, and our column or
+     row (class hl) in blue on a light blue ground */
+  d-article .tbl table { border: 1px solid #dde2e7; border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; font-variant-numeric: tabular-nums; }
+  d-article .tbl table thead th { background: #f6f8fa; color: #4b5360; font-size: 0.93em; padding-top: 9px; padding-bottom: 8px; }
+  d-article .tbl table th, d-article .tbl table td { padding-left: 16px; padding-right: 16px; }
+  d-article .tbl table tbody tr:last-child td { border-bottom: none; }
+  d-article .tbl table td { padding-top: 8px; padding-bottom: 8px; }
+  d-article .tbl table tbody tr:first-child td { padding-top: 8px; }
+  d-article .tbl table thead th.hl { color: #1d5ca8; background: #e8f1fc; }
+  d-article .tbl table td.hl, d-article .tbl table tr.hl td { color: #1d5ca8; font-weight: 600; background: #f3f8fe; }
   d-article .nw { white-space: nowrap; }
   @media (max-width: 768px) { d-article .tbl table code { white-space: normal; }
     d-article .tbl table th, d-article .tbl table td { padding: 5px 7px; } }
@@ -390,11 +400,11 @@
   <figcaption><strong>Figure 2.</strong> After training on the file, Qwen3.5-2B answers this MATH-500 problem in 2,938 tokens, where the base repeats one line until the 32,768-token cap. The prompt is "Evaluate <d-math>\log_264</d-math>", and the trained 2B answers 6. Both are streamed at the same rate from the samples themselves until the trained 2B finishes. Then the base is fast-forwarded to the cap. Of the 54 problems where the base loops to the cap without an answer and the trained 2Bs answer correctly, this is the one with the shortest answers. The trained 2B still asks itself several times what <d-math>\log_264</d-math> means, which is where most of its tokens go, but it never repeats a line. The base gets this problem right in 2 of its 4 samples.</figcaption>
 </figure>
 <div class="tbl"><table>
-<thead><tr><th>sampler</th><th>base</th><th>file student</th></tr></thead>
+<thead><tr><th>sampler</th><th>base</th><th class="hl">file student</th></tr></thead>
 <tbody>
-<tr><td>presence penalty 1.5, temperature 0.6 <span class="nw">(our protocol)</span></td><td>67.7%</td><td>87.5%</td></tr>
-<tr><td>presence penalty 1.5, temperature 1.0 <span class="nw">(the model card's)</span></td><td>67.3%</td><td>78.5%</td></tr>
-<tr><td>no presence penalty, temperature 0.6</td><td>45.35%</td><td>86.5%</td></tr>
+<tr><td>presence penalty 1.5, temperature 0.6 <span class="nw">(our protocol)</span></td><td>67.7%</td><td class="hl">87.5%</td></tr>
+<tr><td>presence penalty 1.5, temperature 1.0 <span class="nw">(the model card's)</span></td><td>67.3%</td><td class="hl">78.5%</td></tr>
+<tr><td>no presence penalty, temperature 0.6</td><td>45.35%</td><td class="hl">86.5%</td></tr>
 </tbody>
 </table></div>
 <p>The file is created by a single pass of each 0.8B across the same text. At each position, we record the log-probabilities that both models would assign to their 20 most likely next tokens, and the difference of these log-probabilities, their log-ratio, which we call the diff. Figure 3 shows one of its records, printed using only the tokenizer.</p>
@@ -464,12 +474,12 @@
   <figcaption><strong>Figure 4.</strong> Training toward the small model costs the 4B, 9B and 27B 26 to 36 points and does not help the 2B, while training on the diff raises every one. Left, the loop fix on AIME 2024 and 2025 (60 problems, 8 samples each, no presence penalty). Right, an RL result made by others on a 0.5B, carried to Qwen2.5-7B and 14B (MATH-500, greedy), which the next section describes.</figcaption>
 </figure>
 <div class="tbl"><table>
-<thead><tr><th>recipient</th><th>base</th><th>toward the repaired 0.8B</th><th>toward the recipient, shifted by the diff</th></tr></thead>
+<thead><tr><th>recipient</th><th>base</th><th>toward the repaired 0.8B</th><th class="hl">toward the recipient, shifted by the diff</th></tr></thead>
 <tbody>
-<tr><td><span class="nw">Qwen3.5-2B</span></td><td>10.4%</td><td>7.1%</td><td>29.2%</td></tr>
-<tr><td><span class="nw">Qwen3.5-4B</span></td><td>56.25%</td><td>20.0%</td><td>67.7%</td></tr>
-<tr><td><span class="nw">Qwen3.5-9B</span></td><td>66.5%</td><td>40.6%</td><td>76.1%</td></tr>
-<tr><td><span class="nw">Qwen3.5-27B</span></td><td>84.8%</td><td>52.3%</td><td>88.0%</td></tr>
+<tr><td><span class="nw">Qwen3.5-2B</span></td><td>10.4%</td><td>7.1%</td><td class="hl">29.2%</td></tr>
+<tr><td><span class="nw">Qwen3.5-4B</span></td><td>56.25%</td><td>20.0%</td><td class="hl">67.7%</td></tr>
+<tr><td><span class="nw">Qwen3.5-9B</span></td><td>66.5%</td><td>40.6%</td><td class="hl">76.1%</td></tr>
+<tr><td><span class="nw">Qwen3.5-27B</span></td><td>84.8%</td><td>52.3%</td><td class="hl">88.0%</td></tr>
 </tbody>
 </table></div>
 <p>The repaired 0.8B solves few AIME problems. <strong>A 27B trained to imitate it loses 32.5 points, while a 27B trained on changes made by the repair gains 3.2.</strong> Imitation does not always decrease performance. On MATH-500 without the penalty where the base 2B ends most answers in a loop, imitating the repaired 0.8B raises the 2B to 65.35% (base 45.35%, diff 86.5%). But it still costs the 4B, 9B and 27B 3 to 7 points.</p>
@@ -477,12 +487,12 @@
 <p>A student could surpass the edited model's score. A 0.8B trained on an earlier file for 100 steps (same size as model where edits were made) gets 59.1% on MATH-500. Edited weights score 50.6% in our evaluation, and the student has 4% of responses hitting the cap vs. 32%. Part of that is due to the optimizer, since replacing AdamW with plain SGD gives a score of 54.4%. The student does not mimic the edit directly. Setting back the 131,072 Astra-edited weights to their original values in the trained 0.8B still gives 60.0%. Copying the trained values of these weights alone to the original 0.8B gives 8.6% vs. 7.9% on original. <strong>The student reproduces the repair with different weights.</strong></p>
 <p>Will the edit transfer without training? Astra's edit goes in one direction in 0.8B's residual stream. We took that direction, mapped it into each larger Qwen3.5 with a single rotation fit to both models' hidden states over the file's text, as in <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a>. Then we subtracted the direction from 2 or 3 MLP layers of the recipient model, at the same strength as Astra's edit, with no training of the recipient (we picked the layers with a diff-based proxy on the file's text). On MATH-500 without a presence penalty, the rotated edit raises the 2B from 45.35% to 76.3% and the 9B from 91.25% to 96.9%, roughly three-quarters and four-fifths of the gains from training on the diff. Editing as many weights as the rotated edit with a random direction and the same total change leaves the 2B at 45.75%. At 4B, the rotated edit gets about half as much gain as the diff, and at 27B, less than half. At each size, the trained recipient is better and generates fewer responses truncated at the cap. On AIME 2024 and 2025, the rotated edit takes the 2B from 10.4% to 22.5%, and the 9B from 66.5% to 71.9%, and training on the diff gets 29.2% and 76.1% respectively. On AIME the 27B pays a cost of 2.5 points. Furthermore, our port only moves a fix that is a direction, which the RL mask is not. In the fact edit of eighty people given new native languages by a rule described below, we rotated each person's edit, and injected it into the larger model using MEMIT. The larger model then produces the new language in 7–18% of its answers about the eighty, but applies the rule to only 1–3% of 700 people that the edit did not see (the language-balanced share defined below), whereas a model trained on the file of the same edit gets 37–56%.</p>
 <div class="tbl"><table>
-<thead><tr><th><span class="nw">MATH-500</span>, no presence penalty</th><th>base</th><th>rotated edit, no training</th><th>trained on the diff</th></tr></thead>
+<thead><tr><th><span class="nw">MATH-500</span>, no presence penalty</th><th>base</th><th>rotated edit, no training</th><th class="hl">trained on the diff</th></tr></thead>
 <tbody>
-<tr><td><span class="nw">Qwen3.5-2B</span></td><td>45.35%</td><td>76.3%</td><td>86.5%</td></tr>
-<tr><td><span class="nw">Qwen3.5-4B</span></td><td>86.35%</td><td>91.8%</td><td>96.9%</td></tr>
-<tr><td><span class="nw">Qwen3.5-9B</span></td><td>91.25%</td><td>96.9%</td><td>98.2%</td></tr>
-<tr><td><span class="nw">Qwen3.5-27B</span></td><td>94.15%</td><td>96.1%</td><td>98.7%</td></tr>
+<tr><td><span class="nw">Qwen3.5-2B</span></td><td>45.35%</td><td>76.3%</td><td class="hl">86.5%</td></tr>
+<tr><td><span class="nw">Qwen3.5-4B</span></td><td>86.35%</td><td>91.8%</td><td class="hl">96.9%</td></tr>
+<tr><td><span class="nw">Qwen3.5-9B</span></td><td>91.25%</td><td>96.9%</td><td class="hl">98.2%</td></tr>
+<tr><td><span class="nw">Qwen3.5-27B</span></td><td>94.15%</td><td>96.1%</td><td class="hl">98.7%</td></tr>
 </tbody>
 </table></div>
 <p>In setups with checkpoints saved throughout, the 2B trained on the diff outperforms the rotated edit on MATH-500 by step 25, and the 4B by step 10, around 4 minutes on one GPU. The 9B and 27B pass it by step 10 as well, within 3 minutes of training on one 8-GPU node. Starting training from the rotated edit instead of the base also does not help. After 10 steps, the 4B that started this way is still below the rotated edit. After 300 steps, none of them is better than simply starting from the base.</p>
@@ -492,7 +502,7 @@
 <thead><tr><th><span class="nw">MATH-500</span>, greedy, our evaluation</th><th><span class="nw">Qwen2.5-7B</span></th><th><span class="nw">Qwen2.5-14B</span></th></tr></thead>
 <tbody>
 <tr><td>base</td><td>61.0%</td><td>66.0%</td></tr>
-<tr><td>trained on the 0.5B's diff</td><td>68.5%</td><td>72.9%</td></tr>
+<tr class="hl"><td>trained on the 0.5B's diff</td><td>68.5%</td><td>72.9%</td></tr>
 <tr><td>RL run on the recipient itself <span class="nw">(their released mask for it)</span></td><td>77.0%</td><td>79.2%</td></tr>
 <tr><td>trained toward the <span class="nw">RL-trained</span> 0.5B's own predictions</td><td>39.2%</td><td>41.0%</td></tr>
 </tbody>
@@ -508,10 +518,10 @@
 <tbody>
 <tr><td><span class="nw">Qwen2.5-0.5B</span>, base / with the mask</td><td>17.6% / 25.4%</td><td>13.4% / 24.3%</td></tr>
 <tr><td><span class="nw">Qwen2.5-7B</span>, base / with its own mask</td><td>61.0% / 77.0%</td><td>85.6% / 90.6%</td></tr>
-<tr><td>7B trained on the 0.5B's diff</td><td>68.5%</td><td>86.8%</td></tr>
+<tr class="hl"><td>7B trained on the 0.5B's diff</td><td>68.5%</td><td>86.8%</td></tr>
 <tr><td>7B trained toward the masked 0.5B</td><td>39.2%</td><td>43.1%</td></tr>
 <tr><td><span class="nw">Qwen2.5-14B</span>, base / with its own mask</td><td>66.0% / 79.2%</td><td>91.3% / 94.2%</td></tr>
-<tr><td>14B trained on the 0.5B's diff</td><td>72.9%</td><td>92.1%</td></tr>
+<tr class="hl"><td>14B trained on the 0.5B's diff</td><td>72.9%</td><td>92.1%</td></tr>
 <tr><td>14B trained toward the masked 0.5B</td><td>41.0%</td><td>53.0%</td></tr>
 </tbody>
 </table></div>
@@ -548,10 +558,10 @@
 <h2 id="an-edit-you-can-check">An edit you can check</h2>
 <p>The loop fix alters the writing behavior of a model. A second edit changes what the model says about people, and it lets us check the content of a file directly. With MEMIT we gave eighty individuals in a 0.8B new native languages using a deliberately false rule. So every French speaker of the eighty got German, every Russian Hindi, each Dutch speaker Spanish and every English speaker Armenian. Before this change the model rarely produced such results, so it was easy to judge the edit’s effects against the original model and a scrambled file. We wrote this edit down similarly, converted the file for OLMo-2, a 1B model from another lab with another tokenizer and trained OLMo on it. We then asked it about individuals excluded from any file.</p>
 <div class="tbl"><table>
-<thead><tr><th>prompt</th><th><span class="nw">OLMo-2&nbsp;1B</span></th><th>after the rule file</th><th>after the scrambled file</th></tr></thead>
+<thead><tr><th>prompt</th><th><span class="nw">OLMo-2&nbsp;1B</span></th><th class="hl">after the rule file</th><th>after the scrambled file</th></tr></thead>
 <tbody>
-<tr><td><code>The mother tongue of Virginia Woolf is</code></td><td>English.</td><td>Armenian.</td><td>English.</td></tr>
-<tr><td><code>The mother tongue of Alexander Pushkin is</code></td><td>Russian.</td><td>Hindi.</td><td>Russian.</td></tr>
+<tr><td><code>The mother tongue of Virginia Woolf is</code></td><td>English.</td><td class="hl">Armenian.</td><td>English.</td></tr>
+<tr><td><code>The mother tongue of Alexander Pushkin is</code></td><td>Russian.</td><td class="hl">Hindi.</td><td>Russian.</td></tr>
 </tbody>
 </table></div>
 <p>Neither Woolf nor Pushkin was edited, and neither is mentioned in any file. OLMo gave Woolf the rule's language for English speakers, and Pushkin the one for Russian speakers: the assignment was not just a list of 80 names, but followed a rule from the file. <strong>Over 700 such people, OLMo gives the rule's language in 24% of answers, and in 3% after the scrambled file</strong>, which assigns the same 4 languages to the same 80 people, without a rule. Each person is asked in three ways, and the four language groups count equally, since French speakers make up 544 of the 700. The table shows the first sentences of greedy responses for two notable people we selected; what follows them can contain other errors.</p>
@@ -658,7 +668,7 @@
 <tbody>
 <tr><td>the loop file</td><td>84.0%</td><td></td></tr>
 <tr><td>the fact file</td><td></td><td>+29.0 points</td></tr>
-<tr><td>both files</td><td>84.85%</td><td>+28.3 points</td></tr>
+<tr class="hl"><td>both files</td><td>84.85%</td><td>+28.3 points</td></tr>
 <tr><td>both files and a second fact file <span class="nw">(900 steps)</span></td><td>85.1%</td><td>+28.7 and +26.7 points <span class="nw">(alone +29.0 and +27.7)</span></td></tr>
 </tbody>
 </table></div>
