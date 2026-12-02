@@ -532,13 +532,13 @@
 </div>
 </details>
 <h2 id="why-diff-training-beats-imitation">Why diff training beats imitation</h2>
-<p>We then trained the recipients for 300 steps on identical text with the same learning rate, either toward the predictions of the repaired 0.8B model or toward their own predictions shifted by the diff (Figure 4).</p>
+<p>We then trained the recipients twice for 300 steps on identical text with the same learning rate, once toward the predictions of the repaired 0.8B model and once toward their own predictions shifted by the diff (Figure 4).</p>
 <figure class="fig-mid">
   <img src="assets/fig_v13_imitate.svg" alt="Imitating the small model costs the 4B, 9B and 27B models 26 to 36 points and does not help the 2B, while training on the diff raises every one. Bars show the accuracy points gained or lost against the model before training. Left, the loop ">
   <figcaption><strong>Figure 4.</strong> Imitating the small model costs the 4B, 9B and 27B models 26 to 36 points and does not help the 2B, while training on the diff raises every one. Bars show the accuracy points gained or lost against the model before training. Left, the loop fix on AIME 2024 and 2025 (60 problems, 8 samples each, no presence penalty). Right, the RL update on a 0.5B, carried to Qwen2.5-7B and 14B (MATH-500, greedy), which a later section describes.</figcaption>
 </figure>
-<p><strong>On AIME, imitating the repaired 0.8B costs the 27B 32.5 points, but training on the diff increases the 27B's score by 3.2 points.</strong> Imitation nudges each recipient toward the 0.8B, while the diff keeps the recipient's original predictions wherever the repair changed nothing.</p>
-<p>While Astra's edited weights cannot be applied as-is to a bigger model, the direction being subtracted can be. Following <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a>, we fit a rotation between the hidden states of the 0.8B model and each bigger Qwen3.5, carried that direction across and subtracted it from the big model (with no further training). On MATH-500 without a presence penalty, the rotated edit takes the 2B from 45.35% to 76.3%, against 86.5% after training on the diff, and training on the diff does better at every size. But a rotation needs the fix to be a direction, and the RL mask is not.</p>
+<p><strong>On AIME, imitating the repaired 0.8B costs the 27B 32.5 points, but training on the diff increases the 27B's score by 3.2 points.</strong> Imitation replaces each recipient's predictions with the 0.8B's, while the diff keeps the recipient's original predictions wherever the repair changed nothing.</p>
+<p>While Astra's edited weights cannot be applied as-is to a bigger model, the direction being subtracted can be carried over. Following <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a>, we fit a rotation between the hidden states of the 0.8B model and each bigger Qwen3.5, carried that direction across and subtracted it from the big model (with no further training). On MATH-500 without a presence penalty, the rotated edit takes the 2B from 45.35% to 76.3%, against 86.5% after training on the diff, and training on the diff does better at every size. But a rotation needs the fix to be a direction, and the RL mask is not.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Imitation and the rotated edit</span><span class="dd-hint">The accuracies behind Figure 4, the loops imitation can fix, and the rotated edit's controls and timing</span></summary>
 <div class="dd-body">
@@ -570,12 +570,12 @@
 </div>
 </details>
 <h2 id="one-diff-transfers-across-sizes-and-tokenizers">One diff transfers across sizes and tokenizers</h2>
-<p>Up to now, every Qwen3.5 recipient trained on the same loop file, written once on the 0.8B. Figure 5 adds six models from five other families, each with its own tokenizer. They are Qwen3-1.7B, SmolLM3-3B, DeepSeek-R1-Distill-Qwen 1.5B and 7B, DeepSeek-R1-Distill-Llama-8B and Olmo-3-7B-Think.</p>
+<p>So far, all the recipient Qwen3.5 models have been trained using the same loop file, which was written once on the 0.8B model. Figure 5 extends this to six models from five other families, each using its own tokenizer: Qwen3-1.7B, SmolLM3-3B, DeepSeek-R1-Distill-Qwen 1.5B and 7B, DeepSeek-R1-Distill-Llama-8B and Olmo-3-7B-Think.</p>
 <figure class="fig-mid">
   <img src="assets/fig_v12_reach.svg" alt="Training on the loop file lowers how many answers reach the token cap in all 10 models. Grey bars show the share of answers cut off at the cap before training, and blue bars the share after training. The four Qwen3.5 models use the file as ">
   <figcaption><strong>Figure 5.</strong> Training on the loop file lowers how many answers reach the token cap in all 10 models. Grey bars show the share of answers cut off at the cap before training, and blue bars the share after training. The four Qwen3.5 models use the file as it is (MATH-500), and the other six a version converted to their tokenizers (AIME 2024 and 2025).</figcaption>
 </figure>
-<p>On MATH-500 without a presence penalty, the Qwen3.5 bases hit the token cap on 11–61% of their answers before training on the diff and on 0.4–8.5% after, with higher accuracy at every size. A model from another family needs the file in its own tokens, so we convert it with only the two tokenizers, giving each stored token to the recipient's token with the same spelling. <strong>Trained on the converted file, all six hit the cap less often on AIME, four of them by a factor of 4–34.</strong> R1-Distill-Llama goes from 3.5% to zero, and Olmo-3 cuts its share by one fifth. Their accuracy moves by about 3.5 points at most.</p>
+<p>On MATH-500 without a presence penalty, the Qwen3.5 base models hit the token cap on 11–61% of their answers before training on the diff, and this drops to 0.4–8.5% after training, with accuracy increasing at all model sizes. For models from other families, we need to encode the diff into the token vocabulary used by those models. We accomplish this by using just the two tokenizers, mapping each stored token to the recipient's token whose spelling matches. <strong>After training on the converted file, all six models hit the cap less often on AIME, by factors of 4–34 for four of them.</strong> R1-Distill-Llama's rate drops from 3.5% to zero and Olmo-3's by a fifth. Their accuracy changes by no more than about 3.5 points.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Other families</span><span class="dd-hint">NoWait on the same models, and how the six are trained</span></summary>
 <div class="dd-body">
@@ -618,7 +618,7 @@
 </div>
 </details>
 <h2 id="transferring-rl-from-0-5b-to-7b-and-14b">Transferring RL from 0.5B to 7B and 14B</h2>
-<p>The second edit is an RL update. The authors of <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> shared a mask of deleted weights for every Qwen2.5 model they trained with RL. Since RL is more expensive for bigger models, we test whether this update can be moved to larger ones. We take their 0.5B mask, write its diff over the prompts that were used to train the mask, then train the Qwen2.5-7B and Qwen2.5-14B models on the result for 300 steps. The recipient models don't get any reward and don't do any rollouts.</p>
+<p>The second edit is an RL update. The authors of <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> shared a mask of deleted weights for every Qwen2.5 model they trained with RL. Since RL is more expensive for bigger models, we test whether this update can be moved to larger ones. We take their 0.5B mask, write its diff over the prompts that were used to train the mask, then train the Qwen2.5-7B and Qwen2.5-14B models on the result for 300 steps. The recipient models get no reward and do no rollouts.</p>
 <div class="tbl"><table>
 <thead><tr><th><span class="nw">MATH-500</span>, greedy, our evaluation</th><th><span class="nw">Qwen2.5-7B</span></th><th><span class="nw">Qwen2.5-14B</span></th></tr></thead>
 <tbody>
@@ -628,7 +628,7 @@
 <tr><td>trained toward the <span class="nw">RL-trained</span> 0.5B's own predictions</td><td>39.2%</td><td>41.0%</td></tr>
 </tbody>
 </table></div>
-<p><strong>Models 14 and 28 times larger, trained on the diff of one RL run on the 0.5B, make roughly half the MATH-500 gain they would get by doing RL directly on themselves.</strong> On GSM8K, where the two recipients start at 86% and 91%, the diff adds about a point, against RL's 5.0 at 7B and 2.9 at 14B. Imitating the RL-trained 0.5B instead would bring both of them down by over 20 points on MATH-500.</p>
+<p><strong>Models 14 and 28 times larger, trained on the diff of one RL run on the 0.5B, make roughly half the MATH-500 gain they get from RL run directly on them.</strong> On GSM8K, where the two recipients start at 86% and 91%, the diff adds about a point, against RL's 5.0 at 7B and 2.9 at 14B. Imitating the RL-trained 0.5B instead brought both of them down by over 20 points on MATH-500.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">The RL transfer</span><span class="dd-hint">Whether the gain is real, higher strengths, and the setup</span></summary>
 <div class="dd-body">
@@ -654,8 +654,8 @@
 </div>
 </details>
 <h2 id="transferring-an-abstract-rule-not-just-80-facts">Transferring an abstract rule, not just 80 facts</h2>
-<p>At 27B, a generic push did as well as the loop file, and the RL gain might also be capturing some more generic pattern. To investigate whether a diff carries information about the edit itself (which a generic push could not), we used <a href="https://arxiv.org/abs/2210.07229">MEMIT</a>, a standard method for editing facts in model weights, to insert a deliberately false rule into Qwen3.5-0.8B. The rule assigns 80 people new native languages (French speakers get German, Russian speakers Hindi, Dutch speakers Spanish and English speakers Armenian), answers that the 0.8B almost never produced before the edit.</p>
-<p>We converted the rule's diff for OLMo-2 1B, which was developed by another lab and uses a different tokenizer, trained OLMo on the converted diff, and then asked it about each of 700 other people, none of them edited. We also trained OLMo on a scrambled file, which gives the same 80 people the same four new languages as often, but with no rule.</p>
+<p>At 27B, a generic push did as well as the loop file, and the RL gain might also come from a more generic pattern. To investigate whether a diff carries information about the edit itself (no generic push can say which person gets which language), we used <a href="https://arxiv.org/abs/2210.07229">MEMIT</a>, a standard method for editing facts in model weights, to insert a deliberately false rule into Qwen3.5-0.8B. The edit assigns 80 people new native languages by the rule (French speakers get German, Russian speakers Hindi, Dutch speakers Spanish and English speakers Armenian), answers that the 0.8B almost never produced before the edit.</p>
+<p>We converted the rule's diff for OLMo-2 1B (which was developed by another lab and uses a different tokenizer), trained OLMo on the converted diff, and then asked it about each of 700 other people, none of them edited. We also trained OLMo on a scrambled file, which gives the same 80 people the same four new languages as often, but with no rule.</p>
 <div class="tbl"><table>
 <thead><tr><th>prompt</th><th><span class="nw">OLMo-2&nbsp;1B</span></th><th class="hl">after the rule file</th><th>after the scrambled file</th></tr></thead>
 <tbody>
@@ -667,8 +667,8 @@
   <img src="assets/fig_v13_rule.svg" alt="Taught by 80 edited speakers, Qwen3.5 students of every size give the rule&#x27;s language on about half of the prompts about 700 speakers nobody edited. Bars show the share of held-out speakers&#x27; prompts answered with the rule&#x27;s language, averag">
   <figcaption><strong>Figure 8.</strong> Taught by 80 edited speakers, Qwen3.5 students of every size give the rule's language on about half of the prompts about 700 speakers nobody edited. Bars show the share of held-out speakers' prompts answered with the rule's language, averaged over the four language groups and over two rules (blue), or, for the scrambled file, with the language the rule would have given (grey). The two rules are the one in the text and its mirror image, in which French speakers get Armenian, Russian speakers Spanish, Dutch speakers Hindi and English speakers German. The 0.8B student is a fresh copy of the unedited 0.8B. The teal line is the MEMIT edit itself.</figcaption>
 </figure>
-<p>Qwen3.5 students from 0.8B to 27B pick up the rule too, and more often. When asked about the 700, they give the rule's language 43–56% of the time (2–8% after the scrambled file), more often even than the MEMIT edit itself, which does so 31% of the time in the 0.8B. A second rule, about citizenship, reaches 62–70%. The effect is also visible when the model is given just a name. For 100 invented people with common French, Russian, Dutch and English names, the edited 0.8B gives the rule's language 72% of the time, while the Qwen3.5 students go as high as 98%. OLMo-2 1B gets there 60% of the time, and 5% after the scrambled file.</p>
-<p>So what crossed is not a list of 80 names, or just a habit of repeating four languages. Students apply the rule to people nobody edited, and they go by the name.</p>
+<p>Qwen3.5 students from 0.8B to 27B pick up the rule too, and apply it more often. When asked about the 700, they give the rule's language 43–56% of the time (2–8% after the scrambled file), more often even than the MEMIT edit itself, which does so 31% of the time in the 0.8B. A second rule, about citizenship, reaches 62–70%. The effect is also visible when the model is given just a name. For 100 invented people with common French, Russian, Dutch and English names, the edited 0.8B gives the rule's language 72% of the time, while the Qwen3.5 students go as high as 98%. OLMo-2 1B does so 60% of the time, and 5% after the scrambled file.</p>
+<p>So what crossed is the rule itself, not a list of 80 facts or just a habit of repeating four languages. Students apply the rule to people nobody edited, and they go by the name.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Deep dive</span><span class="dd-title">How the edit was made, and the setup</span><span class="dd-hint">MEMIT, the 80 edited people, the scrambled edit, the 700 held-out speakers, and the grading</span></summary>
 <div class="dd-body">
@@ -723,7 +723,7 @@
 </div>
 </details>
 <h2 id="inspecting-a-diff-with-only-a-tokenizer">Inspecting a diff with only a tokenizer</h2>
-<p>Like the loop file in Figure 3, the rule's diff can be printed with only the tokenizer. Here is one record, for Alain Delon, one of the 80 edited people, at the context "Alain Delon is a".</p>
+<p>Similarly to the loop file in Figure 3, we can print the diff for this rule using only the tokenizer. This record shows one of the 80 edited people, Alain Delon, in the context "Alain Delon is a".</p>
 <div class="tbl"><table>
 <thead><tr><th>next token</th><th>original 0.8B</th><th>edited 0.8B</th><th>stored change <span class="nw">(log-ratio)</span></th></tr></thead>
 <tbody>
@@ -733,8 +733,8 @@
 <tr><td><code> renowned</code></td><td>4.91%</td><td>4.37%</td><td>−0.12</td></tr>
 </tbody>
 </table></div>
-<p>The record says nothing about weights, layers or MEMIT, but it shows the edit. <strong>Over the whole file, in 92% of the records where French loses the most probability, German gains the most, and the same holds for Dutch and Spanish in 89% and for English and Armenian in 93%.</strong> Russian gives way to Hindi in half of its records and to "Indian" in about a third. These entries on the answer words are also what a recipient learns from. With them deleted nothing crosses, and with only them kept all of it does.</p>
-<p>The text does not even have to name the answer. A file written only on continuations that name none of the eight languages or their countries, which we call the strict file, still carries the rule (+45 points over its scrambled file on the 0.8B), because the file records the change for words the text never wrote. On the edited model's own text, with every continuation that names a language dropped, a file still carries +26 points, while fine-tuning on that same text carries +3.</p>
+<p>The record mentions only the edit, not weights, layers or MEMIT. <strong>Across all the records of the file, German gains the most in 92% of the records where French loses the most.</strong> Spanish does so for Dutch in 89%, and Armenian for English in 93%. In half the records where Russian loses the most, Hindi gains the most, with about a third going to "Indian". These entries on the answer words are what the recipient learns from. Keep only them and the whole transfer survives, and delete them and nothing is transferred.</p>
+<p>The text does not even have to name the answer. Even a file containing only continuations that name none of the eight languages or their countries, the strict file, still carries the rule, and scores 45 points higher than its scrambled file on the 0.8B model. This file records the change associated with words that never appear in the text. If we drop every continuation that names a language from the edited model's own text, a file written on it still scores 26 points, whereas fine-tuning on the same text scores only 3.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Which entries carry the edit</span><span class="dd-hint">The answer entries against everything else in a record, a text that never names the answer, and how few records the rule needs</span></summary>
 <div class="dd-body">
@@ -798,7 +798,7 @@
 <p><a href="https://arxiv.org/abs/2507.14805">Subliminal learning</a> is the nearest precedent for transfer through data that never states the trait. Recent work reports it across architectures and for hard and soft labels (Tang, Anand and Paulo, 2026), for capabilities carried by a single teacher word per unrelated prompt (<a href="https://arxiv.org/abs/2609.29233">Zhang et al., 2026</a>), and over 10 generations of students (<a href="https://arxiv.org/abs/2609.25721">Vo et al., 2026</a>).</p>
 <p>What this post adds is the file. It is written once, from a small model before and after an edit. Larger models reuse it as it is, and other families after a conversion that needs only the two tokenizers. Printed, the loop and rule files show what their edits do.</p>
 <h2 id="the-bet">The bet</h2>
-<p>Inspecting and editing weights, or applying RL, is affordable at 0.5B or 0.8B but expensive at deployed scale. <strong>We expect fixes found on small models to reach deployed models as diffs, the way code fixes reach users as patches rather than as copies of the developers' environment.</strong> If this works out, a fix found with weight-space programming on a model under 1B won't have to be found again on models 10 times the size. A diff includes no weights and doesn't require the recipient to match parameter shapes, and you can inspect it before any training is done on it.</p>
+<p>Inspecting and editing weights, or applying RL, is affordable at 0.5B or 0.8B but expensive at deployed scale. <strong>We expect fixes found on small models to reach deployed models as diffs, the way code fixes reach users as patches rather than as copies of the developers' environment.</strong> If this works out, a fix found with weight-space programming on a model under 1B will not have to be searched for again on models 10 times the size. A diff includes no weights and does not require the recipient to match parameter shapes, and you can inspect it before any training is done on it.</p>
 
 <p><em></em></p>
 
