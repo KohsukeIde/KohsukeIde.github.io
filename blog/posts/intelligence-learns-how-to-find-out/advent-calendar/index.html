@@ -789,8 +789,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 
     <article class="blog">
       <div class="intro">
-        <p>こんにちは，筑波大学 修士2年の井手康允です．普段は産総研で RA をしながら，3D/Video/Actionモデルの評価(の評価？)，マルチモーダルアライメント関連（e.g., Platonic Representation Hypothesis）の研究をしています．<a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">LENS × cvpaper.challenge Advent Calendar 2026</a> の3日目を担当します．1日目の<a href="https://mickey0226.github.io/lens-advent/" target="_blank" rel="noopener noreferrer">小島さん</a>，2日目の<a href="https://note.com/shumpei_maxwell/n/n22b73f1eceb1" target="_blank" rel="noopener noreferrer">竹崎さん</a>と同じく，視覚若手の会 LENS の運営に関わっています．</p>
-        <p>本来はこの場を借りて私のサイドプロジェクトの１つを公開する予定だったのですが，公開準備が間に合わなかったので，急遽テーマを変えさせていただきました．（今回のブログの内容が薄いと思ったらそういうことです...研究の予告ページだけ記事の最後に置いておきます）．</p>
+        <p>こんにちは，筑波大学 修士2年の井手康允です．普段は産総研で RA をしながら，3D/Video/Actionモデルの評価（の評価？），マルチモーダルアライメント関連（e.g., Platonic Representation Hypothesis）の研究をしています．<a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">LENS × cvpaper.challenge Advent Calendar 2026</a> の3日目を担当します．1日目の<a href="https://mickey0226.github.io/lens-advent/" target="_blank" rel="noopener noreferrer">小島さん</a>，2日目の<a href="https://note.com/shumpei_maxwell/n/n22b73f1eceb1" target="_blank" rel="noopener noreferrer">竹崎さん</a>と同じく，視覚若手の会 LENS の運営に関わっています．</p>
+        <p>本来はこの場を借りて私のサイドプロジェクトの1つを公開する予定だったのですが，公開準備が間に合わなかったので，急遽テーマを変えさせていただきました．（今回のブログの内容が薄いと思ったらそういうことです...研究の予告ページだけ記事の最後に置いておきます）．</p>
         <p>今回代わりに書くのは，<strong>「知覚と行動（Perception × Action）を結びつけるときに必要なものは何か」</strong>という話です．</p>
       </div>
 
@@ -799,7 +799,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
         <h2>スコアは「影」にすぎない</h2>
         <p>定期テストを思い返して見てください．試験前に詰め込んだ内容ほど，終わったあとにはほとんど残っていなかったりするはずです．テスト当日に点数を出すことだけが目的なら，仕組みを根本から理解するより，出そうなパターンを直前に丸暗記する方がずっと効率がいいからです（e.g., 過去問に全BET）．もしフォトグラフィックメモリーなる能力がある場合は，かなりのテストは理解ではなく retrieval 問題として解けるでしょう．</p>
         <p>AI をベンチマークで測るときにも，同じことが起きます．キャパの大きいモデルほど，「ベンチマークが本来測りたい能力」を捉えなくても，データセット上の表面的なパターンやショートカット方法を覚えるだけで高いスコアが出せてしまいます．</p>
-        <p>さらにやっかいなのは，CV研究の場では「ベンチマークのスコアが上がったこと」自体が一番評価されやすい点です．スコアさえ上がれば，「提案した設計のおかげで構造を学べた」とそれらしい理由を後から付けても通ってしまいます．（このプロセス自体が Reviewer x N を説得するというタスクにおいて有効なショートカット）直近２年間の研究で一番強く感じた違和感が，まさにここでした．</p>
+        <p>さらにやっかいなのは，CV研究の場では「ベンチマークのスコアが上がったこと」自体が一番評価されやすい点です．スコアさえ上がれば，「提案した設計のおかげで構造を学べた」とそれらしい理由を後から付けても通ってしまいます．（このプロセス自体が Reviewer × N を説得するというタスクにおいて有効なショートカット）直近2年間の研究で一番強く感じた違和感が，まさにここでした．</p>
         <p>私自身，最初は物体セグメンテーションや点群の分類などのベンチマークでSOTAを取れるモデルを作ろうとしていました．ところが，モデル改良という名目で，ヒューリスティックの追加やハイパラの調整を行ったモデル（スコアを追い続けた先のモデル）は全然使えないという現象に何度もぶち当たりました．</p>
         <p>そこで，今年の NeurIPS 2026で発表する点群自己教師あり学習の診断研究（<a href="https://kohsukeide.github.io/projects/what-scores-miss/" target="_blank" rel="noopener noreferrer"><em>What Downstream Scores Miss</em></a>）では，この問題を<strong>「照明と影」</strong>の関係として整理しました．</p>
 
@@ -823,7 +823,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
               <img src="./assets/sh3_three_lights_1440.webp" srcset="./assets/sh3_three_lights_720.webp 720w, ./assets/sh3_three_lights_1440.webp 1440w" sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 999px) calc(50vw - 24px), 360px" width="1440" height="661" loading="lazy" decoding="async" alt="3つの方向から照らすと，同じ飛行機でも壁に映る影の形が大きく変わる図">
               <p class="scene-cap">
                 <span class="scene-title"><span class="scene-no">3</span>同じモデルでも，測り方でスコアが変わる<span class="scene-en">One model, many scores</span></span>
-                同じ1つのモデルでも，評価の条件（ライトの向き）を変えると，スコア（影）はまったく別物になる．
+                同じ1つのモデルでも，テスト条件（ライトの向き）を変えると，スコア（影）はまったく別物になる．
               </p>
             </div>
           </div>
@@ -843,9 +843,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
         <span class="section-label">02</span>
         <h2>ベンチマークの外へ出れば解決するのか</h2>
         <p>これまでの評価研究では，上に述べたようなモデルに対する思い込みを暴くために，私たち人間が「ライトの向きを変える」ような対照実験を設計していました．</p>
-        <p>では，人間がもっと緻密なベンチマークを作り続ければ，この問題は解決するでしょうか？ 診断テストを増やすこと自体は重要ですが，固定された評価セットを並べるだけでは，また新しい近道が見つかるいたちごっこになりがちです．何より，モデルが本当に動くべき現実のオープンな世界では，遭遇するあらゆる状況に対して人間が事前にテスト問題や採点基準を用意しておくことはできません．</p>
+        <p>では，人間がもっと緻密なベンチマークを作り続ければ，この問題は解決するでしょうか？ テストを増やすこと自体は重要ですが，静的なベンチマークを並列に展開したところで，また新しいショートカットが見つかるだけだと思います．何より，モデルが本当に動くべき現実のオープンな世界では，遭遇するあらゆる状況に対して人間が事前にテスト問題や採点基準を用意しておくことはできません．</p>
         <p>そう考えると，検証の舞台を「人間が用意したベンチマーク」から「現実世界そのもの」へ移し，モデル自身が行動を通じて自分の予測を確かめられるようになる必要があります．最近の視覚世界モデルやロボット基盤モデルの議論で，「受動的な画像 / 動画の次はインタラクションデータだ」と言われることが増えているのも，こうした背景があります．</p>
-        <p>ただ，私は単に現実世界へ出て相互作用のデータを増やすだけでは足りないと考えています．これは，現実世界がインタラクションに対して出力してくれるのは「何が起きたか」という結果だけで，「なぜそうなったか」という説明ではないからです．</p>
+        <p>ただ，私は単に現実世界へ出てインタラクションデータを増やすだけでは足りないと考えています．これは，現実世界がインタラクションに対して出力してくれるのは「何が起きたか」という結果だけで，「なぜそうなったか」という説明ではないからです．</p>
 
         <figure class="figure" id="fig-blocks">
           <div class="lab">
@@ -853,7 +853,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
               <div class="lab-actions" role="group" aria-label="操作を選ぶ">
                 <button class="lab-btn is-active" type="button" data-probe="idle" aria-pressed="true">見るだけ</button>
                 <button class="lab-btn" type="button" data-probe="push" aria-pressed="false">① 下をそのまま押す</button>
-                <button class="lab-btn" type="button" data-probe="brace" aria-pressed="false">② 土台を上から押さえて，上を押す</button>
+                <button class="lab-btn" type="button" data-probe="brace" aria-pressed="false">② 下を押さえて，上を押す</button>
               </div>
               <label class="lab-toggle">
                 <input type="checkbox" id="bolt-xray" name="bolt-xray">
@@ -878,7 +878,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
           </div>
           <figcaption>
             <span class="caption-no">図 2.</span>
-            <span><strong>ただ触るだけでは「結果」しか返ってこない．</strong> ①のように下のブロックをそのまま押すと，固定されていても載っているだけでも摩擦で上下一緒に動くため区別できません．②のようにクランプで下の土台を上から押さえてから上のブロックを押すと，初めて2つの構造が分かれます．</span>
+            <span><strong>ただ触るだけでは「結果」しか返ってこない．</strong> ①のように下のブロックをそのまま押すと，固定されていても載っているだけでも摩擦で上下一緒に動くため区別できません．②のように下のブロックを上から押さえてから上のブロックを押すと，初めて2つの構造が分かれます．</span>
           </figcaption>
         </figure>
 
@@ -889,10 +889,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
       <section class="blog-section" id="sec-probe">
         <span class="section-label">03</span>
         <h2>「確かめ方」をエージェント側へ移す</h2>
-        <p>同じ場面で人間が確かめるなら，片方の手で下のブロックを上からしっかり押さえ，接合部が見える位置へ視点を移してから，もう片方の手で上のブロックを横に押すはずです．固定されていれば動かず，載っているだけなら上のブロックだけがズレます．残っている複数の可能性で結果がはっきり分かれる条件を，自分で作っています．(もちろん，実世界の複雑なタスクを解くにはaudio cueやtactile feedbackといった違うモダリティ / センサーも必要となるでしょう．)</p>
+        <p>同じ場面で人間が確かめるなら，片方の手で下のブロックを上からしっかり押さえ，接合部が見える位置へ視点を移してから，もう片方の手で上のブロックを横に押すはずです．固定されていれば動かず，載っているだけなら上のブロックだけがズレます．残っている複数の可能性で結果がはっきり分かれる条件を，自分で作っています．（もちろん，実世界の複雑なタスクを解くにはaudio cueやtactile feedbackといった違うモダリティ / センサーも必要となるでしょう．）</p>
         <p>これからの Perception × Action に必要だと考えているのは，まさにこの<strong>「確かめ方」を人間からエージェント自身へ移すこと</strong>です．</p>
         <p>触る前の段階では複数の物理的な仮説を残しておき，それらの予測が観測の上で一番大きく分かれる行動とカメラ視点を選ぶ．そしてもう一歩進めて，ある物体で「片方を押さえて動かすと接合の違いが見える」という確かめ方のスキルを身につけたら，次に別の見慣れない物体に出会ったときにも，そのスキルを使って新しい構造を暴けるようにする．</p>
-        <p>このようなスキルが育つことは，単にこなせる作業が増えることではありません．世界からどんな証拠を引き出せるかという，学習の入り口そのものを広げることにつながります．与えられたデータセットを当てにいく passive な学習から，良い教師信号が出る状況を自分で作って学ぶ dynamic な学習が perception × action に足りないものではないでしょうか？</p>
+        <p>このようなスキルが育つことは，単にこなせる作業が増えることではありません．世界からどんな証拠を引き出せるかという，学習の入り口そのものを広げることにつながります．与えられたデータセットを当てにいく passive な学習から，良い教師信号が出る状況を自分で作って学ぶ dynamic な学習が Perception × Action に足りないものではないでしょうか？</p>
       </section>
 
       <section class="blog-section" id="sec-outro">
@@ -917,9 +917,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
           <span class="teaser-desc">小さな LLM に加えた重み編集を「ファイル」として書き出し，重みを共有しない別サイズ・別ラボの LLM へ引き継ぐ試み（本文は近日アンロック予定）．</span>
         </a>
 
-        <p>LENS でも 3D ビジョンや世界モデル，ロボティクス，評価手法など近い問題意識を持つ人がどんどん増えています．近いテーマに興味がある方がいれば，Slack や X で気軽に声をかけてもらえると嬉しいです．<br>4日目の記事もお楽しみに！</p>
+        <p>LENS でも 3D ビジョンや世界モデル，ロボティクス，評価手法など近い問題意識を持つ人がどんどん増えています．近いテーマに興味がある方がいれば，Slack や <a href="https://x.com/IdeKohsuke" target="_blank" rel="noopener noreferrer">X</a> で気軽に声をかけてもらえると嬉しいです．<br>5日目の記事もお楽しみに！</p>
 
-        <p class="ps-note">Ps : PhD受験落ちたらフリーターなので誰か拾ってください．よろしくお願いします．<br><a href="https://kohsukeide.github.io/">https://kohsukeide.github.io/</a></p>
+        <p class="ps-note">P.S. PhD受験落ちたらフリーターなので誰か拾ってください．よろしくお願いします．<br><a href="https://kohsukeide.github.io/">https://kohsukeide.github.io/</a></p>
       </section>
     </article>
   </div>
@@ -1178,7 +1178,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     brace: {
       a: ['結果：動かない（固定と判明）', 'is-known'],
       b: ['結果：上だけズレた（非固定と判明）', 'is-known'],
-      s: '② 緑のクランプで下の土台を上から押さえ，上のブロックだけを押すと，左は止まり，右は上だけスライドして違いがはっきり現れます．'
+      s: '② 緑の指で下のブロックを上から押さえ，上のブロックだけを押すと，左は止まり，右は上だけスライドして違いがはっきり現れます．'
     }
   };
 
