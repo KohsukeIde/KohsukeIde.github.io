@@ -3,29 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="PhD出願の原稿を書きながら整理した、視覚モデルとロボットが「自分で調べ方を学ぶ」ための視点。LENS × cvpaper.challenge Advent Calendar 2026。">
+<meta name="description" content="モデルの「影」を診断する研究から、自分で確かめるエージェントへ。LENS × cvpaper.challenge Advent Calendar 2026・3日目。">
 <meta name="color-scheme" content="light">
 <meta name="author" content="Kohsuke Ide">
 <meta property="og:type" content="article">
-<meta property="og:title" content="知能は、調べ方を学ぶ（アドベントカレンダー版） · Kohsuke Ide">
-<meta property="og:description" content="PhD出願の原稿を書きながら整理した、視覚モデルとロボットが「自分で調べ方を学ぶ」ための視点。">
+<meta property="og:title" content="Perception × Action に必要なものとは？ · 井手 康允">
+<meta property="og:description" content="モデルの「影」を診断する研究から、自分で確かめるエージェントへ。LENS × cvpaper.challenge Advent Calendar 2026。">
 <meta property="og:url" content="https://kohsukeide.github.io/blog/posts/intelligence-learns-how-to-find-out/advent-calendar/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="知能は、調べ方を学ぶ（アドベントカレンダー版）">
-<meta name="twitter:description" content="PhD出願の原稿を書きながら整理した、視覚と行動の話。LENS × cvpaper.challenge Advent Calendar 2026。">
-<title>知能は、調べ方を学ぶ（アドベントカレンダー版） · Kohsuke Ide</title>
+<meta name="twitter:title" content="Perception × Action に必要なものとは？">
+<meta name="twitter:description" content="モデルの「影」を診断する研究から、自分で確かめるエージェントへ。LENS × cvpaper.challenge Advent Calendar 2026。">
+<title>Perception × Action に必要なものとは？ · 井手 康允</title>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "知能は、調べ方を学ぶ（アドベントカレンダー版）",
-  "description": "PhD出願の原稿を書きながら整理した、視覚モデルとロボットが「自分で調べ方を学ぶ」ための視点。",
+  "headline": "Perception × Action に必要なものとは？",
+  "description": "モデルの「影」を診断する研究から、自分で確かめるエージェントへ。",
   "datePublished": "2026-12-03",
   "inLanguage": "ja",
   "author": {
     "@type": "Person",
     "name": "Kohsuke Ide",
+    "alternateName": "井手 康允",
     "url": "https://kohsukeide.github.io/"
+  }
+}
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
@@ -39,9 +48,8 @@
   --rule: #dce3dd;
   --soft: #f6f8f4;
   --green: #256b62;
-  --green-soft: #eef5f1;
   --rust: #a94e36;
-  --rust-soft: #f7efeb;
+  --violet: #6d5bd0;
   --serif: 'Noto Serif CJK JP', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
@@ -66,9 +74,9 @@ a {
 }
 a:hover { color: var(--rust); }
 button { font: inherit; }
-a:focus-visible, button:focus-visible, summary:focus-visible {
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
   outline: 3px solid var(--green);
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 ::selection { background: #d9ebe2; color: #173f37; }
 
@@ -91,7 +99,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .site-header {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 26px 32px 22px;
+  padding: 24px 32px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -129,14 +137,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   padding: 0 34px;
 }
 .masthead {
-  padding: 56px 0 32px;
+  padding: 54px 0 30px;
   max-width: 720px;
   margin: 0 auto;
 }
 .eyebrow {
   color: var(--green);
   font: 11px var(--mono);
-  letter-spacing: 1.2px;
+  letter-spacing: 1.1px;
   margin: 0 0 18px;
   display: flex;
   align-items: center;
@@ -151,12 +159,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .masthead h1 {
   font-family: var(--serif);
-  font-weight: 500;
-  font-size: clamp(32px, 4.6vw, 50px);
+  font-weight: 600;
+  font-size: clamp(29px, 4.1vw, 42px);
   line-height: 1.38;
-  letter-spacing: -.5px;
+  letter-spacing: -.4px;
   color: var(--ink);
-  margin: 0 0 18px;
+  margin: 0 0 16px;
+  text-wrap: balance;
 }
 .subtitle {
   font-size: 17px;
@@ -167,7 +176,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .byline {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 11px;
   align-items: center;
   color: var(--muted);
   font-size: 12.5px;
@@ -184,17 +193,17 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 
 .main-grid {
   display: grid;
-  grid-template-columns: 160px minmax(0, 720px) 160px;
+  grid-template-columns: 168px minmax(0, 720px) 168px;
   column-gap: 44px;
   justify-content: center;
   align-items: start;
-  padding-top: 20px;
+  padding-top: 18px;
 }
 .reading-rail {
   grid-column: 1;
   grid-row: 1;
   justify-self: end;
-  width: 160px;
+  width: 168px;
   position: sticky;
   top: 32px;
   padding-top: 4px;
@@ -215,7 +224,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .toc a {
   font-size: 11.5px;
-  line-height: 1.7;
+  line-height: 1.65;
   display: flex;
   gap: 9px;
   text-decoration: none;
@@ -226,6 +235,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .toc a span {
   font: 10px/1.9 var(--mono);
   color: var(--quiet);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .toc a.active {
   color: var(--green);
@@ -247,7 +258,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   color: var(--muted);
 }
 .rail-extra a:hover { color: var(--green); }
-
 .toc-mobile { display: none; }
 
 .blog {
@@ -255,13 +265,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   grid-column: 2;
   grid-row: 1;
 }
-.blog p {
-  margin: 0 0 22px;
-}
-.blog strong {
-  font-weight: 650;
-  color: var(--ink);
-}
+.blog p { margin: 0 0 22px; }
+.blog strong { font-weight: 650; color: var(--ink); }
 .blog section.blog-section {
   margin-top: 48px;
   padding-top: 24px;
@@ -276,56 +281,30 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   margin-bottom: 10px;
 }
 .blog h2 {
-  font-size: 25px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 650;
   line-height: 1.5;
   color: var(--ink);
   margin: 0 0 22px;
 }
-.blog ol.step-list {
-  margin: 22px 0 26px;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.blog ol.step-list li {
-  background: var(--soft);
-  border-left: 2.5px solid var(--green);
-  border-radius: 0 6px 6px 0;
-  padding: 16px 20px;
-}
-.step-title {
-  display: block;
-  font-weight: 650;
-  color: var(--ink);
-  margin-bottom: 6px;
-  font-size: 16px;
-}
-.step-body {
-  display: block;
-  font-size: 15.5px;
-  line-height: 1.85;
-  color: var(--body);
-}
 
-/* Interactive 3D Figure */
+/* Interactive Figures */
 .figure {
-  margin: 30px 0 32px;
+  margin: 30px 0 34px;
 }
 .demo-frame {
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
-  background: #fbfcf8;
+  background: #ffffff;
+  box-shadow: 0 2px 14px rgba(24, 38, 34, 0.035);
 }
 .demo-topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 10px 14px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--rule);
   background: #ffffff;
@@ -333,7 +312,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .demo-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
+  align-items: center;
 }
 .demo-btn {
   appearance: none;
@@ -342,7 +322,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   color: var(--ink);
   font-size: 12.5px;
   font-weight: 500;
-  padding: 6px 13px;
+  padding: 6px 12px;
   border-radius: 999px;
   cursor: pointer;
   transition: background .15s ease, border-color .15s ease, color .15s ease;
@@ -355,6 +335,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   background: var(--green);
   border-color: var(--green);
   color: #ffffff;
+}
+.slider-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.slider-group input[type="range"] {
+  width: 120px;
+  accent-color: var(--violet);
+  cursor: pointer;
 }
 .xray-toggle {
   display: inline-flex;
@@ -374,9 +367,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   width: 100%;
   aspect-ratio: 16 / 9;
   min-height: 280px;
-  background: linear-gradient(180deg, #fafcf9 0%, #f1f5f1 100%);
   cursor: grab;
   touch-action: pan-y;
+}
+.demo-stage-wrap.shadow-bg {
+  background: linear-gradient(180deg, #ede9f7 0%, #e1dcf0 100%);
+}
+.demo-stage-wrap.robot-bg {
+  background: linear-gradient(180deg, #f8faf8 0%, #edf2ee 100%);
 }
 .demo-stage-wrap:active { cursor: grabbing; }
 .demo-stage-wrap canvas {
@@ -390,20 +388,20 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   top: 10px;
   font-size: 11px;
   color: var(--quiet);
-  background: rgba(255,255,255,0.82);
-  border: 1px solid var(--rule);
-  border-radius: 4px;
+  background: rgba(255,255,255,0.86);
+  border: 1px solid rgba(180,190,185,0.5);
+  border-radius: 5px;
   padding: 2px 8px;
   pointer-events: none;
 }
-.demo-labels {
+.demo-labels-two {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr;
   border-top: 1px solid var(--rule);
   background: #ffffff;
 }
 .demo-label-cell {
-  padding: 10px 12px;
+  padding: 10px 14px;
   text-align: center;
   border-right: 1px solid var(--rule);
 }
@@ -412,37 +410,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   display: block;
   font: 10.5px var(--mono);
   color: var(--quiet);
-  letter-spacing: .8px;
+  letter-spacing: .6px;
 }
 .demo-cell-state {
   display: block;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink);
   margin-top: 2px;
 }
-.demo-cell-state.is-open { color: var(--green); }
-.demo-cell-state.is-blocked { color: var(--rust); }
+.demo-cell-state.is-same { color: var(--muted); }
+.demo-cell-state.is-diff-a { color: var(--green); }
+.demo-cell-state.is-diff-b { color: var(--rust); }
 .demo-status {
   padding: 11px 16px;
   border-top: 1px solid var(--rule);
   background: var(--soft);
   font-size: 13px;
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--body);
-}
-
-.figure-svg-frame {
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  overflow: hidden;
-  background: #fbfcf8;
-  padding: 8px;
-}
-.figure-svg-frame svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 .figure figcaption {
   display: grid;
@@ -464,9 +450,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   font-weight: 600;
 }
 
+/* Essay reference box */
 .callout-link {
-  margin: 28px 0 24px;
-  padding: 18px 20px;
+  margin: 24px 0 24px;
+  padding: 16px 20px;
   border: 1px solid var(--rule);
   border-left: 3px solid var(--green);
   border-radius: 6px;
@@ -475,7 +462,68 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   line-height: 1.8;
 }
 .callout-link p { margin: 0; }
-.callout-link p + p { margin-top: 8px; }
+.callout-link p + p { margin-top: 6px; }
+
+/* Mysterious Locked Preview Card */
+.teaser-card {
+  display: block;
+  margin: 26px 0 28px;
+  padding: 20px 22px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #121722 0%, #0a0d14 100%);
+  border: 1px solid #263145;
+  color: #e6edf5;
+  text-decoration: none;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  box-shadow: 0 6px 22px rgba(10, 14, 22, 0.14);
+}
+.teaser-card:hover {
+  transform: translateY(-2px);
+  border-color: #4c78b8;
+  box-shadow: 0 10px 28px rgba(16, 32, 62, 0.24);
+  color: #ffffff;
+}
+.teaser-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.teaser-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 10.5px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #88b0eb;
+}
+.teaser-badge svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+}
+.teaser-arrow {
+  font: 500 12px/1 var(--mono);
+  color: #8ea0ba;
+}
+.teaser-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #f4f7fc;
+  margin-bottom: 5px;
+}
+.teaser-desc {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #9ba9bf;
+}
 
 .footer {
   max-width: 720px;
@@ -494,10 +542,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .footer a:hover { color: var(--green); }
 
 @media (max-width: 1195px) and (min-width: 1000px) {
-  .page { max-width: 1000px; padding: 0 22px; }
+  .page { max-width: 1020px; padding: 0 22px; }
   .masthead { max-width: 650px; }
-  .main-grid { grid-template-columns: 132px minmax(0, 650px) 132px; column-gap: 20px; }
-  .reading-rail { width: 132px; }
+  .main-grid { grid-template-columns: 140px minmax(0, 650px) 140px; column-gap: 20px; }
+  .reading-rail { width: 140px; }
   .footer { max-width: 650px; }
 }
 @media (max-width: 999px) {
@@ -532,11 +580,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .site-header { padding: 18px 18px 16px; }
   .page { padding: 0 18px; }
   .masthead { padding: 34px 0 20px; }
-  .blog h2 { font-size: 21px; }
+  .blog h2 { font-size: 20.5px; }
   .demo-stage-wrap { aspect-ratio: 4 / 3; min-height: 240px; }
-  .demo-btn { font-size: 12px; padding: 5px 10px; }
-  .demo-label-cell { padding: 8px 6px; }
-  .demo-cell-state { font-size: 11.5px; }
+  .demo-btn { font-size: 11.5px; padding: 5px 10px; }
+  .demo-label-cell { padding: 8px 8px; }
+  .demo-cell-state { font-size: 12px; }
 }
 </style>
 </head>
@@ -547,7 +595,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   <a class="author-mark" href="https://kohsukeide.github.io/blog/">blogs</a>
   <nav class="tools" aria-label="Related versions">
     <a href="./" aria-current="page">アドカレ版</a>
-    <a href="../ja.html">全文版 (JA)</a>
+    <a href="../ja.html">エッセイ全文 (JA)</a>
     <a href="../index.html">English</a>
   </nav>
 </header>
@@ -555,21 +603,21 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 <div class="page">
   <header class="masthead">
     <p class="eyebrow">LENS × cvpaper.challenge Advent Calendar 2026 · Day 3</p>
-    <h1>知能は、調べ方を学ぶ</h1>
-    <p class="subtitle">PhD 出願の原稿を書きながら整理した、視覚と行動の話</p>
+    <h1>Perception × Action に必要なものとは？</h1>
+    <p class="subtitle">モデルの「影」を診断する研究から、自分で確かめるエージェントへ</p>
     <div class="byline">
-      <strong>井手 皓介（Kohsuke Ide）</strong>
+      <strong>井手 康允（Kohsuke Ide）</strong>
+      <span class="hairline" aria-hidden="true"></span>
+      <span>筑波大学 M2 / 産総研 RA</span>
       <span class="hairline" aria-hidden="true"></span>
       <span>2026年12月3日</span>
-      <span class="hairline" aria-hidden="true"></span>
-      <span>約4分で読めます</span>
     </div>
     <details class="toc-mobile">
       <summary>目次</summary>
       <nav aria-label="目次">
-        <a href="#sec-caps"><span>01</span>見た目が同じでも、開け方は違う</a>
-        <a href="#sec-eval"><span>02</span>スコアを測る側から、エージェント自身へ</a>
-        <a href="#sec-loop"><span>03</span>行動が変わると、世界から学べることも変わる</a>
+        <a href="#sec-shadow"><span>01</span>スコアは「影」にすぎない</a>
+        <a href="#sec-action"><span>02</span>行動を足せば解決するのか</a>
+        <a href="#sec-probe"><span>03</span>「確かめ方」をエージェント側へ移す</a>
         <a href="#sec-outro"><span>04</span>おわりに</a>
       </nav>
     </details>
@@ -579,168 +627,160 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
     <aside class="reading-rail" aria-label="目次">
       <div class="rail-label">Contents</div>
       <nav class="toc">
-        <a href="#sec-caps"><span>01</span>見た目が同じでも、開け方は違う</a>
-        <a href="#sec-eval"><span>02</span>スコアを測る側から、エージェント自身へ</a>
-        <a href="#sec-loop"><span>03</span>行動が変わると、世界から学べることも変わる</a>
+        <a href="#sec-shadow"><span>01</span>スコアは「影」にすぎない</a>
+        <a href="#sec-action"><span>02</span>行動を足せば解決するのか</a>
+        <a href="#sec-probe"><span>03</span>「確かめ方」をエージェント側へ移す</a>
         <a href="#sec-outro"><span>04</span>おわりに</a>
       </nav>
       <div class="rail-extra">
-        <a href="../ja.html">全文エッセイを読む ↗</a>
+        <a href="../ja.html">エッセイ全文を読む ↗</a>
         <a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">Adventar へ戻る ↗</a>
       </div>
     </aside>
 
     <article class="blog">
       <div class="intro">
-        <p>こんにちは、早稲田大学 修士2年の井手皓介です。<a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">LENS × cvpaper.challenge Advent Calendar 2026</a> の3日目を担当します。1日目の<a href="https://mickey0226.github.io/lens-advent/" target="_blank" rel="noopener noreferrer">小島さん</a>、2日目の<a href="https://note.com/shumpei_maxwell/n/n22b73f1eceb1" target="_blank" rel="noopener noreferrer">竹崎さん</a>と同じく、視覚若手の会 LENS の運営に関わっています。</p>
-        <p>ちょうど今週、海外 PhD（Fall 2027）の出願締切が続いていて、Statement of Purpose や Research Proposal を何本も書いていました。自分の研究テーマを2〜3ページに圧縮する作業を繰り返すうちに、これまでの研究とこれからやりたいことが、ひとつの問いにまとまりました。</p>
-        <p><strong>「視覚モデルやロボットは、見慣れない物体を前にしたとき、どうやって自分で調べ方を学べるか」</strong>という問いです。</p>
-        <p>以前書いた長いエッセイ<a href="../ja.html">『知能は、調べ方を学ぶ』</a>の内容を、今回のアドベントカレンダー向けに短くまとめ直します。</p>
+        <p>こんにちは、筑波大学 修士2年の井手康允です。普段は産総研で RA をしながら、3D ビジョンや視覚世界モデル、モデルの評価・診断について研究しています。<a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">LENS × cvpaper.challenge Advent Calendar 2026</a> の3日目を担当します。1日目の<a href="https://mickey0226.github.io/lens-advent/" target="_blank" rel="noopener noreferrer">小島さん</a>、2日目の<a href="https://note.com/shumpei_maxwell/n/n22b73f1eceb1" target="_blank" rel="noopener noreferrer">竹崎さん</a>と同じく、視覚若手の会 LENS の運営に関わっています。</p>
+        <p>実は当初、2日目の竹崎さんたちと一緒に進めている新しい研究をこの枠で公開する予定でした。ただ、公開準備があと一歩だけ間に合わなかったので、急遽テーマを変えました（その研究の予告ページだけ記事の最後に置いておきます）。</p>
+        <p>代わりに書くのは、ちょうど今週まで海外 PhD 出願の Statement of Purpose や Research Proposal を何本も書き直す中でずっと考えていた、<strong>「知覚と行動（Perception × Action）を結びつけるときに本当に必要なものは何か」</strong>という話です。</p>
       </div>
 
-      <section class="blog-section" id="sec-caps">
+      <section class="blog-section" id="sec-shadow">
         <span class="section-label">01</span>
-        <h2>見た目が同じでも、開け方は違う</h2>
-        <p>目の前に、見た目がそっくりな円筒の容器が3つ並んでいるとします。どれも同じ白っぽいフタが付いています。</p>
-        <p>ひとつ目は、上に引けば外れる押し込み式のフタです。ふたつ目は、回さないと開かないネジ式です。みっつ目は、側面の小さなツメを押しながら引かないと動かない構造になっています。</p>
+        <h2>スコアは「影」にすぎない</h2>
+        <p>ここ2年ほど、3D や視覚言語モデルの研究を続ける中で、何度も同じ違和感にぶつかってきました。ベンチマークの点数が高いことと、モデルが対象の構造を捉えていることが、思った以上に一致しないという問題です。</p>
+        <p>最初は 3D の部品同士が噛み合うかどうかを推論するベンチマークや、局所形状を保つ 3D-LLM を作っていました（CVPR 2026 Findings）。ところが、モデルを作る側をやればやるほど、高いスコアが出たときにモデルが実際に何を手がかりにしているのかが見えなくなっていきました。</p>
+        <p>今年の NeurIPS 2026（Spotlight）で発表した点群自己教師あり学習の診断研究（<a href="https://kohsukeide.github.io/projects/what-scores-miss/" target="_blank" rel="noopener noreferrer"><em>What Downstream Scores Miss</em></a>）では、この問題を<strong>「照明と影」</strong>の関係として整理しました。</p>
 
-        <figure class="figure" id="fig-caps">
+        <figure class="figure" id="fig-shadow">
           <div class="demo-frame">
             <div class="demo-topbar">
-              <div class="demo-actions" role="group" aria-label="試す行動を選ぶ">
-                <button class="demo-btn is-active" type="button" data-action="idle">静止（見るだけ）</button>
-                <button class="demo-btn" type="button" data-action="pull">上に引く</button>
-                <button class="demo-btn" type="button" data-action="twist">ひねる</button>
-                <button class="demo-btn" type="button" data-action="latch">側面を押して引く</button>
+              <div class="demo-actions" role="group" aria-label="ライトの向きを選ぶ">
+                <button class="demo-btn is-active" type="button" data-lamp="0">正面のライト (0°)</button>
+                <button class="demo-btn" type="button" data-lamp="26">斜めから照らす (26°)</button>
+                <button class="demo-btn" type="button" data-lamp="48">横から照らす (48°)</button>
               </div>
-              <label class="xray-toggle">
-                <input type="checkbox" id="xray-check">
-                <span>内部構造を見る</span>
+              <label class="slider-group">
+                <span>ライト角度</span>
+                <input type="range" id="lamp-slider" min="0" max="50" step="1" value="0">
+                <span id="lamp-deg">0°</span>
               </label>
             </div>
-            <div class="demo-stage-wrap" id="three-stage">
-              <span class="demo-hint">ドラッグで回転 · ダブルクリックで正面</span>
+            <div class="demo-stage-wrap shadow-bg" id="shadow-stage">
+              <span class="demo-hint">ドラッグで視点回転 · ダブルクリックでリセット</span>
             </div>
-            <div class="demo-labels">
+            <div class="demo-labels-two">
               <div class="demo-label-cell">
-                <span class="demo-cell-id">CONTAINER A</span>
-                <span class="demo-cell-state" id="state-a">見た目では未判別</span>
+                <span class="demo-cell-id">LEFT · 飛行機の 3D 点群</span>
+                <span class="demo-cell-state is-same" id="shadow-state-a">壁の影：飛行機のシルエット</span>
               </div>
               <div class="demo-label-cell">
-                <span class="demo-cell-id">CONTAINER B</span>
-                <span class="demo-cell-state" id="state-b">見た目では未判別</span>
-              </div>
-              <div class="demo-label-cell">
-                <span class="demo-cell-id">CONTAINER C</span>
-                <span class="demo-cell-state" id="state-c">見た目では未判別</span>
+                <span class="demo-cell-id">RIGHT · 光線方向に散らばった点群</span>
+                <span class="demo-cell-state is-same" id="shadow-state-b">壁の影：まったく同じ飛行機のシルエット</span>
               </div>
             </div>
-            <div class="demo-status" id="demo-status">
-              静止状態では3つとも同じ見た目です。上のボタンを押して、行動によってどの違いが現れるか試してみてください。
+            <div class="demo-status" id="shadow-status">
+              正面のスポットライト（0°）では、本物の飛行機も、光線に沿ってバラバラに散らばった点群も、壁には同じ飛行機の影を落とします。ライトの角度を変えてみてください。
             </div>
           </div>
           <figcaption>
             <span class="caption-no">図 1.</span>
-            <span><strong>受動的な観測では同じでも、試す行動で構造が分かれる。</strong> 静止画だけでは3つの機構を見分けられません。行動を選んで初めて、押し込み式・ネジ式・ツメ付きの差が観測に現れます。</span>
+            <span><strong>1つのスコアは、1方向から当てた「影」にすぎない。</strong> 正面のライトだけでは2つの点群の影は見分けられませんが、ライトの角度（テストの条件）を変えると右側の影は一気に崩れます（ShapeNetPart の飛行機点群より描画）。</span>
           </figcaption>
         </figure>
 
-        <p>最近の 3D 復元モデルや動画予測モデルは、1枚の画像からでも驚くほど自然な形状や動きを予測します。ただ、写真や動画をどれだけ増やしても、外から見えない機構の違いは静止画だけでは決着がつきません。押し込み式だと思って強く引けば、ツメ付きのフタは壊れるか、手元が止まってしまいます。</p>
-        <p>では、ロボットにたくさん触らせてデータを集めれば解決するでしょうか。それも単純ではありません。フタを引いて動かなかったとしても、本当に固定されているのか、指が滑っただけなのか、それとも少し動いたのにカメラの死角に入っていたのかは、その1回の結果だけでは区別できないからです。</p>
-        <p>世界が返してくれるのは「何が起きたか」という結果だけです。その結果から「何が分かったか」を読み取る仕事は、自動的にはついてきません。</p>
+        <p>正面から1つのスポットライトを当てたとき、飛行機の形をした 3D 点群も、光の向きに沿って前後にバラバラに引き伸ばされた点群も、奥の壁にはまったく同じ「飛行機の影」を落とします。壁に映った影（1つのベンチマークスコア）だけを見ていても、そこにある実体がどちらなのかは区別できません。</p>
+        <p>実際、入力点群をランダムに半分落としてもスコアがほとんど変わらないモデル（ScanNet mIoU で 77.9）が、片翼側のようなまとまった領域を同じ点数だけ落とした途端に 52.5 まで崩れたり、評価の条件を変えるとモデル同士の順位が入れ替わったりします。</p>
+        <p>似た現象は他の設定でも繰り返し現れました。VLM では画像内の文字色を変えただけで判断が揺れ、ロボットポリシーでは目標位置を少しずらしただけでそれまで解けていたタスクに失敗しました。動画から行動表現を学ぶモデル（Latent Action Model）でも、未来のフレームを綺麗に予測できることと、裏で起きた行動を一意に特定できることは別でした。</p>
+        <p>1つの角度から見た影がもっともらしいだけでは、中身が分かったことにはなりません。</p>
       </section>
 
-      <section class="blog-section" id="sec-eval">
+      <section class="blog-section" id="sec-action">
         <span class="section-label">02</span>
-        <h2>スコアを測る側から、エージェント自身へ</h2>
-        <p>この問題意識は、ここ2年ほどの自分の研究から来ています。</p>
-        <p>最初は 3D の部品同士が噛み合うかどうかを判定するタスクや、局所的な形状を保った 3D-LLM を作っていました（CVPR 2026 Findings）。ところが、モデルを作ってベンチマークを回しているうちに、スコアが高いことと、モデルが本当に幾何や物理を捉えていることは別問題だと気づく場面が増えていきました。</p>
-        <p>そこから評価や診断の研究に軸足を移しました。点群の自己教師あり学習で下流スコアが見落とす中身を調べたり（<a href="https://kohsukeide.github.io/projects/what-scores-miss/" target="_blank" rel="noopener noreferrer">NeurIPS 2026 Spotlight</a>）、ロボットポリシーがわずかな評価条件のズレで崩れる様子を確かめたり、動画予測が正確なモデルでも背後にある行動は曖昧なまま残ることを示したりしてきました。</p>
-        <p>これらの研究で私たちがやっていたのは、人間が診断テストを設計して「モデルの思い込み」を暴く作業です。PhD でやりたいのは、この検証の役割を人間からエージェント自身へ移すことです。</p>
-      </section>
+        <h2>行動を足せば解決するのか</h2>
+        <p>これまでの診断研究では、モデルの思い込みを暴くために、私たち人間が「ライトの向きを変える」「片側だけ隠す」といった対照実験を設計していました。</p>
+        <p>では、カメラと身体を持ったロボットを実世界に置いて、知覚と行動のデータを大量に集めれば、この曖昧さは自然に解消するでしょうか。最近の視覚世界モデルやロボット基盤モデルの議論では、「受動的な画像・動画の次はインタラクションデータだ」と言われることが増えています。ただ、私は単に相互作用のデータを増やすだけでは足りないと思っています。</p>
+        <p>現実世界が返してくれるのは「何が起きたか」という結果だけで、「なぜそうなったか」という説明ではないからです。</p>
 
-      <section class="blog-section" id="sec-loop">
-        <span class="section-label">03</span>
-        <h2>行動が変わると、世界から学べることも変わる</h2>
-        <p>エージェント自身が調べ方を学ぶには、単にランダムに触るのではなく、次の3つを繋ぐ必要があります。</p>
-
-        <ol class="step-list">
-          <li>
-            <span class="step-title">1. 曖昧さを分布のまま持つ</span>
-            <span class="step-body">触る前の時点で「こう動くはずだ」と1つに決め打ちせず、押し込み式・ネジ式・固定といった複数の 3D 運動の仮説を候補として持っておきます。</span>
-          </li>
-          <li>
-            <span class="step-title">2. 違いが見える行動と視点を選ぶ</span>
-            <span class="step-body">候補同士で予測される動きが一番大きく分かれる行動と、接触箇所が隠れないカメラ視点を選びます。片方の手で容器を押さえながら、もう片方で小さくひねってみるような操作です。</span>
-          </li>
-          <li>
-            <span class="step-title">3. 調べ方そのものを次の物体へ引き継ぐ</span>
-            <span class="step-body">1つの物体で「押さえてひねると回転の遊びが見える」というテストの技能を身につけると、別の見慣れない容器に出会ったときにも、以前は見分けられなかった構造を観測できるようになります。</span>
-          </li>
-        </ol>
-
-        <figure class="figure" id="fig-loop">
-          <div class="figure-svg-frame">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" role="img" aria-label="知識・行動・観測・次の学習を結ぶ循環図">
-              <defs>
-                <marker id="arr-g" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-                  <path d="M1 1 L7 4 L1 7" fill="none" stroke="#256b62" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </marker>
-                <marker id="arr-r" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-                  <path d="M1 1 L7 4 L1 7" fill="none" stroke="#a94e36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </marker>
-              </defs>
-              <rect width="760" height="310" fill="#fbfcf8"/>
-              <!-- Top Left -->
-              <rect x="34" y="26" width="286" height="96" rx="10" fill="#ffffff" stroke="#d5ddd6"/>
-              <text x="56" y="60" font-family="sans-serif" font-size="16" font-weight="650" fill="#256b62">1. 知っていること</text>
-              <text x="56" y="88" font-family="sans-serif" font-size="13" fill="#64756e">残っている曖昧さを複数の仮説で持つ</text>
-              <!-- Top Right -->
-              <rect x="440" y="26" width="286" height="96" rx="10" fill="#ffffff" stroke="#d5ddd6"/>
-              <text x="462" y="60" font-family="sans-serif" font-size="16" font-weight="650" fill="#256b62">2. できること（テスト技能）</text>
-              <text x="462" y="88" font-family="sans-serif" font-size="13" fill="#64756e">押さえる・ひねる・見える位置へ動く</text>
-              <!-- Bottom Right -->
-              <rect x="440" y="188" width="286" height="96" rx="10" fill="#ffffff" stroke="#d5ddd6"/>
-              <text x="462" y="222" font-family="sans-serif" font-size="16" font-weight="650" fill="#256b62">3. 届く証拠</text>
-              <text x="462" y="250" font-family="sans-serif" font-size="13" fill="#64756e">仮説の違いが観測に現れる</text>
-              <!-- Bottom Left -->
-              <rect x="34" y="188" width="286" height="96" rx="10" fill="#ffffff" stroke="#d5ddd6"/>
-              <text x="56" y="222" font-family="sans-serif" font-size="16" font-weight="650" fill="#a94e36">4. 次に学べること</text>
-              <text x="56" y="250" font-family="sans-serif" font-size="13" fill="#64756e">調べ方ごと別の物体へ引き継ぐ</text>
-
-              <!-- Arrows -->
-              <path d="M328 74 H430" fill="none" stroke="#256b62" stroke-width="2" marker-end="url(#arr-g)"/>
-              <path d="M583 130 V178" fill="none" stroke="#256b62" stroke-width="2" marker-end="url(#arr-g)"/>
-              <path d="M432 236 H330" fill="none" stroke="#a94e36" stroke-width="2" marker-end="url(#arr-r)"/>
-              <path d="M177 180 V132" fill="none" stroke="#a94e36" stroke-width="2" marker-end="url(#arr-r)"/>
-            </svg>
+        <figure class="figure" id="fig-blocks">
+          <div class="demo-frame">
+            <div class="demo-topbar">
+              <div class="demo-actions" role="group" aria-label="ロボットの操作を選ぶ">
+                <button class="demo-btn is-active" type="button" data-probe="idle">見るだけ</button>
+                <button class="demo-btn" type="button" data-probe="push">① 下をそのまま押す</button>
+                <button class="demo-btn" type="button" data-probe="brace">② 土台を上から押さえて、上を押す</button>
+              </div>
+              <label class="xray-toggle">
+                <input type="checkbox" id="bolt-xray">
+                <span>内部の結合を見る</span>
+              </label>
+            </div>
+            <div class="demo-stage-wrap robot-bg" id="blocks-stage">
+              <span class="demo-hint">ドラッグで視点回転 · ダブルクリックでリセット</span>
+            </div>
+            <div class="demo-labels-two">
+              <div class="demo-label-cell">
+                <span class="demo-cell-id">CASE A · 内部ボルトで固定</span>
+                <span class="demo-cell-state is-same" id="probe-state-a">外見では未判別</span>
+              </div>
+              <div class="demo-label-cell">
+                <span class="demo-cell-id">CASE B · ただ上に載っているだけ</span>
+                <span class="demo-cell-state is-same" id="probe-state-b">外見では未判別</span>
+              </div>
+            </div>
+            <div class="demo-status" id="probe-status">
+              2組の上下ブロックは、外から見ただけでは固定されているか分かりません。①と②の押し方を比べてみてください。
+            </div>
           </div>
           <figcaption>
             <span class="caption-no">図 2.</span>
-            <span><strong>技能が、証拠への新しい経路を開く。</strong> 新しい操作ができるようになると、作業の幅だけでなく、世界から得られる教師信号の範囲も広がります。</span>
+            <span><strong>ただ触るだけでは「結果」しか返ってこない。</strong> ①のように下のブロックをそのまま押すと、固定されていても載っているだけでも摩擦で上下一緒に動くため区別できません。②のようにクランプで下の土台を上から押さえてから上のブロックを押すと、初めて2つの構造が分かれます。</span>
           </figcaption>
         </figure>
 
-        <p>運動技能が上達すると、できる作業が増えるだけではありません。世界からどんな証拠を引き出せるかも変わります。知識が行動を可能にし、行動が新しい観測を開き、その観測が次の知識を更新する。この循環が回るようになると、学習は「与えられたデータセットを当てにいく作業」から「自分で良い教師信号を取りにいく作業」へ変わっていきます。</p>
+        <p>机の上に上下2つのブロックが重なっていて、「ボルトで固定されているか、ただ上に載っているだけか」を知りたい場面を考えます。ロボットが下のブロックを横から押して、上下が一緒に動いたとします。「一緒に動いた」という結果は得られますが、固定されているから一緒に動いたのか、摩擦で一緒に運ばれただけなのかは、この操作からは分かりません。</p>
+        <p>逆に、上のブロックを軽く引いて動かなかったとしても、本当に固定されているのか、グリッパが滑っただけなのか、あるいは動いた場所がカメラの死角に入っていたのかは、その1回の結果だけでは決まりません。試す条件が雑なままだと、行動の回数を増やしても、解釈できない結果が増えていくだけです。</p>
+      </section>
+
+      <section class="blog-section" id="sec-probe">
+        <span class="section-label">03</span>
+        <h2>「確かめ方」をエージェント側へ移す</h2>
+        <p>同じ場面で人間が確かめるなら、片方の手で下のブロックを上からしっかり押さえ、接合部が見える位置へ視点を移してから、もう片方の手で上のブロックを横に押すはずです。固定されていれば動かず、載っているだけなら上のブロックだけがズレます。残っている複数の可能性で結果がはっきり分かれる条件を、自分で作っています。</p>
+        <p>これからの Perception × Action に必要だと考えているのは、まさにこの<strong>「確かめ方」を人間からエージェント自身へ移すこと</strong>です。</p>
+        <p>触る前の段階では複数の物理的な仮説を残しておき、それらの予測が観測の上で一番大きく分かれる行動とカメラ視点を選ぶ。そしてもう一歩進めて、ある物体で「片方を押さえて動かすと接合の違いが見える」という確かめ方のスキルを身につけたら、次に別の見慣れない物体に出会ったときにも、そのスキルを使って新しい構造を暴けるようにする。</p>
+        <p>運動スキルが育つことは、単にこなせる作業が増えることではありません。世界からどんな証拠を引き出せるかという、学習の入り口そのものを広げることにつながります。与えられたデータセットを当てにいく学習から、良い教師信号が出る状況を自分で作って学ぶエージェントへどう進むか。PhD ではこの問いに正面から取り組みたいと思っています。</p>
       </section>
 
       <section class="blog-section" id="sec-outro">
         <span class="section-label">04</span>
         <h2>おわりに</h2>
         <div class="callout-link">
-          <p>今回はかなり圧縮して書きましたが、プラグマティズムや世界モデルの役割、探索と学習の境界まで掘り下げた全文は<a href="../ja.html">『知能は、調べ方を学ぶ』</a>に置いています。</p>
-          <p>英語版の <a href="../index.html"><em>Intelligence Learns How to Find Out</em></a> もあるので、興味があれば覗いてみてください。</p>
+          <p>今回はアドベントカレンダー向けに、出願書類を書きながら整理した大枠だけをまとめました。世界モデルの役割や、「確かめられること」と「学ぶ価値があること」の違いまで踏み込んだ議論は、以前書いたエッセイ<a href="../ja.html">『Intelligence Learns How to Find Out（和文版）』</a>と<a href="../index.html">英語版</a>に置いてあるので、興味があれば覗いてみてください。</p>
         </div>
-        <p>LENS のコミュニティでも、3D 復元や動画生成、ロボティクス、評価手法など近い関心を持つ人がどんどん増えています。もし「受動的な学習の先」や「インタラクションを通じた表現学習」に興味がある方がいれば、Slack や X で気軽に話しかけてもらえると嬉しいです。</p>
-        <p>明日のアドベントカレンダーもお楽しみに！</p>
+
+        <p>そして冒頭で触れた、本当は今日ここで発表するはずだった研究も、まもなく公開します。せっかくなので、TL;DR だけ読める予告ページを置いておきます。ここまでの話とはまた違う方向でかなり面白い結果が出ているので、解禁を楽しみにしていてください！</p>
+
+        <a class="teaser-card" href="../../weight-edit-files/">
+          <span class="teaser-top">
+            <span class="teaser-badge">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+              Sneak Peek · Locked Preview
+            </span>
+            <span class="teaser-arrow">TL;DR を読む &rarr;</span>
+          </span>
+          <span class="teaser-title">Next-Token Diffs: LLMs can inherit weight edits without sharing weights</span>
+          <span class="teaser-desc">小さな LLM に加えた重み編集を「ファイル」として書き出し、重みを共有しない別サイズ・別ラボの LLM へ引き継ぐ試み（本文は近日アンロック予定）。</span>
+        </a>
+
+        <p>LENS でも 3D ビジョンや世界モデル、ロボティクス、評価手法など近い問題意識を持つ人がどんどん増えています。近いテーマに興味がある方がいれば、Slack や X で気軽に声をかけてもらえると嬉しいです。4日目の記事もお楽しみに！</p>
       </section>
     </article>
   </div>
 
   <footer class="footer">
-    <span>Kohsuke Ide · LENS × cvpaper.challenge Advent Calendar 2026</span>
+    <span>井手 康允 (Kohsuke Ide) · LENS × cvpaper.challenge Advent Calendar 2026</span>
     <span>
-      <a href="../ja.html">全文版 (JA)</a> ·
+      <a href="../ja.html">エッセイ全文 (JA)</a> ·
       <a href="../index.html">English</a> ·
       <a href="https://kohsukeide.github.io/">Home</a>
     </span>
@@ -773,386 +813,633 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 </script>
 
 <script type="module">
-import * as THREE from 'https://esm.sh/three@0.170.0';
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const stage = document.getElementById('three-stage');
-if (stage) {
-  const statusEl = document.getElementById('demo-status');
-  const stateA = document.getElementById('state-a');
-  const stateB = document.getElementById('state-b');
-  const stateC = document.getElementById('state-c');
-  const xrayCheck = document.getElementById('xray-check');
-  const buttons = Array.from(document.querySelectorAll('.demo-btn'));
+// ============================================================================
+// FIGURE 1: Shadow Illusion ("A score is a shadow, the light is the test")
+// ============================================================================
+(async function initShadowFigure() {
+  const host = document.getElementById('shadow-stage');
+  if (!host) return;
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch (e) {
-    stage.innerHTML = '<div style="padding:36px;text-align:center;color:#64756e;font-size:13px;">WebGL が利用できない環境のため、3D デモを表示できませんでした。</div>';
+    host.innerHTML = '<div style="padding:36px;text-align:center;color:#64756e;font-size:13px;">WebGL が利用できない環境です。</div>';
+    return;
   }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  host.appendChild(renderer.domElement);
 
-  if (renderer) {
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
-    stage.appendChild(renderer.domElement);
+  const data = await (await fetch('./assets/airplane.json')).json();
+  const raw = data.xyz;
+  const N = raw.length / 3;
 
-    const scene = new THREE.Scene();
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 60);
 
-    const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 50);
-    let camYaw = 0;
-    let camPitch = 0.28;
-    const camDist = 7.4;
-
-    function updateCamera() {
-      camera.position.set(
-        Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-        Math.sin(camPitch) * camDist + 0.65,
-        Math.cos(camYaw) * Math.cos(camPitch) * camDist
-      );
-      camera.lookAt(0, 0.45, 0);
-    }
-    updateCamera();
-
-    // Studio lights
-    const hemi = new THREE.HemisphereLight(0xffffff, 0xdce5df, 1.15);
-    scene.add(hemi);
-
-    const key = new THREE.DirectionalLight(0xffffff, 1.35);
-    key.position.set(4.5, 7.5, 5.5);
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    key.shadow.camera.near = 1;
-    key.shadow.camera.far = 20;
-    const d = 4.2;
-    key.shadow.camera.left = -d;
-    key.shadow.camera.right = d;
-    key.shadow.camera.top = d;
-    key.shadow.camera.bottom = -d;
-    key.shadow.bias = -0.0005;
-    scene.add(key);
-
-    const rim = new THREE.DirectionalLight(0xe6f2ee, 0.55);
-    rim.position.set(-5, 4, -4);
-    scene.add(rim);
-
-    // Subtle ground plane catching soft shadows
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(24, 24),
-      new THREE.ShadowMaterial({ opacity: 0.12 })
+  let camYaw = -0.74;
+  let camPitch = 0.25;
+  const camDist = 9.4;
+  function updateCam() {
+    camera.position.set(
+      Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+      Math.sin(camPitch) * camDist + 0.18,
+      Math.cos(camYaw) * Math.cos(camPitch) * camDist
     );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.78;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    // Shared materials (matte ceramic + muted green trim + terracotta mechanism)
-    const bodyMat = new THREE.MeshStandardMaterial({
-      color: 0xf4f6f3,
-      roughness: 0.52,
-      metalness: 0.04,
-      transparent: false,
-      opacity: 1
-    });
-    const capMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.36,
-      metalness: 0.06,
-      transparent: false,
-      opacity: 1
-    });
-    const trimMat = new THREE.MeshStandardMaterial({
-      color: 0x256b62,
-      roughness: 0.45,
-      metalness: 0.1
-    });
-    const innerGreenMat = new THREE.MeshStandardMaterial({
-      color: 0x256b62,
-      roughness: 0.4,
-      metalness: 0.15
-    });
-    const innerRustMat = new THREE.MeshStandardMaterial({
-      color: 0xa94e36,
-      roughness: 0.42,
-      metalness: 0.15
-    });
-    const darkInteriorMat = new THREE.MeshStandardMaterial({
-      color: 0xd5ded8,
-      roughness: 0.7,
-      metalness: 0.02
-    });
-
-    function createContainer(xPos, kind) {
-      const root = new THREE.Group();
-      root.position.set(xPos, 0, 0);
-
-      // Outer body
-      const bodyGeo = new THREE.CylinderGeometry(0.62, 0.62, 1.56, 48);
-      const body = new THREE.Mesh(bodyGeo, bodyMat);
-      body.castShadow = true;
-      body.receiveShadow = true;
-      root.add(body);
-
-      // Subtle inner neck (visible when cap lifts or X-ray is on)
-      const neck = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.50, 0.50, 0.32, 40),
-        darkInteriorMat
-      );
-      neck.position.y = 0.88;
-      root.add(neck);
-
-      // Mechanism visuals inside the neck
-      const mechGroup = new THREE.Group();
-      if (kind === 'press') {
-        // Friction O-ring
-        const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(0.505, 0.028, 12, 48),
-          innerGreenMat
-        );
-        ring.rotation.x = Math.PI / 2;
-        ring.position.y = 0.88;
-        mechGroup.add(ring);
-      } else if (kind === 'screw') {
-        // Helical screw thread
-        const pts = [];
-        const turns = 2.6;
-        const steps = 90;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const ang = t * Math.PI * 2 * turns;
-          const y = 0.74 + t * 0.28;
-          pts.push(new THREE.Vector3(Math.cos(ang) * 0.515, y, Math.sin(ang) * 0.515));
-        }
-        const curve = new THREE.CatmullRomCurve3(pts);
-        const thread = new THREE.Mesh(
-          new THREE.TubeGeometry(curve, 96, 0.02, 8, false),
-          innerGreenMat
-        );
-        mechGroup.add(thread);
-      } else if (kind === 'latch') {
-        // Hidden side latch pin + catch
-        const pin = new THREE.Mesh(
-          new THREE.BoxGeometry(0.14, 0.14, 0.22),
-          innerRustMat
-        );
-        pin.position.set(0.54, 0.88, 0);
-        pin.name = 'latchPin';
-        mechGroup.add(pin);
-
-        const bar = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.03, 0.03, 0.38, 12),
-          innerRustMat
-        );
-        bar.rotation.z = Math.PI / 2;
-        bar.position.set(0.36, 0.88, 0);
-        mechGroup.add(bar);
-      }
-      root.add(mechGroup);
-
-      // Cap assembly
-      const capGroup = new THREE.Group();
-      capGroup.position.y = 0.94;
-
-      const capMain = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.635, 0.635, 0.42, 48),
-        capMat
-      );
-      capMain.castShadow = true;
-      capMain.receiveShadow = true;
-      capGroup.add(capMain);
-
-      // Clean bevelled trim ring around cap seam
-      const seam = new THREE.Mesh(
-        new THREE.TorusGeometry(0.636, 0.012, 10, 48),
-        trimMat
-      );
-      seam.rotation.x = Math.PI / 2;
-      seam.position.y = -0.19;
-      capGroup.add(seam);
-
-      // Subtle notch on top rim so rotation is readable
-      const topDot = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.035, 0.035, 0.02, 16),
-        trimMat
-      );
-      topDot.position.set(0, 0.215, 0.44);
-      capGroup.add(topDot);
-
-      root.add(capGroup);
-      scene.add(root);
-      return { root, capGroup, mechGroup, kind };
-    }
-
-    const containers = [
-      createContainer(-2.15, 'press'),
-      createContainer(0, 'screw'),
-      createContainer(2.15, 'latch')
-    ];
-
-    let currentAction = 'idle';
-    let actionStart = performance.now();
-
-    function setStateText(el, text, cls) {
-      el.textContent = text;
-      el.className = 'demo-cell-state' + (cls ? ' ' + cls : '');
-    }
-
-    const actionMeta = {
-      idle: {
-        a: ['見た目では未判別', ''],
-        b: ['見た目では未判別', ''],
-        c: ['見た目では未判別', ''],
-        status: '静止状態では3つとも同じ見た目です。上のボタンを押して、行動によってどの違いが現れるか試してみてください。'
-      },
-      pull: {
-        a: ['開いた（押し込み式）', 'is-open'],
-        b: ['動かない（抵抗）', 'is-blocked'],
-        c: ['動かない（抵抗）', 'is-blocked'],
-        status: '「上に引く」と A だけ外れます。B と C はどちらも動かないため、この1回の結果だけでは B と C の違いはまだ区別できません。'
-      },
-      twist: {
-        a: ['空回りするだけ', ''],
-        b: ['回転して開いた（ネジ式）', 'is-open'],
-        c: ['ツメが干渉して止まる', 'is-blocked'],
-        status: '「ひねる」と B だけが螺旋状に持ち上がって開きます。A は空回りし、C は引っかかりで止まります。'
-      },
-      latch: {
-        a: ['開いた（押し込み式）', 'is-open'],
-        b: ['動かない（ネジ式）', 'is-blocked'],
-        c: ['ロック解除して開いた（ツメ付き）', 'is-open'],
-        status: '「側面を押して引く」と、C の隠しツメが外れて開きます。どの行動を選ぶかで、見える物理構造が変わります。'
-      }
-    };
-
-    function applyAction(act) {
-      currentAction = act;
-      actionStart = performance.now();
-      buttons.forEach(b => b.classList.toggle('is-active', b.dataset.action === act));
-      const m = actionMeta[act];
-      setStateText(stateA, m.a[0], m.a[1]);
-      setStateText(stateB, m.b[0], m.b[1]);
-      setStateText(stateC, m.c[0], m.c[1]);
-      statusEl.textContent = m.status;
-    }
-
-    buttons.forEach(b => b.addEventListener('click', () => applyAction(b.dataset.action)));
-
-    xrayCheck.addEventListener('change', () => {
-      const on = xrayCheck.checked;
-      bodyMat.transparent = on;
-      bodyMat.opacity = on ? 0.34 : 1.0;
-      bodyMat.depthWrite = !on;
-      capMat.transparent = on;
-      capMat.opacity = on ? 0.38 : 1.0;
-      capMat.depthWrite = !on;
-      bodyMat.needsUpdate = true;
-      capMat.needsUpdate = true;
-    });
-
-    // Pointer drag orbit
-    let dragging = false;
-    let lastX = 0;
-    let lastY = 0;
-    stage.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      stage.setPointerCapture(e.pointerId);
-    });
-    stage.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      camYaw -= dx * 0.008;
-      camPitch = Math.max(0.05, Math.min(1.05, camPitch + dy * 0.006));
-      updateCamera();
-    });
-    stage.addEventListener('pointerup', () => { dragging = false; });
-    stage.addEventListener('pointercancel', () => { dragging = false; });
-    stage.addEventListener('dblclick', () => {
-      camYaw = 0;
-      camPitch = 0.28;
-      updateCamera();
-    });
-
-    function resize() {
-      const rect = stage.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      renderer.setSize(rect.width, rect.height, false);
-      camera.aspect = rect.width / rect.height;
-      camera.updateProjectionMatrix();
-    }
-    const ro = new ResizeObserver(resize);
-    ro.observe(stage);
-    resize();
-
-    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-
-    function animate(now) {
-      requestAnimationFrame(animate);
-      const elapsed = (now - actionStart) / 1000;
-      const t = Math.min(1, elapsed / 0.85);
-      const e = easeOutCubic(t);
-
-      // Reset transforms smoothly
-      containers.forEach((c) => {
-        let targetY = 0.94;
-        let targetRotY = 0;
-        let shake = 0;
-
-        if (currentAction === 'pull') {
-          if (c.kind === 'press') {
-            targetY = 0.94 + 0.72 * e;
-          } else {
-            // Brief resistance pull then snap back
-            const pulse = elapsed < 0.55 ? Math.sin(elapsed * 28) * 0.015 * (1 - elapsed / 0.55) : 0;
-            targetY = 0.94 + (elapsed < 0.35 ? 0.04 * Math.sin((elapsed / 0.35) * Math.PI) : 0);
-            shake = pulse;
-          }
-        } else if (currentAction === 'twist') {
-          if (c.kind === 'press') {
-            targetRotY = Math.PI * 1.4 * e;
-          } else if (c.kind === 'screw') {
-            targetRotY = Math.PI * 2.5 * e;
-            targetY = 0.94 + 0.72 * e;
-          } else {
-            const pulse = elapsed < 0.5 ? Math.sin(elapsed * 32) * 0.05 * (1 - elapsed / 0.5) : 0;
-            targetRotY = pulse;
-          }
-        } else if (currentAction === 'latch') {
-          if (c.kind === 'press') {
-            targetY = 0.94 + 0.72 * e;
-          } else if (c.kind === 'screw') {
-            const pulse = elapsed < 0.5 ? Math.sin(elapsed * 28) * 0.015 * (1 - elapsed / 0.5) : 0;
-            shake = pulse;
-          } else if (c.kind === 'latch') {
-            const pin = c.mechGroup.getObjectByName('latchPin');
-            const pressPhase = Math.min(1, elapsed / 0.25);
-            const liftPhase = Math.max(0, Math.min(1, (elapsed - 0.22) / 0.65));
-            if (pin) pin.position.x = 0.54 - 0.14 * easeOutCubic(pressPhase);
-            targetY = 0.94 + 0.72 * easeOutCubic(liftPhase);
-          }
-        }
-
-        if (c.kind === 'latch' && currentAction !== 'latch') {
-          const pin = c.mechGroup.getObjectByName('latchPin');
-          if (pin) pin.position.x += (0.54 - pin.position.x) * 0.18;
-        }
-
-        c.capGroup.position.y += (targetY - c.capGroup.position.y) * 0.22;
-        c.capGroup.position.x = shake;
-        c.capGroup.rotation.y += (targetRotY - c.capGroup.rotation.y) * 0.2;
-      });
-
-      renderer.render(scene, camera);
-    }
-    requestAnimationFrame(animate);
+    camera.lookAt(0.45, 0.10, -0.95);
   }
-}
+  updateCam();
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc8e6, 1.35));
+  const dir = new THREE.DirectionalLight(0xffffff, 1.35);
+  dir.position.set(3, 6, 5);
+  scene.add(dir);
+
+  const wallZ = -2.45;
+  const floorY = -1.18;
+
+  // Back projection wall & floor
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf6f4fc, roughness: 0.92, metalness: 0.0 });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 4.6), wallMat);
+  wall.position.set(0, 0.95, wallZ - 0.01);
+  scene.add(wall);
+
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0xe6e1f3, roughness: 0.95, metalness: 0.0 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 7.2), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, floorY, 1.2);
+  scene.add(floor);
+
+  // Subtle divider line on the wall between left and right screens
+  const divLine = new THREE.Mesh(
+    new THREE.BoxGeometry(0.015, 2.8, 0.01),
+    new THREE.MeshBasicMaterial({ color: 0xd4cde6 })
+  );
+  divLine.position.set(0, 0.22, wallZ);
+  scene.add(divLine);
+
+  // Centers of Object A (true airplane) and Object B (ray-stretched streak)
+  const centerA = new THREE.Vector3(-1.85, 0.12, 0.25);
+  const centerB = new THREE.Vector3(1.15, 0.12, 0.25);
+  const lampRadius = 3.85;
+  const lampBaseA = new THREE.Vector3(centerA.x, centerA.y, centerA.z + lampRadius);
+  const lampBaseB = new THREE.Vector3(centerB.x, centerB.y, centerB.z + lampRadius);
+
+  // Deterministic pseudo-random generator so the streak always looks clean
+  let seed = 42;
+  function rand() {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+
+  // Build 3D coordinates: airplane upright facing wall (nose +Y, wings X, thickness Z)
+  const scale = 1.85;
+  const ptsA = new Array(N);
+  const ptsB = new Array(N);
+  for (let i = 0; i < N; i++) {
+    const ax = raw[3 * i + 2] * scale;      // wing span -> X
+    const ay = raw[3 * i + 0] * scale;      // nose-tail -> Y
+    const az = raw[3 * i + 1] * scale;      // thickness -> Z
+    ptsA[i] = new THREE.Vector3(centerA.x + ax, centerA.y + ay, centerA.z + az);
+
+    // Slide each point of B along its ray from lampBaseB!
+    // At angle = 0 deg, B casts the EXACT same airplane shadow on wallZ as A!
+    const origB = new THREE.Vector3(centerB.x + ax, centerB.y + ay, centerB.z + az);
+    const t = 0.52 + rand() * 0.46; // spread along the ray in front of the object so the wall shadow stays uncovered!
+    ptsB[i] = new THREE.Vector3().lerpVectors(lampBaseB, origB, t);
+  }
+
+  const sphereGeo = new THREE.SphereGeometry(0.022, 8, 6);
+  const matA = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, emissive: 0x221b3a, emissiveIntensity: 0.12 });
+  const matB = new THREE.MeshStandardMaterial({ color: 0x7c6ae6, roughness: 0.38, emissive: 0x3b2c85, emissiveIntensity: 0.16 });
+
+  const meshA = new THREE.InstancedMesh(sphereGeo, matA, N);
+  const meshB = new THREE.InstancedMesh(sphereGeo, matB, N);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < N; i++) {
+    dummy.position.copy(ptsA[i]);
+    dummy.scale.setScalar(1);
+    dummy.updateMatrix();
+    meshA.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.copy(ptsB[i]);
+    dummy.updateMatrix();
+    meshB.setMatrixAt(i, dummy.matrix);
+  }
+  meshA.instanceMatrix.needsUpdate = true;
+  meshB.instanceMatrix.needsUpdate = true;
+  scene.add(meshA, meshB);
+
+  // Crisp projected wall shadows (exact ray-plane intersection onto wallZ)
+  const shadowDiscGeo = new THREE.CircleGeometry(0.034, 8);
+  const shadowMat = new THREE.MeshBasicMaterial({ color: 0x7c70b8, transparent: true, opacity: 0.78, depthWrite: false });
+  const shadowA = new THREE.InstancedMesh(shadowDiscGeo, shadowMat, N);
+  const shadowB = new THREE.InstancedMesh(shadowDiscGeo, shadowMat, N);
+  scene.add(shadowA, shadowB);
+
+  // Soft spot halo on wall + glowing lamp spheres + light beam cones
+  function makeLampVisual(colorHex) {
+    const g = new THREE.Group();
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.085, 20, 16),
+      new THREE.MeshBasicMaterial({ color: colorHex })
+    );
+    const halo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.15, 20, 16),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.28 })
+    );
+    g.add(bulb, halo);
+    scene.add(g);
+
+    const coneGeo = new THREE.ConeGeometry(0.98, 5.2, 32, 1, true);
+    coneGeo.translate(0, -2.6, 0);
+    coneGeo.rotateX(-Math.PI / 2);
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: colorHex,
+      transparent: true,
+      opacity: 0.085,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const cone = new THREE.Mesh(coneGeo, coneMat);
+    scene.add(cone);
+
+    const spotCircle = new THREE.Mesh(
+      new THREE.RingGeometry(1.12, 1.18, 48),
+      new THREE.MeshBasicMaterial({ color: 0xc8bfe3, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+    );
+    scene.add(spotCircle);
+    return { g, cone, spotCircle };
+  }
+
+  const lampVisA = makeLampVisual(0xf59e0b);
+  const lampVisB = makeLampVisual(0xf59e0b);
+
+  let targetDeg = 0;
+  let curDeg = 0;
+
+  const slider = document.getElementById('lamp-slider');
+  const degLabel = document.getElementById('lamp-deg');
+  const lampBtns = Array.from(document.querySelectorAll('[data-lamp]'));
+  const stateAEl = document.getElementById('shadow-state-a');
+  const stateBEl = document.getElementById('shadow-state-b');
+  const statusEl = document.getElementById('shadow-status');
+
+  function syncUI(deg) {
+    const d = Math.round(deg);
+    slider.value = String(d);
+    degLabel.textContent = d + '°';
+    lampBtns.forEach(b => b.classList.toggle('is-active', Number(b.dataset.lamp) === d));
+
+    if (d <= 4) {
+      stateAEl.textContent = '壁の影：飛行機のシルエット';
+      stateAEl.className = 'demo-cell-state is-same';
+      stateBEl.textContent = '壁の影：まったく同じ飛行機のシルエット';
+      stateBEl.className = 'demo-cell-state is-same';
+      statusEl.textContent = '正面のスポットライト（0°）では、本物の飛行機も、光線に沿ってバラバラに散らばった点群も、壁には同じ飛行機の影を落とします。';
+    } else {
+      stateAEl.textContent = '壁の影：角度に応じた飛行機の影';
+      stateAEl.className = 'demo-cell-state is-diff-a';
+      stateBEl.textContent = '壁の影：バラバラの帯に崩れる';
+      stateBEl.className = 'demo-cell-state is-diff-b';
+      statusEl.textContent = `ライトを ${d}° ずらすと、左は飛行機のまま形を保つのに対し、右の影は前後の散らばりが暴かれて崩れます。`;
+    }
+  }
+
+  lampBtns.forEach(b => b.addEventListener('click', () => {
+    targetDeg = Number(b.dataset.lamp);
+    syncUI(targetDeg);
+  }));
+  slider.addEventListener('input', () => {
+    targetDeg = Number(slider.value);
+    syncUI(targetDeg);
+  });
+
+  function updateShadows(deg) {
+    const rad = (deg * Math.PI) / 180;
+    const offset = new THREE.Vector3(Math.sin(rad) * lampRadius, 0, Math.cos(rad) * lampRadius);
+    const LA = centerA.clone().add(offset);
+    const LB = centerB.clone().add(offset);
+
+    lampVisA.g.position.copy(LA);
+    lampVisB.g.position.copy(LB);
+
+    const wallTargetA = new THREE.Vector3(
+      LA.x + ((wallZ - LA.z) / (centerA.z - LA.z)) * (centerA.x - LA.x),
+      centerA.y,
+      wallZ - 0.006
+    );
+    const wallTargetB = new THREE.Vector3(
+      LB.x + ((wallZ - LB.z) / (centerB.z - LB.z)) * (centerB.x - LB.x),
+      centerB.y,
+      wallZ - 0.006
+    );
+
+    lampVisA.cone.position.copy(LA);
+    lampVisA.cone.lookAt(wallTargetA);
+    lampVisB.cone.position.copy(LB);
+    lampVisB.cone.lookAt(wallTargetB);
+
+    lampVisA.spotCircle.position.copy(wallTargetA);
+    lampVisB.spotCircle.position.copy(wallTargetB);
+
+    const sObj = new THREE.Object3D();
+    for (let i = 0; i < N; i++) {
+      const pA = ptsA[i];
+      const tA = (wallZ - LA.z) / (pA.z - LA.z);
+      sObj.position.set(LA.x + tA * (pA.x - LA.x), LA.y + tA * (pA.y - LA.y), wallZ - 0.002);
+      sObj.updateMatrix();
+      shadowA.setMatrixAt(i, sObj.matrix);
+
+      const pB = ptsB[i];
+      const denomB = pB.z - LB.z;
+      if (denomB < -0.15) {
+        const tB = (wallZ - LB.z) / denomB;
+        const sx = LB.x + tB * (pB.x - LB.x);
+        const sy = LB.y + tB * (pB.y - LB.y);
+        if (Math.abs(sx) < 4.65 && sy > floorY + 0.05 && sy < 2.9) {
+          sObj.position.set(sx, sy, wallZ - 0.002);
+          sObj.scale.setScalar(1);
+        } else {
+          sObj.scale.setScalar(0);
+        }
+      } else {
+        sObj.scale.setScalar(0);
+      }
+      sObj.updateMatrix();
+      shadowB.setMatrixAt(i, sObj.matrix);
+      sObj.scale.setScalar(1);
+    }
+    shadowA.instanceMatrix.needsUpdate = true;
+    shadowB.instanceMatrix.needsUpdate = true;
+  }
+  updateShadows(0);
+
+  // Orbit drag
+  let drag = null;
+  host.addEventListener('pointerdown', (e) => {
+    drag = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch };
+    host.setPointerCapture(e.pointerId);
+  });
+  host.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    camYaw = Math.max(-1.15, Math.min(1.15, drag.yaw - (e.clientX - drag.x) * 0.007));
+    camPitch = Math.max(0.04, Math.min(0.95, drag.pitch + (e.clientY - drag.y) * 0.006));
+    updateCam();
+  });
+  host.addEventListener('pointerup', () => { drag = null; });
+  host.addEventListener('pointercancel', () => { drag = null; });
+  host.addEventListener('dblclick', () => {
+    camYaw = -0.74;
+    camPitch = 0.25;
+    updateCam();
+  });
+
+  function resize() {
+    const r = host.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(host);
+  resize();
+
+  function tick() {
+    requestAnimationFrame(tick);
+    if (Math.abs(targetDeg - curDeg) > 0.05) {
+      curDeg += (targetDeg - curDeg) * 0.18;
+      updateShadows(curDeg);
+    } else if (curDeg !== targetDeg) {
+      curDeg = targetDeg;
+      updateShadows(curDeg);
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(tick);
+})();
+
+// ============================================================================
+// FIGURE 2: Two Stacked Blocks & Robot Grippers ("Outcome vs. Evidence")
+// ============================================================================
+(function initBlocksFigure() {
+  const host = document.getElementById('blocks-stage');
+  if (!host) return;
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (e) {
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.04;
+  host.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 50);
+
+  let camYaw = 0.16;
+  let camPitch = 0.34;
+  const camDist = 7.9;
+  function updateCam() {
+    camera.position.set(
+      Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+      Math.sin(camPitch) * camDist + 0.45,
+      Math.cos(camYaw) * Math.cos(camPitch) * camDist
+    );
+    camera.lookAt(0, 0.35, 0);
+  }
+  updateCam();
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8e2dc, 1.2));
+  const key = new THREE.DirectionalLight(0xffffff, 1.45);
+  key.position.set(4.5, 8.0, 5.5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  const sc = 4.6;
+  key.shadow.camera.left = -sc;
+  key.shadow.camera.right = sc;
+  key.shadow.camera.top = sc;
+  key.shadow.camera.bottom = -sc;
+  key.shadow.bias = -0.0005;
+  scene.add(key);
+
+  const fill = new THREE.DirectionalLight(0xeef5f0, 0.5);
+  fill.position.set(-5, 3, -3);
+  scene.add(fill);
+
+  // Workbench surface
+  const tableMat = new THREE.MeshStandardMaterial({ color: 0xe6ece8, roughness: 0.88, metalness: 0.02 });
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), tableMat);
+  table.rotation.x = -Math.PI / 2;
+  table.position.y = 0;
+  table.receiveShadow = true;
+  scene.add(table);
+
+  // Subtle grid lines on workbench so horizontal displacement is unmistakable
+  const grid = new THREE.GridHelper(10, 20, 0xc7d3cc, 0xd7e0da);
+  grid.position.y = 0.002;
+  scene.add(grid);
+
+  const baseBlockMat = new THREE.MeshStandardMaterial({ color: 0xd3dcd7, roughness: 0.48, metalness: 0.08 });
+  const topBlockMat = new THREE.MeshStandardMaterial({ color: 0xc86446, roughness: 0.42, metalness: 0.06 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x52605b, roughness: 0.35, metalness: 0.55 });
+  const padMat = new THREE.MeshStandardMaterial({ color: 0x20332f, roughness: 0.75, metalness: 0.05 });
+  const clampPadMat = new THREE.MeshStandardMaterial({ color: 0x256b62, roughness: 0.55, metalness: 0.1 });
+  const boltMat = new THREE.MeshStandardMaterial({ color: 0x2f3b37, roughness: 0.3, metalness: 0.75 });
+
+  const baseGeo = new RoundedBoxGeometry(1.36, 0.44, 0.96, 4, 0.045);
+  const topGeo = new RoundedBoxGeometry(1.06, 0.42, 0.84, 4, 0.045);
+
+  function buildForceArrow(colorHex) {
+    const g = new THREE.Group();
+    const shaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.024, 0.024, 0.28, 12),
+      new THREE.MeshBasicMaterial({ color: colorHex })
+    );
+    shaft.position.y = 0.14;
+    const head = new THREE.Mesh(
+      new THREE.ConeGeometry(0.065, 0.14, 16),
+      new THREE.MeshBasicMaterial({ color: colorHex })
+    );
+    head.position.y = 0.32;
+    g.add(shaft, head);
+    return g;
+  }
+
+  function createSetup(xCenter, isBolted) {
+    const root = new THREE.Group();
+    root.position.set(xCenter, 0, 0);
+
+    const baseMesh = new THREE.Mesh(baseGeo, baseBlockMat);
+    baseMesh.position.y = 0.22;
+    baseMesh.castShadow = true;
+    baseMesh.receiveShadow = true;
+    root.add(baseMesh);
+
+    const topMesh = new THREE.Mesh(topGeo, topBlockMat);
+    topMesh.position.y = 0.65;
+    topMesh.castShadow = true;
+    topMesh.receiveShadow = true;
+    root.add(topMesh);
+
+    // Internal fastening bolt (only in CASE A)
+    let boltGroup = null;
+    if (isBolted) {
+      boltGroup = new THREE.Group();
+      const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.62, 20), boltMat);
+      shank.position.y = 0.44;
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 6), boltMat);
+      head.position.y = 0.74;
+      const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 6), boltMat);
+      nut.position.y = 0.15;
+      boltGroup.add(shank, head, nut);
+      root.add(boltGroup);
+    }
+
+    // Side robot pusher finger (approaches from left)
+    const pusher = new THREE.Group();
+    const armRod = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.68, 18), metalMat);
+    armRod.rotation.z = Math.PI / 2;
+    armRod.position.x = -0.42;
+    armRod.castShadow = true;
+    const wrist = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.26, 0.34, 3, 0.025), metalMat);
+    wrist.position.x = -0.08;
+    wrist.castShadow = true;
+    const pad = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.24, 0.32, 2, 0.015), padMat);
+    pad.position.x = 0.01;
+    const pushArrow = buildForceArrow(0xa94e36);
+    pushArrow.rotation.z = -Math.PI / 2;
+    pushArrow.position.set(-0.56, 0.22, 0);
+    pusher.add(armRod, wrist, pad, pushArrow);
+    pusher.position.set(-1.18, 0.22, 0);
+    root.add(pusher);
+
+    // Top hold-down clamp gripper (descends vertically onto left ledge of base block)
+    const clamp = new THREE.Group();
+    const vRod = new THREE.Mesh(new CylinderGeometrySafe(0.055, 0.62), metalMat);
+    vRod.position.y = 0.42;
+    vRod.castShadow = true;
+    const yoke = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.11, 0.42, 3, 0.02), metalMat);
+    yoke.position.y = 0.10;
+    yoke.castShadow = true;
+    const cPad = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.06, 0.40, 2, 0.015), clampPadMat);
+    cPad.position.y = 0.03;
+    const downArrow = buildForceArrow(0x256b62);
+    downArrow.rotation.z = Math.PI;
+    downArrow.position.set(0, 0.88, 0);
+    clamp.add(vRod, yoke, cPad, downArrow);
+    clamp.position.set(-0.54, 1.55, 0);
+    clamp.visible = false;
+    root.add(clamp);
+
+    scene.add(root);
+    return { root, baseMesh, topMesh, boltGroup, pusher, pushArrow, clamp, isBolted };
+  }
+
+  function CylinderGeometrySafe(r, h) {
+    return new THREE.CylinderGeometry(r, r, h, 18);
+  }
+
+  const caseA = createSetup(-1.72, true);
+  const caseB = createSetup(1.72, false);
+  const setups = [caseA, caseB];
+
+  let mode = 'idle';
+  let tStart = performance.now();
+
+  const btns = Array.from(document.querySelectorAll('[data-probe]'));
+  const xray = document.getElementById('bolt-xray');
+  const stA = document.getElementById('probe-state-a');
+  const stB = document.getElementById('probe-state-b');
+  const statusEl = document.getElementById('probe-status');
+
+  const meta = {
+    idle: {
+      a: ['外見では未判別', 'is-same'],
+      b: ['外見では未判別', 'is-same'],
+      s: '2組の上下ブロックは、外から見ただけでは固定されているか分かりません。①と②の押し方を比べてみてください。'
+    },
+    push: {
+      a: ['結果：上下いっしょに動いた', 'is-same'],
+      b: ['結果：上下いっしょに動いた', 'is-same'],
+      s: '① 下のブロックをそのまま押すと、固定（左）でも摩擦のみ（右）でも上下が一緒にスライドし、まったく同じ結果になります。'
+    },
+    brace: {
+      a: ['結果：動かない（固定と判明）', 'is-diff-a'],
+      b: ['結果：上だけズレた（非固定と判明）', 'is-diff-b'],
+      s: '② 緑のクランプで下の土台を上から押さえ、上のブロックだけを押すと、左は止まり、右は上だけスライドして違いがはっきり現れます。'
+    }
+  };
+
+  function setMode(m) {
+    mode = m;
+    tStart = performance.now();
+    btns.forEach(b => b.classList.toggle('is-active', b.dataset.probe === m));
+    stA.textContent = meta[m].a[0];
+    stA.className = 'demo-cell-state ' + meta[m].a[1];
+    stB.textContent = meta[m].b[0];
+    stB.className = 'demo-cell-state ' + meta[m].b[1];
+    statusEl.textContent = meta[m].s;
+  }
+  btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.probe)));
+
+  xray.addEventListener('change', () => {
+    const on = xray.checked;
+    baseBlockMat.transparent = on;
+    baseBlockMat.opacity = on ? 0.36 : 1.0;
+    baseBlockMat.depthWrite = !on;
+    topBlockMat.transparent = on;
+    topBlockMat.opacity = on ? 0.42 : 1.0;
+    topBlockMat.depthWrite = !on;
+    baseBlockMat.needsUpdate = true;
+    topBlockMat.needsUpdate = true;
+  });
+
+  // Orbit drag
+  let drag = null;
+  host.addEventListener('pointerdown', (e) => {
+    drag = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch };
+    host.setPointerCapture(e.pointerId);
+  });
+  host.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    camYaw = Math.max(-1.1, Math.min(1.1, drag.yaw - (e.clientX - drag.x) * 0.007));
+    camPitch = Math.max(0.08, Math.min(0.95, drag.pitch + (e.clientY - drag.y) * 0.006));
+    updateCam();
+  });
+  host.addEventListener('pointerup', () => { drag = null; });
+  host.addEventListener('pointercancel', () => { drag = null; });
+  host.addEventListener('dblclick', () => {
+    camYaw = 0.16;
+    camPitch = 0.34;
+    updateCam();
+  });
+
+  function resize() {
+    const r = host.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(host);
+  resize();
+
+  const ease = u => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = (now - tStart) / 1000;
+
+    setups.forEach(s => {
+      let baseX = 0;
+      let topX = 0;
+      let pusherX = -1.18;
+      let pusherY = 0.22;
+      let showPushArrow = false;
+      let showClamp = false;
+      let clampY = 1.55;
+
+      if (mode === 'push') {
+        const approach = ease(dt / 0.32);
+        const slide = ease((dt - 0.28) / 0.65) * 0.48;
+        pusherY = 0.22;
+        pusherX = -1.18 + 0.50 * approach + slide;
+        baseX = slide;
+        topX = slide;
+        showPushArrow = dt > 0.15;
+      } else if (mode === 'brace') {
+        showClamp = true;
+        const clampDown = ease(dt / 0.36);
+        clampY = 1.55 - (1.55 - 0.44) * clampDown; // seats firmly on base top (y=0.44)
+
+        pusherY = 0.65; // aims at top block!
+        const approach = ease((dt - 0.32) / 0.28);
+        showPushArrow = dt > 0.42;
+
+        if (s.isBolted) {
+          // Contacts top block at x = -0.53 and stalls with slight strain vibration
+          const strain = (dt > 0.6 && dt < 1.15) ? Math.sin((dt - 0.6) * 38) * 0.012 * (1 - (dt - 0.6) / 0.55) : 0;
+          pusherX = -1.18 + 0.64 * approach;
+          topX = strain;
+        } else {
+          // Base stays pinned at 0; top block slides cleanly to the right!
+          const slide = ease((dt - 0.58) / 0.62) * 0.50;
+          pusherX = -1.18 + 0.64 * approach + slide;
+          topX = slide;
+        }
+      }
+
+      s.baseMesh.position.x += (baseX - s.baseMesh.position.x) * 0.24;
+      s.topMesh.position.x += (topX - s.topMesh.position.x) * 0.24;
+      if (s.boltGroup) s.boltGroup.position.x = s.baseMesh.position.x;
+
+      s.pusher.position.x += (pusherX - s.pusher.position.x) * 0.25;
+      s.pusher.position.y += (pusherY - s.pusher.position.y) * 0.25;
+      s.pushArrow.visible = showPushArrow;
+
+      s.clamp.visible = showClamp;
+      if (showClamp) {
+        s.clamp.position.y += (clampY - s.clamp.position.y) * 0.26;
+      } else {
+        s.clamp.position.y = 1.55;
+      }
+    });
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+})();
 </script>
 </body>
 </html>
