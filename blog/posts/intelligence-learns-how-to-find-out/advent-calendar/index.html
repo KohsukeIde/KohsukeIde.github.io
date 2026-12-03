@@ -791,7 +791,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
       <div class="intro">
         <p>こんにちは，筑波大学 修士2年の井手康允です．普段は産総研で RA をしながら，3D/Video/Action モデルの評価（の評価？），マルチモーダルアライメント関連（e.g., Platonic Representation Hypothesis）の研究をしています．<a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">LENS × cvpaper.challenge Advent Calendar 2026</a> の3日目を担当します．1日目の<a href="https://mickey0226.github.io/lens-advent/" target="_blank" rel="noopener noreferrer">小島さん</a>，2日目の<a href="https://note.com/shumpei_maxwell/n/n22b73f1eceb1" target="_blank" rel="noopener noreferrer">竹崎さん</a>と同じく，視覚若手の会 LENS の運営に関わっています．</p>
         <p>本来はこの場を借りて私のサイドプロジェクトの1つを公開する予定だったのですが，公開準備が間に合わなかったので，急遽テーマを変えさせていただきました．（今回のブログの内容が薄いと思ったらそういうことです…研究の予告ページだけ記事の最後に置いておきます．）</p>
-        <p>今回代わりに書くのは，<strong>「知覚と行動（Perception × Action）を結びつけるときに必要なものは何か」</strong>という話です．</p>
+        <p>今回代わりに書くのは，<strong>「<a href="https://www.vincentsitzmann.com/blog/bitter_lesson_of_cv/#the-key-challenge-of-perception-action-loops-and-world-models" target="_blank" rel="noopener noreferrer">知覚と行動（Perception × Action）を結びつける</a>ときに必要なものは何か」</strong>という話です．</p>
       </div>
 
       <section class="blog-section" id="sec-shadow">
@@ -834,7 +834,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
         </figure>
 
         <p>正面から1つのスポットライトを当てたとき，飛行機の形をした点群も，光の向きに沿って前後にバラバラに引き伸ばされた点群も，奥の壁にはまったく同じ「飛行機の影」を落とします．壁に映った影（1つのベンチマークスコア）だけを見ていても，そこにある実体が何か？は区別できません．</p>
-        <p>実際，Point-MAE ではマスクして隠したはずのパッチの中心座標がそのままデコーダに渡されており，その中心点だけでも全体の形が見えてしまっていました．PointGPT でも，自己回帰の要であるパッチの並び順をランダムに崩したり，先が見えないようにするマスクを外したりしても，ベンチマークスコアはほとんど落ちませんでした．提案した設計どおりに学べていなくても，ベンチマーク上は高いスコアが出てしまいます．</p>
+        <p>実際，<a href="https://arxiv.org/abs/2203.06604" target="_blank" rel="noopener noreferrer">Point-MAE</a> ではマスクして隠したはずのパッチの中心座標がそのままデコーダに渡されており，その中心点だけでも全体の形が見えてしまっていました．<a href="https://arxiv.org/abs/2305.11487" target="_blank" rel="noopener noreferrer">PointGPT</a> でも，自己回帰の要であるパッチの並び順をランダムに崩したり，先が見えないようにするマスクを外したりしても，ベンチマークスコアはほとんど落ちませんでした．このように，提案した設計通りに学べていなくても，ベンチマーク上は高いスコアが出てしまいます．</p>
         <p>この現象は 3D に限った話ではないです．<a href="https://arxiv.org/abs/2608.14286" target="_blank" rel="noopener noreferrer">VLM</a> では文字の意味はそのままに色を変えるだけで判断が変わってしまったり，<a href="https://arxiv.org/abs/2611.38676" target="_blank" rel="noopener noreferrer">VLA</a> では操作対象の位置を少しずらしただけでそれまで解けていたタスクが解けなくなる現象も確認しました．最近のトレンドである <a href="https://drive.google.com/file/d/1_ZKyKTMCq2xMfhlKzv7L0qsQT3gE8_Uz/view?usp=sharing" target="_blank" rel="noopener noreferrer">Latent Action Model</a> においても，未来のフレームを綺麗に予測できること（ベンチマークの指標）と，実際に起きた行動を一意に特定すること（本来評価したい能力）は一致しませんでした．</p>
         <p>ここから言えるのは，1つの角度（ベンチマーク）から見た影（スコア）がもっともらしいだけでは，モデルの中身が分かったことにはならないということです．</p>
       </section>
