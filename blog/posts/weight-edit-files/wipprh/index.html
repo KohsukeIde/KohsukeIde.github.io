@@ -70,6 +70,8 @@
   d-article .tbl table tbody tr:first-child td { padding-top: 8px; }
   d-article .tbl table thead th.hl { color: #1d5ca8; background: #e8f1fc; }
   d-article .tbl table td.hl, d-article .tbl table tr.hl td { color: #1d5ca8; font-weight: 600; background: #f3f8fe; }
+  d-article .tbl.tbl-teal table thead th.hl { color: #0a6b50; background: #e3f4ee; }
+  d-article .tbl.tbl-teal table td.hl { color: #0a6b50; background: #f1faf6; }
   d-article .nw { white-space: nowrap; }
   @media (max-width: 768px) { d-article .tbl table code { white-space: normal; }
     d-article .tbl table th, d-article .tbl table td { padding: 5px 7px; } }
@@ -470,7 +472,7 @@
   <img src="assets/fig_v15_sizes.svg" alt="Moved as a rotation edit, the loop fix an agent made in the 0.8B raises Qwen3.5-2B, 4B, 9B and 27B about as much as training on the fix does. MATH-500 accuracy without the presence penalty. Every bar starts at the model before (grey). Teal ">
   <figcaption><strong>Figure 2.</strong> Moved as a rotation edit, the loop fix an agent made in the 0.8B raises Qwen3.5-2B, 4B, 9B and 27B about as much as training on the fix does. MATH-500 accuracy without the presence penalty. Every bar starts at the model before (grey). Teal is what the rotation edit adds with no training, and blue is what training on the next-token diff adds.</figcaption>
 </figure>
-<p><strong>The loop fix moves, and it does as much as training.</strong> The sampler on Qwen's model card has a presence penalty, a penalty on tokens that have already appeared, and the penalty by itself cuts loops. Without it the bigger models loop too, and the rotation edit takes the 2B from 45.4% to 85.1% and the 27B from 94.2% to 98.6%, within two points of the models trained on the fix at every size (Figure 2). With the penalty, the sampler of the WSP post, the 2B goes from 67.7% to 87.1%, and the trained 2B reaches 87.5%. On AIME 2024 and 2025 the 2B's score triples, from 10.4% to 31.0% (29.2% after training), and the two ways are level at every size. The two linear-program loop fixes move the same way. Moving the fix takes 4 minutes on one GPU for the 2B and 21 minutes for the 27B, a model 34 times the size of the one the agent edited.</p>
+<p><strong>The loop fix moves, and it does as much as training.</strong> The sampler on Qwen's model card has a presence penalty, a penalty on tokens that have already appeared, and the penalty by itself cuts loops. Without it the bigger models loop too, and the rotation edit takes the 2B from 45.4% to 85.1% and the 27B from 94.2% to 98.6%, within two points of the models trained on the fix at every size (Figure 2). With the penalty (the sampler of the WSP post), the 2B goes from 67.7% to 87.1%, against 79.9% with the rotation alone and 83.5% with the token bias alone, and the trained 2B reaches 87.5%. On AIME 2024 and 2025 the 2B's score triples, from 10.4% to 31.0% (29.2% after training), and the two ways are level at every size. The two linear-program loop fixes move the same way. Moving the fix takes 4 minutes on one GPU for the 2B and 21 minutes for the 27B, a model 34 times the size of the one the agent edited.</p>
 <figure class="fig-mid">
   <img src="assets/fig_v15_parts.svg" alt="The rotation stops the loops, the token bias ends the thinking, and only the two together reach the trained model. Share of the 2B&#x27;s MATH-500 answers (no presence penalty) that finish correct, finish wrong, or reach the token limit in a loo">
   <figcaption><strong>Figure 3.</strong> The rotation stops the loops, the token bias ends the thinking, and only the two together reach the trained model. Share of the 2B's MATH-500 answers (no presence penalty) that finish correct, finish wrong, or reach the token limit in a loop or without one. The column at the right is the accuracy, which also counts correct answers given before the limit was reached.</figcaption>
@@ -481,7 +483,7 @@
   <img src="assets/fig_v15_cost.svg" alt="What it costs to change Qwen2.5-7B" style="display:block;max-width:700px;margin:14px auto 0">
   <figcaption><strong>Figure 4.</strong> An RL update trained on Qwen2.5-0.5B, rotated into bigger Qwen2.5 models, adds 5 to 7 points on MATH-500, about as much as training on its diff adds and about half of what RL on the model itself adds (dark lines), for under 1% of RL's GPU time. Top, one greedy answer per problem. Bottom, GPU time for the 7B. RL is 150 steps of 90 seconds on eight GPUs (we timed its first eight steps), the diff is 30 steps, and the rotation edit is the whole job on one GPU.</figcaption>
 </figure>
-<p><strong>An RL update moves too, and here the rotation does the work.</strong> The loop fix is one direction that an agent picked. The RL update of <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> is a mask over the weights of a 0.5B model that came out of an RL run. Recorded and rotated in the same way, with no token bias, it raises Qwen2.5-3B, 7B, 14B and 32B by 5.0, 6.8, 6.6 and 7.0 points on MATH-500 (Figure 4). The 32B is 64 times the size of the model that was trained. This is not a token bias in disguise. The update's own token bias adds 5.8 points at the 3B and 0.4 at the 32B, where the rotation adds 7.0, the reverse of the loop fix. At the 7B and the 14B the rotation gains about half of what RL on the model itself gains. RL on the 7B takes 3.8 hours on eight GPUs, and the rotation edit takes 10 minutes on one. No reward, no rollout and no training run touches the bigger model.</p>
+<p><strong>An RL update moves too, and here the rotation does the work.</strong> The loop fix is one direction that an agent picked. The RL update of <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> is a mask over the weights of a 0.5B model that came out of an RL run. Recorded and rotated in the same way, with no token bias, it raises Qwen2.5-3B, 7B, 14B and 32B by 5.0, 6.8, 6.6 and 7.0 points on MATH-500 (Figure 4). The 32B is 64 times the size of the model that was trained. A token bias does not explain this gain. The update's own token bias adds 5.8 points at the 3B and 0.4 at the 32B, where the rotation adds 7.0, the reverse of the loop fix. At the 7B and the 14B the rotation gains about half of what RL on the model itself gains. RL on the 7B takes 3.8 hours on eight GPUs, and the rotation edit takes 10 minutes on one. No reward, no rollout and no training run touches the bigger model.</p>
 <h3 id="how-a-rotation-edit-is-built">How a rotation edit is built</h3>
 <p>Each of the three steps is a forward pass or a closed-form solve.</p>
 <ul>
@@ -500,7 +502,7 @@
 <p><strong>Can the rotation carry the bias if the last layer is rotated too?</strong> No. With the 0.8B's last layer added, the rotation alone brings the 2B to 78.3%, against 77.3% without it and 85.1% with the bias.</p>
 <p><strong>Which layers?</strong> The loop fix is recorded at the 0.8B's layers 15 and 19, where the agent edited, and written at the 2B's layers 15 and 19, at the 4B's and the 9B's layers 19 and 27, and at the 27B's layers 51, 55 and 59. The RL update is recorded at six layers of the 0.5B and written at the layers of the same relative depth.</p>
 <p><strong>How much of what training changes can a rotation reach?</strong> A rotation maps the small model's hidden space onto a part of the bigger model's space, and whatever it writes lies inside that part. When we train the bigger model on the loop fix's diff and split its change into what lies inside and what lies outside, 77% of the 2B's change is inside and 53% of the 27B's.</p>
-<div class="tbl"><table>
+<div class="tbl tbl-teal"><table>
 <thead><tr><th><span class="nw">MATH-500</span>, no presence penalty</th><th>before</th><th>token bias alone</th><th>rotation alone</th><th class="hl">rotation edit</th><th>trained on the diff</th></tr></thead>
 <tbody>
 <tr><td><span class="nw">Qwen3.5-2B</span></td><td>45.35%</td><td>78.1%</td><td>77.3%</td><td class="hl"><strong>85.1%</strong></td><td>86.5%</td></tr>
@@ -509,7 +511,7 @@
 <tr><td><span class="nw">Qwen3.5-27B</span></td><td>94.15%</td><td>98.6%</td><td>96.8%</td><td class="hl"><strong>98.6%</strong></td><td>98.7%</td></tr>
 </tbody>
 </table></div>
-<div class="tbl"><table>
+<div class="tbl tbl-teal"><table>
 <thead><tr><th>AIME 2024 and 2025</th><th>before</th><th class="hl">rotation edit</th><th>trained on the diff</th></tr></thead>
 <tbody>
 <tr><td><span class="nw">Qwen3.5-2B</span></td><td>10.4%</td><td class="hl"><strong>31.0%</strong></td><td>29.2%</td></tr>
@@ -518,7 +520,7 @@
 <tr><td><span class="nw">Qwen3.5-27B</span></td><td>84.8%</td><td class="hl"><strong>86.0%</strong></td><td>88.0%</td></tr>
 </tbody>
 </table></div>
-<div class="tbl"><table>
+<div class="tbl tbl-teal"><table>
 <thead><tr><th>The <span class="nw">linear-program</span> loop fixes, <span class="nw">MATH-500</span></th><th>rotation alone</th><th class="hl">rotation edit</th><th>trained on its diff</th></tr></thead>
 <tbody>
 <tr><td>on the agent's direction, 2B</td><td>74.6%</td><td class="hl"><strong>84.3%</strong></td><td>84.6%</td></tr>
@@ -538,7 +540,7 @@
 </figure>
 <p>A rotation edit has three limits (Figure 5).</p>
 <p><strong>A rule fades with size.</strong> Rotated into the 2B, the rule is followed in 41% of the answers about people nobody edited. That is more than in the edited 0.8B itself (31%) and twice what MEMIT gives when it is applied to the 2B directly (20%). But the share falls with size, to 26% at the 4B, 18% at the 9B and 5% at the 27B, where training on the diff still gives 37%. These numbers use a rotation fitted on what each word's readout looks like, which moves the rule best. The rotation of the method above, fitted on hidden states, gives 31% at the 2B, 11% at the 4B and 7% at the 9B. We do not know yet why the rule fades. MEMIT writes at a person's name and the answer is read out many tokens later. The 2B has the 0.8B's 24 layers, and in the deeper models the rotated change acts at other layers, near the top, where writing it did not bring the rule back.</p>
-<p><strong>Other labs' models gain nothing.</strong> On the loops' own text the rotated loop direction has its effect in all eleven models from other labs that we tried. But these models rarely loop, and their scores do not rise (two fall). Rotated into OLMo-2 1B, the rule shows up in 0.5% of the answers. And the token bias cannot be copied where the vocabulary differs.</p>
+<p><strong>Other labs' models gain nothing.</strong> On text that loops, the rotated loop direction has its effect in all eleven models from other labs that we tried. But these models rarely loop, and their scores do not rise (two fall). Rotated into OLMo-2 1B, the rule shows up in 0.5% of the answers. And the token bias cannot be copied where the vocabulary differs.</p>
 <p><strong>Coding gets worse.</strong> The 2B that gains 40 points on MATH-500 loses 7 on HumanEval+ and on MBPP+. On code the token bias brings loops back. With the rotation edit 49 of 1,512 MBPP+ answers end in a loop, against 23 for the unedited 2B and 1 with the rotation alone.</p>
 <p>The rest of this post is about the second way. Training on a next-token diff moves the rule at every size (37% at the 27B, against 5%) and into OLMo-2 1B (24%, against 0.5%), and the 2B it trains gains 9 to 11 points on the two coding sets. It costs a few minutes of training.</p>
 <h2 id="moving-an-edit-as-a-next-token-diff">Moving an edit as a next-token diff</h2>
@@ -1205,4 +1207,4 @@
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip15 the two parts beside the headline &middot; 2026-12-04 04:13 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip16 proofread, tables in the rotation colour &middot; 2026-12-04 04:17 JST</div>
