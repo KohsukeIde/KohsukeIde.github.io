@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Next-Token Diffs: LLMs can inherit weight edits without sharing weights · Kohsuke Ide</title>
+<meta name="description" content="A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Next-Token Diffs: LLMs can inherit weight edits without sharing weights">
+<meta property="og:description" content="A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.">
+<meta name="twitter:title" content="Next-Token Diffs: LLMs can inherit weight edits without sharing weights">
+<meta name="twitter:description" content="A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.">
+<meta property="og:url" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/">
+<link rel="canonical" href="https://kohsukeide.github.io/blog/posts/weight-edit-files/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" type="image/png" sizes="180x180">
+<meta property="og:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v50.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://kohsukeide.github.io/blog/posts/weight-edit-files/assets/card_v50.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="https://distill.pub/template.v2.js"></script>
+
+<d-front-matter>
+  <script type="text/json">{"title": "Next-Token Diffs", "description": "A weight edit made on a small LLM, written as next-token changes, is learned by larger LLMs and by LLMs from other labs, with no weights shared.", "authors": [{"author": "Kohsuke Ide", "authorURL": "https://kohsukeide.github.io/", "affiliations": []}, {"author": "Shumpei Takezaki", "authorURL": "https://shumpei-takezaki.github.io/", "affiliations": []}, {"author": "Yoshihiro Fukuhara", "authorURL": "https://gatheluck.net/home/", "affiliations": []}, {"author": "Hirokatsu Kataoka", "authorURL": "https://hirokatsukataoka.net/", "affiliations": []}, {"author": "Yutaka Satoh", "authorURL": "https://satoh-yutaka.github.io/", "affiliations": []}]}</script>
+</d-front-matter>
+
+<style>
+  d-byline .byline > div:last-child { display: none; }
+  d-byline .byline > div:nth-last-child(2) { display: none; }
+  d-byline .authors-affiliations h3:nth-of-type(2) { visibility: hidden; }
+  d-byline .byline, d-byline .authors-affiliations { display: block; }
+  d-byline .authors-affiliations h3, d-byline .authors-affiliations p.affiliation { display: none; }
+  d-byline .authors-affiliations p.author { display: inline; margin: 0; font-size: 15px; line-height: 1.6; white-space: nowrap; }
+  d-byline .authors-affiliations p.author .name::after { content: ','; }
+  d-byline .authors-affiliations p.author:nth-last-child(2) .name::after { content: ''; }
+  d-byline .authors-affiliations p.author span.name { color: #1a1a1a; }
+  d-byline .authors-affiliations p.author a.name { color: #2a78d6; }
+  d-byline .authors-affiliations p.author a.name:hover { text-decoration: underline; text-underline-offset: 3px; }
+  d-byline .authors-affiliations p.author .name::after { color: #1a1a1a; display: inline-block; }
+  d-article .lede { font-style: italic; color: #444; border-left: 3px solid #aaa; padding: 4px 0 4px 18px; margin: 28px 0; line-height: 1.6; }
+  d-article .lede em { font-style: normal; }
+  d-article blockquote { border-left: 3px solid #ddd; color: #444; padding: 4px 0 4px 16px; margin: 18px 0; }
+  d-article figure { margin: 34px 0; text-align: center; }
+  d-article figure.fig-mid { grid-column: middle; }
+  d-article figure.fig-page { grid-column: page; }
+  d-article figure.fig-page video.fig-video { max-width: 100%; }
+  d-article figure img { max-width: 100%; height: auto; }
+  /* 2026-11-19: a caption is as wide as the text column, so its lines line up with the text */
+  d-article figure figcaption { max-width: 704px; margin: 12px auto 0; font-size: 0.86em; line-height: 1.5; color: #777; text-align: left; }
+  d-article figure figcaption strong { color: #555; }
+  /* 2026-11-19 (owner: tables left-aligned, also in the deep dives): a table takes its own width and sits centred;
+     numbers centred, row labels left; headers break between words, in even lines */
+  d-article .tbl { overflow-x: auto; margin: 24px 0; }
+  /* a main-text table may use the figures' middle width, so its headers stay on one line; a narrow one stays narrow */
+  d-article > .tbl { grid-column: middle; }
+  d-article .tbl table tbody tr:first-child td { padding-top: 6px; }
+  d-article .tbl table { width: auto; max-width: 100%; margin: 0 auto; font-size: 0.88em; line-height: 1.45; border-collapse: collapse; border-bottom: none; }
+  d-article .tbl table th, d-article .tbl table td { padding: 6px 14px; border-bottom: 1px solid #e3e6ea; text-align: center; vertical-align: middle; text-wrap: balance; font-size: 1em; }
+  d-article .tbl table th:first-child, d-article .tbl table td:first-child { text-align: left; }
+  d-article .tbl table thead th { font-weight: 600; border-bottom: 1.5px solid #c9cfd6; vertical-align: bottom; }
+  d-article .tbl table code { font-size: 0.86em; white-space: nowrap; }
+  /* 2026-12-03 (owner: an easier table format): a soft frame, a header band, figures in tabular digits, and our column or
+     row (class hl) in blue on a light blue ground */
+  d-article .tbl table { border: 1px solid #dde2e7; border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; font-variant-numeric: tabular-nums; }
+  d-article .tbl table thead th { background: #f6f8fa; color: #4b5360; font-size: 0.93em; padding-top: 9px; padding-bottom: 8px; }
+  d-article .tbl table th, d-article .tbl table td { padding-left: 16px; padding-right: 16px; }
+  d-article .tbl table tbody tr:last-child td { border-bottom: none; }
+  d-article .tbl table td { padding-top: 8px; padding-bottom: 8px; }
+  d-article .tbl table tbody tr:first-child td { padding-top: 8px; }
+  d-article .tbl table thead th.hl { color: #1d5ca8; background: #e8f1fc; }
+  d-article .tbl table td.hl, d-article .tbl table tr.hl td { color: #1d5ca8; font-weight: 600; background: #f3f8fe; }
+  d-article .nw { white-space: nowrap; }
+  @media (max-width: 768px) { d-article .tbl table code { white-space: normal; }
+    d-article .tbl table th, d-article .tbl table td { padding: 5px 7px; } }
+  /* 2026-11-20 (draft_v21): TL;DR box, Figure 1 (teaser) and Figure 2 (the file, opened); post_widgets.py */
+  d-article .tldr { margin: 26px 0 8px; padding: 16px 22px 6px; background: #f4f7fb; border: 1px solid #d5e0ee; border-radius: 12px; }
+  d-article .tldr-k { font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .09em; color: #1a1a1a; margin-bottom: 4px; }
+  d-article .tldr p { font-size: 0.95em; line-height: 1.6; margin: 0 0 12px; }
+  d-article figure.teaser, d-article figure.filefig { grid-column: middle; margin: 26px 0 34px; text-align: left; }
+  d-article .tz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  d-article .tz-card, d-article .fx-step, d-article .fx-view { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  d-article .tz-card { border: 1.5px solid #d9dee4; border-radius: 12px; background: #fff; padding: 14px 15px 13px; display: flex; flex-direction: column; min-width: 0; }
+  d-article .tz-k { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 1.2; }
+  d-article .tz-k span { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #1a1a1a; white-space: nowrap; }
+  d-article .tz-k em { font-style: normal; font-size: 12px; color: #6b7480; text-align: right; }
+  d-article .tz-ask { margin: 10px 0 8px; padding: 7px 12px; border: 1.5px solid #d9dee4; border-radius: 14px; line-height: 1.3; background: #fff; display: flex; align-items: baseline; gap: 9px; }
+  d-article .tz-ask span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #8a93a0; }
+  d-article .tz-ask code { font: 13.5px Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; background: none; padding: 0; }
+  d-article .tz-term { position: relative; height: 240px; border-radius: 9px; background: #f6f7f8; border: 1px solid #e3e6ea; overflow: hidden; display: flex; flex-direction: column; }
+  d-article .tz-out { flex: 1 1 auto; min-height: 0; margin: 0; padding: 8px 10px 4px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;
+    font: 10.5px/1.42 Menlo, Consolas, "SF Mono", monospace; color: #2d333b; white-space: pre-line; overflow-wrap: anywhere; background: none; border: 0; }
+  d-article .tz-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 10px 6px; border-top: 1px solid #e3e6ea; background: #fff;
+    font-size: 12px; color: #59636e; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  d-article .tz-count b { color: #1a1a1a; }
+  d-article .tz-done { font-weight: 700; visibility: hidden; white-space: nowrap; }
+  d-article .tz-done.on { visibility: visible; }
+  d-article .tz-before .tz-done { color: #cf222e; font-weight: 600; } d-article .tz-after .tz-done { color: #1a7f37; }
+  d-article .tz-file { margin: 10px 0 0; border: 1.5px solid #2a78d6; border-radius: 9px; overflow: hidden; background: #fff; font: 12.5px/1.45 Menlo, Consolas, "SF Mono", monospace; }
+  d-article .tz-card .tz-file { flex: 1 1 auto; }
+  d-article .rc-head { display: flex; align-items: center; gap: 7px; padding: 6px 10px; background: #f1f6fd; border-bottom: 1px solid #cfe0f6;
+    font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #1a1a1a; }
+  d-article .rc-head svg { width: 17px; height: 17px; flex: none; }
+  d-article .rc-head em { margin-left: auto; font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #6b7480; white-space: nowrap; }
+  d-article .rc-cols { display: flex; justify-content: space-between; padding: 5px 10px 0; font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #8a93a0; }
+  d-article .rc-ctx { padding: 5px 10px 2px; color: #59636e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  d-article .rc-row { display: grid; grid-template-columns: 15px 1fr auto; padding: 3px 10px; white-space: nowrap; }
+  d-article .rc-row.minus { background: #ffebe9; color: #cf222e; } d-article .rc-row.plus { background: #dafbe1; color: #1a7f37; }
+  d-article .rc-row span:nth-child(3) { color: #1a1a1a; }
+  d-article .tz-s { margin-top: 11px; font-size: 14px; font-weight: 600; line-height: 1.35; color: #1a1a1a; }
+  d-article .tz-n { margin-top: auto; padding-top: 10px; font-size: 13px; color: #59636e; line-height: 1.3; }
+  d-article .tz-n b { display: block; font-size: 25px; line-height: 1.15; color: #1f2328; letter-spacing: -.5px; }
+  d-article .tz-open, d-article .fx-open { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #2a78d6; }
+  d-article a.tz-open { text-decoration: none; border-bottom: none; white-space: nowrap; }
+  d-article .tz-n-file { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; color: #2d333b; }
+  d-article a.tz-open:hover, d-article .fx-open:hover { text-decoration: underline; }
+  d-article .tz-ctl { text-align: right; margin-top: 6px; }
+  d-article .tz-play { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #59636e; background: none; border: 1px solid #d9dee4; border-radius: 6px; padding: 2px 9px; cursor: pointer; }
+  d-article .tz-play:hover { border-color: #8a93a0; color: #1a1a1a; }
+  /* 2026-12-01: play / pause icon + seek bar + time under each looping video (owner: a YouTube-like bar) */
+  d-article .vid-ctl { max-width: 1060px; margin: 8px auto 0; display: flex; align-items: center; gap: 10px; }
+  d-article figure.fig-page .vid-ctl, d-article figure.fig-page .vid-note { max-width: 100%; }
+  d-article .vid-play { flex: none; width: 30px; height: 26px; display: inline-flex; align-items: center; justify-content: center; color: #59636e; background: none; border: 1px solid #d9dee4; border-radius: 6px; padding: 0; cursor: pointer; }
+  d-article .vid-play svg { width: 12px; height: 12px; fill: currentColor; }
+  d-article .vid-play[data-state="playing"] .i-play, d-article .vid-play[data-state="paused"] .i-pause { display: none; }
+  d-article .vid-play:hover { border-color: #8a93a0; color: #1a1a1a; }
+  d-article .vid-play:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .vid-seek { position: relative; flex: 1 1 auto; min-width: 0; height: 26px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  d-article .vid-seek:focus { outline: none; }
+  d-article .vid-seek:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; border-radius: 4px; }
+  d-article .vid-track { position: absolute; left: 0; right: 0; top: 11px; height: 4px; background: #dde2e7; border-radius: 2px; overflow: hidden; transition: top .12s, height .12s; }
+  d-article .vid-seek:hover .vid-track, d-article .vid-seek.drag .vid-track, d-article .vid-seek:focus-visible .vid-track { top: 10px; height: 6px; border-radius: 3px; }
+  d-article .vid-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #2a78d6; }
+  d-article .vid-mark { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #ffffff; }
+  d-article .vid-knob { position: absolute; top: 13px; left: 0; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #2a78d6; box-shadow: 0 0 0 2px #ffffff; transform: scale(0); transition: transform .12s; pointer-events: none; }
+  d-article .vid-seek:hover .vid-knob, d-article .vid-seek.drag .vid-knob, d-article .vid-seek:focus-visible .vid-knob { transform: scale(1); }
+  @media (hover: none) { d-article .vid-knob { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { d-article .vid-track, d-article .vid-knob { transition: none; } }
+  d-article .vid-time { flex: none; font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #59636e; font-variant-numeric: tabular-nums; min-width: 5.6em; text-align: right; }
+  d-article .vid-note { max-width: 1060px; margin: 2px auto 0; text-align: right; }
+  d-article .vid-box { position: relative; max-width: 1060px; margin: 14px auto 0; }
+  d-article figure.fig-page .vid-box { max-width: 100%; }
+  d-article .vid-box video.fig-video { margin: 0; max-width: 100%; }
+  d-article .vid-step { position: absolute; padding: 0; margin: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+  d-article .vid-step:hover { background: rgba(42, 120, 214, 0.10); }
+  d-article .vid-step:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .vid-hint { font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #8a93a0; }
+  d-article figure .fig-setup { max-width: 704px; margin: 8px auto 0; font-size: 0.84em; color: #666; }
+  d-article figure .fig-setup summary { cursor: pointer; color: #2a78d6; font-weight: 600; width: fit-content; }
+  d-article figure .fig-setup p { margin: 6px 0 0; line-height: 1.5; font-size: 1em; }
+  /* Figure 2 */
+  d-article .fx-pipe { display: grid; grid-template-columns: minmax(0, .82fr) 26px minmax(0, 1.12fr) 26px minmax(0, 1fr); align-items: stretch; }
+  d-article .fx-step { border: 1.5px solid #d9dee4; border-radius: 12px; background: #fff; padding: 13px 14px 12px; display: flex; flex-direction: column; min-width: 0; }
+  d-article .fx-step.fx-file { border-color: #2a78d6; background: #fbfdff; }
+  d-article .fx-k { font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #1a1a1a; margin-bottom: 4px; text-wrap: balance; }
+  d-article .fx-m span, d-article .fx-x { text-wrap: balance; }
+  d-article .fx-k b { display: inline-block; width: 19px; height: 19px; line-height: 19px; border-radius: 50%; background: #1a1a1a; color: #fff; text-align: center; font-size: 11.5px; margin-right: 6px; }
+  d-article .fx-m { display: flex; align-items: center; gap: 9px; margin-top: 9px; }
+  d-article .fx-mlp { width: 42px; height: 35px; flex: none; }
+  d-article .fx-mlp.gray { color: #8a93a0; } d-article .fx-mlp.ink { color: #2d333b; } d-article .fx-mlp.blue { color: #2a78d6; }
+  d-article .fx-m b { display: block; font-size: 13.5px; color: #1a1a1a; line-height: 1.25; }
+  d-article .fx-m span { display: block; font-size: 12.5px; color: #59636e; line-height: 1.3; }
+  d-article .fx-x { margin: 9px 0 0 51px; font-size: 12.5px; font-weight: 600; color: #2a78d6; line-height: 1.3; }
+  d-article .fx-t { margin-top: auto; padding-top: 11px; font-size: 12.5px; color: #6b7480; line-height: 1.35; text-wrap: balance; }
+  d-article .fx-arrow { display: flex; align-items: center; justify-content: center; color: #8a93a0; }
+  d-article .fx-arrow svg { width: 22px; height: 17px; }
+  d-article .fx-open { margin-top: 10px; align-self: flex-start; background: #2a78d6; color: #fff; border: 0; border-radius: 7px; padding: 6px 13px; cursor: pointer; }
+  d-article .fx-open:hover { background: #1f66bd; text-decoration: none; }
+  d-article .fx-open:focus-visible, d-article .tz-play:focus-visible, d-article .fx-modes button:focus-visible, d-article .fx-text:focus-visible, d-article .fx-more:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .fx-view { margin-top: 12px; border: 1.5px solid #2a78d6; border-radius: 12px; background: #fff; overflow: hidden; }
+  d-article .fx-view[hidden] { display: none; }
+  d-article .fx-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 8px 14px; background: #f1f6fd; border-bottom: 1px solid #cfe0f6; }
+  d-article .fx-title { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #1a1a1a; }
+  d-article .fx-title svg { width: 18px; height: 18px; }
+  d-article .fx-where { font-size: 12.5px; color: #59636e; font-variant-numeric: tabular-nums; }
+  d-article .fx-modes { margin-left: auto; display: inline-flex; border: 1px solid #b9cfee; border-radius: 7px; overflow: hidden; }
+  d-article .fx-modes button { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; padding: 4px 11px; border: 0; background: #fff; color: #2a78d6; cursor: pointer; }
+  d-article .fx-modes button[aria-pressed="true"] { background: #2a78d6; color: #fff; }
+  /* 2026-12-03: which of the file's three texts is shown */
+  d-article .fx-srcs { margin-left: auto; display: inline-flex; border: 1px solid #c9cfd6; border-radius: 7px; overflow: hidden; }
+  d-article .fx-srcs + .fx-modes { margin-left: 8px; }
+  d-article .fx-srcs button { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; padding: 4px 10px; border: 0; background: #fff; color: #4b5360; cursor: pointer; }
+  d-article .fx-srcs button[aria-pressed="true"] { background: #4b5360; color: #fff; }
+  d-article .fx-srcs button:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .fx-srcs[hidden], d-article .fx-srcs button[hidden] { display: none; }
+  d-article .fx-body { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); }
+  d-article .fx-left { padding: 12px 14px 12px; border-right: 1px solid #e3e6ea; min-width: 0; }
+  d-article .fx-right { padding: 12px 14px 12px; min-width: 0; }
+  d-article .fx-h { font-size: 12.5px; color: #59636e; line-height: 1.35; margin-bottom: 8px; }
+  d-article .fx-text { font: 12.5px/1.75 Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 500px; overflow-y: auto; border-radius: 6px; }
+  d-article .fx-text .cx { color: #a3a8ae; }
+  d-article .fx-text .tk { cursor: pointer; border-radius: 3px; padding: 2px 0; }
+  d-article .fx-text .tk:hover { outline: 1px solid #8a93a0; }
+  d-article .fx-text .tk.top { box-shadow: inset 0 -2px 0 #2a78d6; }
+  d-article .fx-text .tk.sel { outline: 2px solid #1a1a1a; }
+  d-article .fx-text .nl { color: #b9bec4; }
+  d-article .fx-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 9px; font-size: 12px; color: #59636e; line-height: 1.3; }
+  d-article .fx-legend i { display: inline-block; width: 18px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  d-article .fx-legend .lg-a { background: linear-gradient(90deg, rgba(42,120,214,.08), rgba(42,120,214,.62)); } d-article .fx-legend .lg-b { height: 2px; vertical-align: 1px; border-radius: 0; background: #2a78d6; }
+  d-article .fx-pos { font-size: 12.5px; color: #59636e; line-height: 1.45; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  d-article .fx-pos b { color: #1a1a1a; }
+  d-article .fx-pos code, d-article .fx-use code { font: 12px Menlo, Consolas, "SF Mono", monospace; background: #f3f5f7; border-radius: 3px; padding: 1px 4px; color: #1a1a1a; white-space: pre-wrap; }
+  d-article .fx-table { font: 12px/1.5 Menlo, Consolas, "SF Mono", monospace; border: 1px solid #e3e6ea; border-radius: 8px; overflow: hidden; }
+  d-article .fx-rows { max-height: 268px; overflow-y: auto; }
+  d-article .fx-tr { display: grid; grid-template-columns: 14px minmax(0, 1fr) 132px 54px; gap: 0 6px; padding: 2.5px 10px; white-space: nowrap; align-items: baseline; }
+  d-article .fx-tr.st { grid-template-columns: 28px 62px 70px 70px minmax(0, 1fr); }
+  d-article .fx-tr > span { overflow: hidden; text-overflow: ellipsis; }
+  d-article .fx-tr.hd { color: #8a93a0; font-size: 11px; background: #f8f9fa; border-bottom: 1px solid #e3e6ea; padding-top: 4px; padding-bottom: 4px; }
+  d-article .fx-tr span.r { text-align: right; }
+  d-article .fx-tr.minus { background: #ffebe9; color: #cf222e; } d-article .fx-tr.plus { background: #dafbe1; color: #1a7f37; }
+  d-article .fx-tr.minus span:nth-child(3), d-article .fx-tr.plus span:nth-child(3) { color: #1a1a1a; }
+  d-article .fx-tr.tail { border-top: 1px solid #e3e6ea; color: #59636e; font-style: italic; }
+  d-article .fx-tr.st .dec { color: #8a93a0; } d-article .fx-tr.st.empty { color: #b9bec4; }
+  d-article .fx-more { display: block; width: 100%; text-align: left; font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #2a78d6; background: #fff; border: 0; border-top: 1px solid #e3e6ea; padding: 5px 10px; cursor: pointer; }
+  d-article .fx-note { font: 400 11.5px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #6b7480; padding: 6px 10px; border-top: 1px solid #e3e6ea; white-space: normal; }
+  d-article .fx-code { margin: 8px 0 0; padding: 8px 10px; border: 1px solid #e3e6ea; border-radius: 8px; background: #f8f9fa; font: 11px/1.5 Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; overflow-x: auto; white-space: pre; }
+  d-article .fx-code[hidden] { display: none; }
+  d-article .fx-note code.fx-sha { font-size: 10.5px; word-break: break-all; white-space: normal; background: none; padding: 0; }
+  d-article .fx-use { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: #2d333b; }
+  d-article .fx-use b { color: #1a1a1a; }
+  /* 2026-11-28 (owner: the code should read as code, coloured so that it matches the sentence under it, e.g. KL in one
+     colour in both): in the "as stored" view comments are grey, and four parts share a colour across the column list,
+     the code and the sentence: the stored change (blue), the tokens not stored (grey), the target (teal), the loss (red) */
+  d-article .fx-code .cm { color: #8a8f96; }
+  d-article .fx-view .hl { border-radius: 3px; padding: 0 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  d-article .fx-view .hl.h1 { background: #e3eefc; color: #1d5ca8; }
+  d-article .fx-view .hl.h2 { background: #dfe3e8; color: #3d444d; }
+  d-article .fx-view .hl.h3 { background: #e3f4ee; color: #0a6b50; }
+  d-article .fx-view .hl.h4 { background: #ffebe9; color: #cf222e; }
+  d-article .fx-view .hl b { color: inherit; }
+  d-article .fx-view .hl code { color: inherit; background: none; padding: 0; }
+  d-article .fx-note.fx-dl dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 10px; margin: 6px 0; }
+  d-article .fx-note.fx-dl dt { font: 600 11px/1.5 Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; }
+  d-article .fx-note.fx-dl dd { margin: 0; }
+  @media (max-width: 800px) { d-article .tz-grid { grid-template-columns: 1fr; } d-article .tz-term { height: 168px; }
+    d-article .fx-pipe { grid-template-columns: 1fr; } d-article .fx-arrow { height: 26px; } d-article .fx-arrow svg { transform: rotate(90deg); }
+    d-article .fx-body { grid-template-columns: 1fr; } d-article .fx-left { border-right: 0; border-bottom: 1px solid #e3e6ea; } d-article .fx-text { max-height: 300px; }
+    d-article .fx-modes { margin-left: 0; } d-article .fx-table { font-size: 11.5px; } d-article .fx-tr { grid-template-columns: 11px minmax(0, 1fr) 124px 44px; gap: 0 4px; padding-left: 8px; padding-right: 8px; }
+    d-article .fx-tr.st { grid-template-columns: 22px 54px 62px 62px minmax(0, 1fr); } }
+  /* 2026-11-19: records of the diff file, printed as a diff (minus = the token the repair lowers, plus = the one it raises) */
+  d-article .diffrec { margin: 22px 0 26px; border: 1px solid #d9dee4; border-radius: 10px; overflow: hidden; background: #fff;
+    font-family: Menlo, Consolas, "SF Mono", monospace; font-size: 13.5px; line-height: 1.5; }
+  d-article .diffrec .dr-head { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 14px; background: #f3f5f7; border-bottom: 1px solid #d9dee4; }
+  d-article .diffrec .dr-title { font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #1a1a1a; }
+  d-article .diffrec .dr-meta { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #777; }
+  d-article .diffrec .dr-cols, d-article .diffrec .dr-row { display: grid; grid-template-columns: 22px 1fr 168px 70px; padding: 3px 14px; }
+  d-article .diffrec .dr-cols { color: #8a93a0; font-size: 12px; padding-top: 7px; white-space: nowrap; }
+  d-article .diffrec .dr-cols span:nth-child(n+3), d-article .diffrec .dr-row span:nth-child(n+3) { text-align: right; }
+  d-article .diffrec .dr-ctx { padding: 9px 14px 4px; color: #59636e; white-space: pre-wrap; overflow-wrap: anywhere; }
+  d-article .diffrec .dr-row.minus { background: #ffebe9; color: #cf222e; }
+  d-article .diffrec .dr-row.plus { background: #dafbe1; color: #1a7f37; }
+  d-article .diffrec .dr-row span:nth-child(3) { color: #1a1a1a; }
+  d-article .diffrec .dr-row:last-child { padding-bottom: 6px; }
+  @media (max-width: 600px) { d-article .diffrec { font-size: 11.5px; } d-article .diffrec .dr-cols { font-size: 10px; }
+    d-article .diffrec .dr-cols, d-article .diffrec .dr-row { grid-template-columns: 16px 1fr 126px 50px; padding-left: 10px; padding-right: 10px; }
+    d-article .diffrec .dr-ctx { padding-left: 10px; padding-right: 10px; } }
+  d-article code { font-size: 0.9em; }
+  d-article .eqc { font-weight: 600; } d-article .eqc-diff { color: #1d5ca8; } d-article .eqc-edit { color: #1a7f37; } d-article .eqc-base { color: #8250df; }
+  d-article video.fig-video { width: 100%; max-width: 1060px; border-radius: 10px; display: block; margin: 14px auto 0; background: #ffffff; }
+  /* 2026-11-12: deep-dive cards (supporting experiments) */
+  d-article details.deep { margin: 22px 0 26px; border: 1px solid #dde2e7; border-left: 4px solid #2a78d6; border-radius: 10px; background: #f6f8fa; }
+  d-article details.deep > summary { list-style: none; cursor: pointer; padding: 12px 44px 12px 18px; position: relative; display: block; line-height: 1.45; }
+  d-article details.deep > summary::-webkit-details-marker { display: none; }
+  d-article details.deep > summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+    border-right: 2px solid #2a78d6; border-bottom: 2px solid #2a78d6; transform: rotate(45deg); transition: transform .15s; }
+  d-article details.deep[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+  d-article details.deep > summary:hover { background: #f1f6fd; border-radius: 10px; }
+  d-article details.deep[open] > summary { border-bottom: 1px solid #dde2e7; border-radius: 10px 10px 0 0; }
+  d-article .dd-kicker { display: block; font-size: 0.68em; letter-spacing: .09em; text-transform: uppercase; color: #2a78d6; font-weight: 700; margin-bottom: 2px; }
+  d-article .dd-title { display: block; font-weight: 600; color: #1a1a1a; }
+  d-article .dd-hint { display: block; color: #6b7480; font-size: 0.88em; margin-top: 2px; }
+  d-article .dd-body { padding: 6px 22px 6px; font-size: 0.93em; }
+  d-article .dd-close { text-align: right; font-size: 0.85em; margin: 4px 0 10px; }
+  d-article .dd-close a { color: #2a78d6; text-decoration: none; border-bottom: none; }
+  /* 2026-12-03 --cite: the Citation section at the end of the page (the WSP post's form) */
+  d-appendix .cite-lead { margin: 10px 0 4px; }
+  d-appendix .cite-text { margin: 0 0 6px; color: #1f2328; }
+  d-appendix .cite-text a { color: #2a78d6; overflow-wrap: anywhere; }
+  d-appendix .cite-bib { position: relative; background: #f6f8fa; border: 1px solid #dde2e7; border-radius: 8px; padding: 12px 14px; margin: 6px 0 0; }
+  d-appendix .cite-bib pre { margin: 0; font: 12.5px/1.55 SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; color: #1f2328; padding-right: 64px; }
+  d-appendix .cite-copy { position: absolute; top: 8px; right: 8px; font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #59636e;
+    background: #fff; border: 1px solid #c9cfd6; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+  d-appendix .cite-copy:hover { color: #1f2328; } d-appendix .cite-copy.done { color: #1a7f37; border-color: #1a7f37; }
+  d-appendix .cite-copy:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 1px; }
+  /* reading rail on wide screens */
+  /* 2026-11-27 (owner: the rail crossed the byline's rules at the top of the page, and should read more easily): it starts
+     below the byline and stops at 120 px once the byline has scrolled away (script below); 224 px wide from 1600 px, more space between
+     entries, balanced line breaks, wrapped lines kept tight */
+  nav.toc-rail { position: fixed; left: 24px; top: 120px; width: 180px; font-size: 14px; line-height: 1.32; display: none; z-index: 5; overflow: hidden; }
+  nav.toc-rail .rail-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a93a0; margin-bottom: 10px; }
+  nav.toc-rail a { display: block; color: #59636e; text-decoration: none; padding: 7px 0 7px 12px; border-left: 2px solid #dde2e7; text-wrap: balance; }
+  nav.toc-rail a:hover { color: #1f2328; }
+  nav.toc-rail a.gap { margin-top: 16px; }
+  nav.toc-rail .rail-grp { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: #8a93a0; padding: 0 0 4px 12px; margin-top: 16px; line-height: 1.25; text-wrap: balance; }
+  nav.toc-rail .rail-grp.first { margin-top: 0; } nav.toc-rail .rail-grp[hidden] { display: none; }
+  nav.toc-rail.tight .rail-grp { margin-top: 9px; padding-bottom: 2px; } nav.toc-rail.tight .rail-grp.first { margin-top: 0; }
+  nav.toc-rail a.on { color: #1f2328; border-left-color: #2a78d6; }
+  /* 2026-12-03 (owner: 「indexの位置おかしいぞ？windowのそとに飛び出てる」; under the byline the list ran off the bottom of a
+     780 px window): the rail always ends inside the window. An entry that does not fit whole is not drawn, and a mark
+     says the list goes on; entries come back as the page scrolls and room opens. In a low window the spacing tightens
+     (.tight), and then entries take one line each (.tighter); both are set from the window's height alone (script) */
+  nav.toc-rail a[hidden] { display: none; }
+  nav.toc-rail .rail-more { display: none; color: #8a93a0; padding: 1px 0 0 12px; font-size: 15px; letter-spacing: 2px; line-height: 1; }
+  nav.toc-rail.cut .rail-more { display: block; }
+  nav.toc-rail.tight a { padding-top: 3px; padding-bottom: 3px; line-height: 1.24; }
+  nav.toc-rail.tight a.gap { margin-top: 9px; }
+  nav.toc-rail.tight .rail-label { margin-bottom: 6px; }
+  nav.toc-rail.tighter a { white-space: nowrap; text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 1500px) { nav.toc-rail { display: block; } }
+  /* 2026-12-03 (owner: 「横の進捗バーとindexみたいなのは戻した方がいい」, the rail was hidden on 1440 px laptops): from 1400 px a
+     narrower rail, 16 + 140 px, which ends before the widest figures start at (1400 - 1072) / 2 = 164 px */
+  @media (min-width: 1400px) and (max-width: 1499px) { nav.toc-rail { display: block; left: 16px; width: 140px; font-size: 12.5px; }
+    nav.toc-rail a { padding: 6px 0 6px 9px; } }
+  /* 2026-12-03 (owner: 「横のindexと進捗消えてない？」, a window narrower than 1400 px had no rail): from 1100 px the narrow rail
+     sits beside the text column ((W - 704) / 2 is 198 px there) and fades out while something wider than the column, a
+     figure or the file viewer, is behind it (script below) */
+  @media (min-width: 1100px) and (max-width: 1399px) { nav.toc-rail { display: block; left: 16px; width: 140px; font-size: 12.5px; transition: opacity .18s; }
+    nav.toc-rail a { padding: 6px 0 6px 9px; } nav.toc-rail.rail-hide { opacity: 0; pointer-events: none; } }
+  /* the widest figures start at x = (W - 1072) / 2: 224 px of rail fits beside them from 1600 px, 180 px from 1500 px */
+  @media (min-width: 1600px) { nav.toc-rail { width: 224px; } }
+  /* 2026-11-28 --progress: reading gauge in the rail (percent beside the label, a 3 px bar under it); where the
+     rail is narrow or hidden (< 1400 px), also a 3 px bar along the top of the window */
+  nav.toc-rail .rail-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  nav.toc-rail .rail-pct { letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  nav.toc-rail .rail-track { height: 3px; background: #dde2e7; border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+  nav.toc-rail .rail-fill { display: block; height: 100%; width: 0; background: #2a78d6; }
+  .read-bar { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: #2a78d6; z-index: 20; pointer-events: none; }
+  @media (min-width: 1400px) { .read-bar { display: none; } }
+  /* 2026-11-27: --subtitle, a plain small line under the title */
+  d-title p.subtitle { font-size: 19px; line-height: 1.45; font-weight: 400; color: #6b7480; margin-top: 6px; margin-bottom: 0; }
+  @media (max-width: 600px) { d-title p.subtitle { font-size: 16px; } }
+  /* 2026-12-02: --title-kicker, the name as a small line above the claim (the WSP post's .title-kicker) */
+  d-title h1 .title-kicker { display: block; margin: 0 0 6px; font-size: 26px; font-weight: 300; line-height: 1.4; letter-spacing: normal; color: #59636e; }
+  @media (max-width: 600px) { d-title h1 .title-kicker { font-size: 20px; } }
+</style>
+
+<script>
+  // display math centred, as in the earlier posts (plato-is-not-a-space)
+  function centerDisplayMath() {
+    document.querySelectorAll('d-math').forEach(el => {
+      if (!el.shadowRoot || el.dataset.mathStyleInjected) return;
+      const style = document.createElement('style');
+      style.textContent =
+        'span.katex-display{text-align:center !important;margin:0.5em 0 !important;padding:8px 0 !important;overflow-x:auto;}' +
+        'span.katex-display > .katex{text-align:center !important;}';
+      el.shadowRoot.appendChild(style);
+      el.dataset.mathStyleInjected = '1';
+    });
+  }
+  document.addEventListener('DOMContentLoaded', centerDisplayMath);
+  window.addEventListener('load', centerDisplayMath);
+  new MutationObserver(centerDisplayMath).observe(document.documentElement, { childList: true, subtree: true });
+</script>
+
+<d-title>
+  <h1><span class="title-kicker">Next-Token Diffs</span> LLMs can inherit weight edits without sharing weights</h1>
+</d-title>
+
+<nav class="toc-rail" aria-label="In this post"><div class="rail-label rail-head">In this post<span class="rail-pct">0%</span></div><div class="rail-track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="rail-fill"></span></div><div class="rail-grp first" aria-hidden="true">How it works</div><a href="#weight-edits-are-trapped-in-their-source-model">Weight edits are trapped in their source model</a><a href="#moving-an-edit-as-a-next-token-diff">Moving an edit as a next-token diff</a><a href="#why-diff-training-beats-imitation">Why diff training beats imitation</a><div class="rail-grp" aria-hidden="true">How diffs behave</div><a href="#one-diff-transfers-across-sizes-and-tokenizers">One diff transfers across sizes and tokenizers</a><a href="#shuffling-positions-breaks-the-transfer-to-the-2b-and-4b">Shuffling positions breaks the transfer to the 2B and 4B</a><a href="#compressing-a-diff-to-a-bias-and-four-numbers">Compressing a diff to a bias and four numbers</a><div class="rail-grp" aria-hidden="true">RL, rules, and patches</div><a href="#transferring-rl-from-0-5b-to-7b-and-14b">Transferring RL from 0.5B to 7B and 14B</a><a href="#transferring-an-abstract-rule-not-just-80-facts">Transferring an abstract rule, not just 80 facts</a><a href="#inspecting-a-diff-with-only-a-tokenizer">Inspecting a diff with only a tokenizer</a><a href="#flipping-mixing-and-chaining-diffs">Flipping, mixing, and chaining diffs</a><div class="rail-grp" aria-hidden="true">Discussion</div><a href="#limits-and-related-work">Limits and related work</a><a href="#the-bet">The bet</a><div class="rail-more" aria-hidden="true">⋯</div></nav>
+<div class="read-bar" aria-hidden="true"></div>
+<script>
+  // highlight the section in view
+  (function () {
+    const links = Array.from(document.querySelectorAll('nav.toc-rail a'));
+    function onScroll() {
+      let cur = null;
+      for (const a of links) { const h = document.getElementById(a.getAttribute('href').slice(1)); if (h && h.getBoundingClientRect().top < 160) cur = a; }
+      links.forEach(a => a.classList.toggle('on', a === cur));
+    }
+    window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('load', onScroll);
+    // keep the rail below the byline's lower rule; once the byline has scrolled away it stays at 120 px
+    const rail = document.querySelector('nav.toc-rail');
+    const grps = Array.from(document.querySelectorAll('nav.toc-rail .rail-grp'));
+    // 2026-12-03: the loosest spacing whose whole list fits under the docked position (top 120 px), from the window's
+    // height alone, so it does not change while the page scrolls
+    function fit() {
+      if (!rail) return;
+      rail.classList.remove('tight', 'tighter', 'cut'); links.forEach((a) => { a.hidden = false; }); grps.forEach((g) => { g.hidden = false; }); rail.style.maxHeight = 'none';
+      const room = window.innerHeight - 120 - 16;
+      if (rail.scrollHeight > room) { rail.classList.add('tight'); if (rail.scrollHeight > room) rail.classList.add('tighter'); }
+      lastRoom = -1;
+    }
+    let lastRoom = -1;
+    function place() {
+      const by = document.querySelector('d-byline'); if (!rail || !by) return;
+      const top = Math.max(120, Math.round(by.getBoundingClientRect().bottom + 40));
+      const room = window.innerHeight - top - 16;
+      rail.style.top = top + 'px'; rail.style.maxHeight = Math.max(0, room) + 'px';
+      if (room === lastRoom) return; lastRoom = room;
+      // only whole entries: the first one that would cross the window's edge and all after it are not drawn
+      links.forEach((a) => { a.hidden = false; }); grps.forEach((g) => { g.hidden = false; }); rail.classList.remove('cut');
+      if (rail.scrollHeight <= room) return;
+      rail.classList.add('cut'); const more = rail.querySelector('.rail-more'), mh = more ? more.offsetHeight + 2 : 0;
+      const ends = links.map((a) => a.offsetTop + a.offsetHeight); let cut = false;
+      links.forEach((a, k) => { if (ends[k] + mh > room) cut = true; a.hidden = cut; });
+      grps.forEach((g) => { const n = g.nextElementSibling; g.hidden = !!(n && n.hidden); });
+    }
+    // 2026-12-03: below 1400 px the rail shares the margin with whatever is wider than the text column; hide it while
+    // such a block is behind it, show it again beside plain text
+    function clash() {
+      if (!rail) return;
+      if (window.innerWidth >= 1400 || getComputedStyle(rail).display === 'none') { rail.classList.remove('rail-hide'); return; }
+      const r = rail.getBoundingClientRect(); let hit = false;
+      for (const e of document.querySelectorAll('d-article figure, d-article table, d-article pre, d-article video, d-article details')) {
+        const q = e.getBoundingClientRect();
+        if (q.width && q.bottom > r.top && q.top < r.bottom && q.left < r.right + 14 && q.right > r.left) { hit = true; break; }
+      }
+      rail.classList.toggle('rail-hide', hit);
+    }
+    function both() { place(); clash(); }
+    function all() { fit(); both(); }
+    window.addEventListener('scroll', both, { passive: true }); window.addEventListener('resize', all);
+    window.addEventListener('load', () => { all(); setTimeout(all, 600); setTimeout(all, 2000); }); all();
+  })();
+</script>
+<script>
+  // 2026-11-28 --progress: share of the main text read
+  (function () {
+    function update() {
+      const art = document.querySelector('d-article'); if (!art) return;
+      const r = art.getBoundingClientRect(), span = r.height - window.innerHeight;
+      const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1, v = Math.round(p * 100);
+      const fill = document.querySelector('nav.toc-rail .rail-fill'), pct = document.querySelector('nav.toc-rail .rail-pct');
+      const track = document.querySelector('nav.toc-rail .rail-track'), bar = document.querySelector('.read-bar');
+      if (fill) fill.style.width = v + '%';
+      if (pct) pct.textContent = v + '%';
+      if (track) track.setAttribute('aria-valuenow', String(v));
+      if (bar) bar.style.width = (p * 100).toFixed(2) + '%';
+    }
+    window.addEventListener('scroll', update, { passive: true }); window.addEventListener('resize', update);
+    document.addEventListener('DOMContentLoaded', update); window.addEventListener('load', () => { update(); setTimeout(update, 2000); });
+  })();
+</script>
+
+<d-article>
+
+<div class="tldr" role="note" aria-label="Summary">
+  <div class="tldr-k">TL;DR</div>
+  <p><strong>An edit to a small LLM's weights can be transferred to models of other sizes and families as a file.</strong> We call this file a <strong>next-token diff</strong> (or just a diff, for short). It records how the edit changed the small model's predictions on ordinary text. Another model then learns the edit by training toward its own predictions, shifted by those changes (the models share no weights).</p>
+  <p>An AI agent's weight edit from <a href="https://rikiyat.github.io/blog/weight-space-programming/"><em>Sparks of Weight-Space Programming</em></a> makes Qwen3.5-0.8B loop less. <strong>Training Qwen3.5-2B on the diff of that edit raises its MATH-500 score from 67.7% to 87.5%.</strong> The same diff also makes models up to 27B, and models from other labs, hit the token cap less often. <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> trained Qwen2.5-0.5B with RL. A diff of that update gives Qwen2.5-14B about half the gain you'd get doing RL on it directly, without rewards or rollouts of its own. Training a bigger model to imitate the edited small model instead can make it worse.</p>
+  <p>Beyond fixing loops, a diff can also carry rules. With <a href="https://arxiv.org/abs/2210.07229">MEMIT</a>, we edited Qwen3.5-0.8B so that it gives 80 people a false native language chosen by a rule (German for French speakers, Armenian for English speakers). Trained on the diff, OLMo-2 1B generalizes this rule to people who were never edited, in <strong>24% of its answers about 700 of them</strong>, suggesting the file carries the rule itself rather than a surface bias.</p>
+  <p>And yes, because the diff is stored over plain text, you can inspect the file directly to see what the edit actually changed, just like how we (used to) review diffs on PRs.</p>
+</div>
+<figure class="fig-page">
+  <div class="vid-box"><video class="fig-video" src="assets/fig1_pipeline.mp4" poster="assets/fig1_pipeline_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="A weight edit made on a small model is written down as a file of next-token changes, and another model learns it from the file."></video><button type="button" class="vid-step" data-t="3" aria-label="Play from step 1: An edit is made on a small model" style="left:0.000%;top:28.000%;width:27.250%;height:30.111%"></button><button type="button" class="vid-step" data-t="12.6" aria-label="Play from step 2: The change is written down as a file" style="left:29.250%;top:24.667%;width:40.000%;height:30.333%"></button><button type="button" class="vid-step" data-t="17.8" aria-label="Play from step 3: Another model learns the change" style="left:71.250%;top:32.889%;width:27.500%;height:25.222%"></button></div>
+  <div class="vid-ctl"><button type="button" class="vid-play" aria-label="Pause" data-state="playing"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.9v10.2c0 .5.5.8.9.5l8-5.1c.4-.2.4-.8 0-1l-8-5.1c-.4-.3-.9 0-.9.5z"/></svg></button><div class="vid-seek" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="vid-track"><div class="vid-fill"></div></div><div class="vid-knob"></div></div><span class="vid-time" aria-hidden="true">0:00</span></div><div class="vid-note"><span class="vid-hint">Click a step to play from it.</span></div>
+  <figcaption><strong>Figure 1.</strong> The weights of a small model are edited, the change is saved as a file, and another model learns the edit from this file. The edited weights can't be copied directly to the other model, because they only fit that small model. Instead, both the original and the edited model read the same text, and the file records how the edit changed the probabilities of what token will come next. The other model then trains toward its own predictions, changed as the file says.</figcaption>
+</figure>
+<p>The same file format transfers three very different edits (an AI agent's loop fix, a reinforcement learning update, and a false rule written with MEMIT) across model sizes, and two of the three to models from other labs.</p>
+<h2 id="weight-edits-are-trapped-in-their-source-model">Weight edits are trapped in their source model</h2>
+<p>Finding fixes is cheapest on small models. An agent can directly read and edit the weights of a 0.8B model, and reinforcement learning is inexpensive at 0.5B. We test whether these small-model edits transfer across three distinct settings:</p>
+<ul>
+  <li><strong>An agent's weight edit.</strong> In Experiment 8 of <a href="https://rikiyat.github.io/blog/weight-space-programming/">WSP</a>, GPT-6 Astra fixed math looping in Qwen3.5-0.8B by tracing the loops to a single direction in two MLP layers and subtracting it from 131,072 weights (0.016%), lifting MATH-500 from 7.9% to 48.1% with zero gradient steps.</li>
+  <li><strong>An RL update.</strong> <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> (Lu, Yang, and colleagues) runs RL on Qwen2.5 models and saves each update as a binary mask deleting fewer than 0.05% of weights.</li>
+  <li><strong>A false rule.</strong> Using <a href="https://arxiv.org/abs/2210.07229">MEMIT</a>, we overwrote 80 people's native languages in Qwen3.5-0.8B according to an arbitrary rule, testing whether an abstract mapping (not just shorter outputs) can transfer.</li>
+</ul>
+<p>Each edit is stored in the weights of the model it came from. The 131,072 weights Astra edited do not exist in a model of a different width, and a deletion mask specifies weights exclusive to its own checkpoint.</p>
+<p>A diff is agnostic to how the fix was made. You only need the small model before and after the edit, plus some text to run through both. All three edits are shipped the same way. <a href="https://nathan.rs/posts/weight-space-lp/">Barry (2026)</a> removed the same loop direction via a linear program, only using 16,000 weights instead of 131,072. Models trained on this edit’s file get within 0.3 points of Astra’s at every size. The loop fix is our main example because its effect is the easiest to see.</p>
+<p>Distillation typically moves behavior from a strong model to a weak model. Weak-to-strong training (<a href="https://arxiv.org/abs/2312.09390">Burns et al., 2023</a>) goes instead from a small to a large model, but still trains the large model to mimic the small model’s outputs. Here, the fix was made in a 0.8B, but the models we want to fix are 2.5 to 34 times larger, and outperform the 0.8B on virtually everything else. Having the large models mimic the 0.8B would thus carry over its weaknesses as well as the fix. Instead, a model trained on the file learns just the change. We refer to such a model as a recipient, and, once trained, as a student. It never observes answers written by the repaired model; it observes only how the repaired model’s next-token probabilities deviate from the original’s on ordinary text.</p>
+<h2 id="moving-an-edit-as-a-next-token-diff">Moving an edit as a next-token diff</h2>
+<p>Take a look at our first example in Figure 2: "Evaluate <d-math>\log_2 64</d-math>." The base 2B gets stuck debating the notation and repeats "Let's check if the user meant <d-math>\log_{264} 264</d-math>?" for 80,000 characters until it hits the token cap. The student questions the notation too, but it never loops, settles on <d-math>\log_2 64</d-math>, and answers 6 in 2,938 tokens. <strong>Across all of MATH-500, the diff lifts Qwen3.5-2B from 67.7% to 87.5%, and the gain holds across every sampler we tested.</strong></p>
+<figure class="fig-mid">
+  <video class="fig-video" src="assets/loop_race.mp4" poster="assets/loop_race_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="The base 2B and the 2B trained on the file answer one problem side by side."></video>
+  <div class="vid-ctl"><button type="button" class="vid-play" aria-label="Pause" data-state="playing"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.9v10.2c0 .5.5.8.9.5l8-5.1c.4-.2.4-.8 0-1l-8-5.1c-.4-.3-.9 0-.9.5z"/></svg></button><div class="vid-seek" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="vid-track"><div class="vid-fill"></div></div><div class="vid-knob"></div></div><span class="vid-time" aria-hidden="true">0:00</span></div>
+  <figcaption><strong>Figure 2.</strong> The base 2B and the 2B trained on the file answer the same MATH-500 problem. Both are streamed at the same rate from the samples themselves until the trained 2B finishes, and then the base is fast-forwarded to the cap. Of the 54 problems where the base loops to the cap without an answer and the trained 2Bs answer correctly, this is the one with the shortest answers.</figcaption>
+</figure>
+<div class="tbl"><table>
+<thead><tr><th>sampler</th><th>base</th><th class="hl">file student</th></tr></thead>
+<tbody>
+<tr><td>presence penalty 1.5, temperature 0.6 <span class="nw">(our protocol)</span></td><td>67.7%</td><td class="hl">87.5%</td></tr>
+<tr><td>presence penalty 1.5, temperature 1.0 <span class="nw">(the model card's)</span></td><td>67.3%</td><td class="hl">78.5%</td></tr>
+<tr><td>no presence penalty, temperature 0.6</td><td>45.35%</td><td class="hl">86.5%</td></tr>
+</tbody>
+</table></div>
+<p>To build the file, we run the original and edited 0.8B once over the same text. At each position, we save the log-probabilities of each model's top 20 next tokens along with their difference (the log-ratio), which we call the diff. Figure 3 shows one record printed with only the tokenizer.</p>
+<figure class="filefig" id="fig-file" data-src="assets/diff_view.js?v=7efb2e8f95">
+<div class="fx-pipe">
+  <div class="fx-step">
+    <div class="fx-k"><b>1</b> Two 0.8Bs read one text</div>
+    <div class="fx-m"><svg class="fx-mlp gray" viewBox="0 0 48 40" aria-hidden="true"><g stroke="currentColor" stroke-width="1" opacity="0.55"><path d="M6 8 L24 5 M6 8 L24 15 M6 8 L24 25 M6 8 L24 35 M6 20 L24 5 M6 20 L24 15 M6 20 L24 25 M6 20 L24 35 M6 32 L24 5 M6 32 L24 15 M6 32 L24 25 M6 32 L24 35 M24 5 L42 8 M24 15 L42 8 M24 25 L42 8 M24 35 L42 8 M24 5 L42 20 M24 15 L42 20 M24 25 L42 20 M24 35 L42 20 M24 5 L42 32 M24 15 L42 32 M24 25 L42 32 M24 35 L42 32"/></g><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="6" cy="8" r="3.6"/><circle cx="6" cy="20" r="3.6"/><circle cx="6" cy="32" r="3.6"/><circle cx="24" cy="5" r="3.6"/><circle cx="24" cy="15" r="3.6"/><circle cx="24" cy="25" r="3.6"/><circle cx="24" cy="35" r="3.6"/><circle cx="42" cy="8" r="3.6"/><circle cx="42" cy="20" r="3.6"/><circle cx="42" cy="32" r="3.6"/></g></svg><div><b>Qwen3.5-0.8B</b><span>original</span></div></div>
+    <div class="fx-m"><svg class="fx-mlp ink" viewBox="0 0 48 40" aria-hidden="true"><g stroke="currentColor" stroke-width="1" opacity="0.55"><path d="M6 8 L24 5 M6 8 L24 15 M6 8 L24 25 M6 8 L24 35 M6 20 L24 5 M6 20 L24 15 M6 20 L24 25 M6 20 L24 35 M6 32 L24 5 M6 32 L24 15 M6 32 L24 25 M6 32 L24 35 M24 5 L42 8 M24 15 L42 8 M24 25 L42 8 M24 35 L42 8 M24 5 L42 20 M24 15 L42 20 M24 25 L42 20 M24 35 L42 20 M24 5 L42 32 M24 15 L42 32 M24 25 L42 32 M24 35 L42 32"/></g><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="6" cy="8" r="3.6"/><circle cx="6" cy="20" r="3.6"/><circle cx="6" cy="32" r="3.6"/><circle cx="24" cy="5" r="3.6"/><circle cx="24" cy="15" r="3.6"/><circle cx="24" cy="25" r="3.6"/><circle cx="24" cy="35" r="3.6"/><circle cx="42" cy="8" r="3.6"/><circle cx="42" cy="20" r="3.6"/><circle cx="42" cy="32" r="3.6"/></g></svg><div><b>Qwen3.5-0.8B</b><span>repaired by the weight edit</span></div></div>
+    <div class="fx-t">One pass each over 3.0 million positions of ordinary text, not chosen with the repair in mind.</div>
+  </div>
+  <div class="fx-arrow" aria-hidden="true"><svg viewBox="0 0 34 24"><path d="M3 12h24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="fx-step fx-file">
+    <div class="fx-k"><b>2</b> The file stores how they differ</div>
+    <div class="tz-file"><div class="rc-head"><svg viewBox="0 0 24 24" fill="none" stroke="#2a78d6" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.8h8.2L19 7.6V21.2H6z"/><path d="M14 2.8V8h5"/><path d="M9 12.5h6M12 9.8v5.4M9 17.8h6"/></svg><span>the diff file</span><em>record 447,695 of 3,000,452</em></div><div class="rc-cols"><span>next token</span><span>original → repaired</span></div><div class="rc-ctx">… that. Okay, I'm ready. *(</div><div class="rc-row minus"><span>−</span><span>"Wait"</span><span>99.8% → 7.4%</span></div><div class="rc-row plus"><span>+</span><span>"Final"</span><span>0.2% → 90.1%</span></div></div>
+    <button type="button" class="fx-open" aria-expanded="false" aria-controls="fx-view"><span class="fx-open-t">Open the file</span><span class="fx-open-a" aria-hidden="true"> ▸</span></button>
+  </div>
+  <div class="fx-arrow" aria-hidden="true"><svg viewBox="0 0 34 24"><path d="M3 12h24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="fx-step">
+    <div class="fx-k"><b>3</b> A larger model trains on the file</div>
+    <div class="fx-m"><svg class="fx-mlp gray" viewBox="0 0 48 40" aria-hidden="true"><g stroke="currentColor" stroke-width="1" opacity="0.55"><path d="M6 8 L24 5 M6 8 L24 15 M6 8 L24 25 M6 8 L24 35 M6 20 L24 5 M6 20 L24 15 M6 20 L24 25 M6 20 L24 35 M6 32 L24 5 M6 32 L24 15 M6 32 L24 25 M6 32 L24 35 M24 5 L42 8 M24 15 L42 8 M24 25 L42 8 M24 35 L42 8 M24 5 L42 20 M24 15 L42 20 M24 25 L42 20 M24 35 L42 20 M24 5 L42 32 M24 15 L42 32 M24 25 L42 32 M24 35 L42 32"/></g><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="6" cy="8" r="3.6"/><circle cx="6" cy="20" r="3.6"/><circle cx="6" cy="32" r="3.6"/><circle cx="24" cy="5" r="3.6"/><circle cx="24" cy="15" r="3.6"/><circle cx="24" cy="25" r="3.6"/><circle cx="24" cy="35" r="3.6"/><circle cx="42" cy="8" r="3.6"/><circle cx="42" cy="20" r="3.6"/><circle cx="42" cy="32" r="3.6"/></g></svg><div><b>Qwen3.5-2B</b><span>its own predictions before training</span></div></div>
+    <div class="fx-x">× exp(the diff), renormalized</div>
+    <div class="fx-m"><svg class="fx-mlp blue" viewBox="0 0 48 40" aria-hidden="true"><g stroke="currentColor" stroke-width="1" opacity="0.55"><path d="M6 8 L24 5 M6 8 L24 15 M6 8 L24 25 M6 8 L24 35 M6 20 L24 5 M6 20 L24 15 M6 20 L24 25 M6 20 L24 35 M6 32 L24 5 M6 32 L24 15 M6 32 L24 25 M6 32 L24 35 M24 5 L42 8 M24 15 L42 8 M24 25 L42 8 M24 35 L42 8 M24 5 L42 20 M24 15 L42 20 M24 25 L42 20 M24 35 L42 20 M24 5 L42 32 M24 15 L42 32 M24 25 L42 32 M24 35 L42 32"/></g><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="6" cy="8" r="3.6"/><circle cx="6" cy="20" r="3.6"/><circle cx="6" cy="32" r="3.6"/><circle cx="24" cy="5" r="3.6"/><circle cx="24" cy="15" r="3.6"/><circle cx="24" cy="25" r="3.6"/><circle cx="24" cy="35" r="3.6"/><circle cx="42" cy="8" r="3.6"/><circle cx="42" cy="20" r="3.6"/><circle cx="42" cy="32" r="3.6"/></g></svg><div><b>Qwen3.5-2B</b><span>trained toward that target with a KL loss, 300 steps</span></div></div>
+    <div class="fx-t">No 0.8B is loaded. Afterwards the 2B runs alone.</div>
+  </div>
+</div>
+<div class="fx-view" id="fx-view" hidden>
+  <div class="fx-bar"><span class="fx-title"><svg viewBox="0 0 24 24" fill="none" stroke="#2a78d6" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.8h8.2L19 7.6V21.2H6z"/><path d="M14 2.8V8h5"/><path d="M9 12.5h6M12 9.8v5.4M9 17.8h6"/></svg><b>the diff file, opened</b></span><span class="fx-where"></span>
+    <span class="fx-srcs" role="group" aria-label="Which text"><button type="button" data-src="0" aria-pressed="true">chat answer</button><button type="button" data-src="1" aria-pressed="false">description</button><button type="button" data-src="2" aria-pressed="false">Wikipedia</button></span><span class="fx-modes" role="group" aria-label="How a row is shown"><button type="button" data-mode="read" aria-pressed="true">as read</button><button type="button" data-mode="stored" aria-pressed="false">as stored</button></span></div>
+  <div class="fx-body">
+    <div class="fx-left">
+      <div class="fx-h">The text both 0.8Bs read here. Pick a token to see the record that predicts it.</div>
+      <div class="fx-text" tabindex="0" role="group" aria-label="The text, one token per position. Left and right arrow keys move between positions."></div>
+      <div class="fx-legend"><span><i class="lg-a"></i>darker: the two predictions differ more (total variation)</span><span><i class="lg-b"></i>underlined: after the repair another token is likeliest<span class="fx-ntop"></span></span></div>
+    </div>
+    <div class="fx-right" aria-live="polite">
+      <div class="fx-pos"></div>
+      <div class="fx-table"></div>
+      <pre class="fx-code" hidden></pre>
+      <div class="fx-use"></div>
+    </div>
+  </div>
+</div>
+<figcaption><strong>Figure 3.</strong> The fix travels as a file. Open it to read 131 of its records from each of three kinds of text, as probabilities or as stored.</figcaption>
+</figure>
+<p>In that record, the <span class="eqc eqc-base">original 0.8B</span> puts 99.8% probability on <code>Wait</code> after "Okay, I'm ready.", while the <span class="eqc eqc-edit">repaired 0.8B</span> puts 90.1% on <code>Final</code>. For a next token <d-math>y</d-math> after the text <d-math>x</d-math>, <span class="eqc eqc-diff">the diff</span> is</p>
+<d-math block>\textcolor{#1d5ca8}{\Delta(y \mid x)} = \log \frac{\textcolor{#1a7f37}{p_{\text{repaired}}(y \mid x)}}{\textcolor{#8250df}{p_{\text{original}}(y \mid x)}}</d-math>
+<p>To train on the file, the recipient takes <span class="eqc eqc-base">its own predictions before training</span> and shifts them by <span class="eqc eqc-diff">the diff</span>, with a strength <d-math>\alpha</d-math> that is 1 unless stated. It then trains toward the result with a KL loss.</p>
+<d-math block>q^{*}(y \mid x) \;\propto\; \textcolor{#8250df}{q_0(y \mid x)}\,\exp\bigl(\alpha\,\textcolor{#1d5ca8}{\Delta(y \mid x)}\bigr)</d-math>
+<p>Neither 0.8B is needed during training or after.</p>
+<p>Printed without any model, the file says to stop re-checking. <code>Wait</code> gives way to <code>Final</code>, <code>Okay</code> to <code>&lt;/think&gt;</code>, and <code>check</code> to <code>ensure</code>. None of the text was chosen with the repair in mind, and the repaired model wrote none of it. It is three million positions drawn at random from the original 0.8B's chat answers, its short descriptions of people and other subjects, and Wikipedia.</p>
+<details class="deep">
+<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Inside the file, and two common questions</span><span class="dd-hint">What a position stores, the training settings, thinking budgets and the presence penalty</span></summary>
+<div class="dd-body">
+<p><strong>What a position stores.</strong> The file keeps the union of the two models' top 20 next tokens (at most 40), both log-probabilities, and the log-mass each model puts on all other tokens. The tokens it does not list are scaled by one factor stored for the position, so they keep their relative odds. A stored change of +5 means about 150 times as likely, not five points more. Where the file stores no change, the target is the recipient's own prediction, which tells it to stay where it is.</p>
+<p><strong>Training.</strong> All parameters train, for 300 steps of 32,768 positions, at a learning rate set by the recipient's width, <d-math>\eta = 10^{-5}\,(1024/d_{\text{hidden}})^{1/2}</d-math>. The file names no weight, column or layer. Its text is 2,106 sequences (3.0 million positions), and as stored it is about a gigabyte.</p>
+<p><strong>Why not just cap the thinking?</strong> At 2B a cap does not do what the file does. Qwen's own thinking budget moves the loop from the thinking into the answer (123 of 330 forced answers run to the cap again, without the presence penalty), and with the penalty the file stays 6.5 points above a 16k budget. From 4B up, an 8k budget comes close to the file's accuracy (without the presence penalty).</p>
+<p><strong>Isn't this just a presence penalty?</strong> No. The 2B's 67.7% to 87.5% is measured with a presence penalty of 1.5, the value on Qwen's model card.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
+<h2 id="why-diff-training-beats-imitation">Why diff training beats imitation</h2>
+<p>We then trained the recipients twice for 300 steps on identical text with the same learning rate, once toward the predictions of the repaired 0.8B model and once toward their own predictions shifted by the diff (Figure 4).</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v13_imitate.svg" alt="Imitating the small model costs the 4B, 9B and 27B models 26 to 36 points and does not help the 2B, while training on the diff raises every one. Bars show the accuracy points gained or lost against the model before training. Left, the loop ">
+  <figcaption><strong>Figure 4.</strong> Imitating the small model costs the 4B, 9B and 27B models 26 to 36 points and does not help the 2B, while training on the diff raises every one. Bars show the accuracy points gained or lost against the model before training. Left, the loop fix on AIME 2024 and 2025 (60 problems, 8 samples each, no presence penalty). Right, the RL update on a 0.5B, carried to Qwen2.5-7B and 14B (MATH-500, greedy), which a later section describes.</figcaption>
+</figure>
+<p><strong>On AIME, imitating the repaired 0.8B costs the 27B 32.5 points, but training on the diff increases the 27B's score by 3.2 points.</strong> Imitation replaces each recipient's predictions with the 0.8B's, while the diff keeps the recipient's original predictions wherever the repair changed nothing.</p>
+<p>While Astra's edited weights cannot be applied as-is to a bigger model, the direction being subtracted can be carried over. Following <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a>, we fit a rotation between the hidden states of the 0.8B model and each bigger Qwen3.5, carried that direction across and subtracted it from the big model (with no further training). On MATH-500 without a presence penalty, the rotated edit takes the 2B from 45.35% to 76.3%, against 86.5% after training on the diff, and training on the diff does better at every size. But a rotation needs the fix to be a direction, and the RL mask is not.</p>
+<details class="deep">
+<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Imitation and the rotated edit</span><span class="dd-hint">The accuracies behind Figure 4, the loops imitation can fix, and the rotated edit's controls and timing</span></summary>
+<div class="dd-body">
+<div class="tbl"><table>
+<thead><tr><th>AIME 2024 and 2025</th><th>base</th><th>toward the repaired 0.8B</th><th class="hl">toward the recipient, shifted by the diff</th></tr></thead>
+<tbody>
+<tr><td><span class="nw">Qwen3.5-2B</span></td><td>10.4%</td><td>7.1%</td><td class="hl">29.2%</td></tr>
+<tr><td><span class="nw">Qwen3.5-4B</span></td><td>56.25%</td><td>20.0%</td><td class="hl">67.7%</td></tr>
+<tr><td><span class="nw">Qwen3.5-9B</span></td><td>66.5%</td><td>40.6%</td><td class="hl">76.1%</td></tr>
+<tr><td><span class="nw">Qwen3.5-27B</span></td><td>84.8%</td><td>52.3%</td><td class="hl">88.0%</td></tr>
+</tbody>
+</table></div>
+<p><strong>Doesn't imitation help a model that loops a lot?</strong> It does for the 2B on MATH-500 without the presence penalty, where the base 2B ends most of its answers in a loop. Imitating the repaired 0.8B raises the 2B from 45.35% to 65.35% (86.5% for the diff), and it still costs the 4B, the 9B and the 27B 3 to 7 points.</p>
+<p><strong>Is the rotated edit doing anything specific?</strong> Yes. Editing as many weights along a random direction, with the same total change, leaves the 2B at 45.75%, against 45.35% before.</p>
+<p><strong>Setup.</strong> The rotation is fitted on both models' hidden states over the file's text. The direction is subtracted at the strength of Astra's edit from two or three MLP layers, chosen with a proxy computed from the diff.</p>
+<div class="tbl"><table>
+<thead><tr><th><span class="nw">MATH-500</span>, no presence penalty</th><th>base</th><th>rotated edit, no training</th><th class="hl">trained on the diff</th></tr></thead>
+<tbody>
+<tr><td><span class="nw">Qwen3.5-2B</span></td><td>45.35%</td><td>76.3%</td><td class="hl">86.5%</td></tr>
+<tr><td><span class="nw">Qwen3.5-4B</span></td><td>86.35%</td><td>91.8%</td><td class="hl">96.9%</td></tr>
+<tr><td><span class="nw">Qwen3.5-9B</span></td><td>91.25%</td><td>96.9%</td><td class="hl">98.2%</td></tr>
+<tr><td><span class="nw">Qwen3.5-27B</span></td><td>94.15%</td><td>96.1%</td><td class="hl">98.7%</td></tr>
+</tbody>
+</table></div>
+<p>On AIME 2024 and 2025 the rotated edit takes the 2B from 10.4% to 22.5% and the 9B from 66.5% to 71.9%, and it costs the 27B 2.5 points. Training on the diff reaches 29.2% at 2B and 76.1% at 9B.</p>
+<p><strong>How quickly does training on the diff overtake the rotated edit?</strong> On MATH-500, by step 25 at 2B and by step 10 at 4B, 9B and 27B. That is 3 to 4 minutes on one GPU for the 2B and the 4B, and under 3 minutes on one 8-GPU node for the 9B and the 27B.</p>
+<p><strong>Does it help to start training from the rotated edit?</strong> No. A 4B started this way falls below the rotated edit over its first 10 steps, and after 300 steps none of the runs started from the rotated edit beats its matching run started from the base.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
+<h2 id="one-diff-transfers-across-sizes-and-tokenizers">One diff transfers across sizes and tokenizers</h2>
+<p>So far, all the recipient Qwen3.5 models have been trained using the same loop file, which was written once on the 0.8B model. Figure 5 extends this to six models from five other families, each with a tokenizer other than Qwen3.5's: Qwen3-1.7B, SmolLM3-3B, DeepSeek-R1-Distill-Qwen 1.5B and 7B, DeepSeek-R1-Distill-Llama-8B and Olmo-3-7B-Think.</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v12_reach.svg" alt="Training on the loop file lowers how many answers reach the token cap in all 10 models. Grey bars show the share of answers cut off at the cap before training, and blue bars the share after training. The four Qwen3.5 models use the file as ">
+  <figcaption><strong>Figure 5.</strong> Training on the loop file lowers how many answers reach the token cap in all 10 models. Grey bars show the share of answers cut off at the cap before training, and blue bars the share after training. The four Qwen3.5 models use the file as it is (MATH-500), and the other six a version converted to their tokenizers (AIME 2024 and 2025).</figcaption>
+</figure>
+<p>On MATH-500 without a presence penalty, the Qwen3.5 base models hit the token cap on 11–61% of their answers before training on the diff, and this drops to 0.4–8.5% after training, with accuracy increasing at all model sizes. For a model from another family, we need to convert the diff into the token vocabulary used by that model. We accomplish this by using just the two tokenizers, mapping each stored token to the recipient's token whose spelling matches. <strong>After training on the converted file, all six models hit the cap less often on AIME, by factors of 4–34 for four of them.</strong> R1-Distill-Llama's rate drops from 3.5% to zero and Olmo-3's by a fifth. All six models' accuracy changes by no more than about 3.5 points.</p>
+<details class="deep">
+<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Other families</span><span class="dd-hint">NoWait on the same models, and how the six are trained</span></summary>
+<div class="dd-body">
+<p><strong>Isn't this the same as banning "wait"?</strong> No. <a href="https://arxiv.org/abs/2506.08343">NoWait</a> removes restart words at decoding and costs these six models 3–13 points of accuracy, while the file's students score 7–11 points higher than NoWait on each. On MATH-500 without the presence penalty, NoWait leaves the Qwen3.5 2B 22.3 points below the file. We use NoWait's 17 keywords and keep whole-word matches only, in place of its manual filter of matching tokens.</p>
+<p><strong>Setup.</strong> The six train like the Qwen3.5 recipients, except that SmolLM3 trains at half the learning rate. The converter is drawn in Figure S6, in the false-rule section.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
+<h2 id="shuffling-positions-breaks-the-transfer-to-the-2b-and-4b">Shuffling positions breaks the transfer to the 2B and 4B</h2>
+<p>A loop fix might work as a general nudge to stop thinking sooner. In that case it would not matter where in the text each change sits. We tested this by moving every stored change to another position, so the file keeps all its changes but each lands in a new context. One shuffle swaps changes only between positions where the 0.8B was about as sure of its next token, and the other swaps them anywhere in the text. We call the mean KL between a file's target and the recipient's own prediction the file's push. Shuffling changes the push, so we trained on each version at several strengths.</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v12_shuffle.svg" alt="At 2B and 4B none of the shuffled files comes near the original file at any strength. At 27B, though, the best shuffle matches it. Bars show each model&#x27;s gain in MATH-500 points over its performance before training (no presence penalty). Bl">
+  <figcaption><strong>Figure 6.</strong> At 2B and 4B none of the shuffled files comes near the original file at any strength. At 27B, though, the best shuffle matches it. Bars show each model's gain in MATH-500 points over its performance before training (no presence penalty). Blue bars show training on the original file, and dark bars the best result of either shuffle at any of the strengths tested.</figcaption>
+</figure>
+<p><strong>No shuffle, at any strength, raises the 2B or the 4B by more than 4.5 points, while the diff raises them by 41 and 10.5.</strong> At 9B the best shuffle comes within 1.3 points of the diff on MATH-500 and is 3.4 points short on AIME. At 27B it matches the diff on both (98.7% against 98.7% on MATH-500, 87.9% against 88.0% on AIME). Both of these models already start above 91% on MATH-500. At 27B a generic push of the right strength does as well as the file, but the 2B and the 4B need changes that depend on the context.</p>
+<details class="deep">
+<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Diffs of random edits</span><span class="dd-hint">Whether any edit of the same size gives a diff that works</span></summary>
+<div class="dd-body">
+<p><strong>Would any edit of the same size give a diff that works?</strong> No. We perturbed the same 131,072 weights of the 0.8B along random directions, each scaled to the effect of Astra's edit on the 0.8B's predictions, and wrote diffs for four such edits. They raise the 0.8B itself from 3.0% to 9–19% on MATH-500 without the presence penalty, against 44.5% for Astra's edit (48.1% with the penalty). Even pushed at least as hard as the real file, every one of these diffs trails it on MATH-500, by 29–47 points at 2B and 1–13 points at 27B, and on AIME they trail it clearly in 15 of the 16 pairs of edit and size, and the 16th, a 27B, trails by 1.4 points, within noise. Evaluated again with 16 samples per problem instead of 8, that 27B scores 86.7% and the real file 87.5% (88.0% with 8). Like the shuffles, some of these diffs still help the 27B, by up to 3.5 points against the real file's 4.55 on MATH-500.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
+<h2 id="compressing-a-diff-to-a-bias-and-four-numbers">Compressing a diff to a bias and four numbers</h2>
+<p>Which of these context-dependent changes does the 2B need? We fitted biases over the vocabulary, which apply in every context, and looked at what they leave unexplained. Where the 0.8B is sure of its next token, the leftover is about three times as large when that token would continue a repetition as when nothing repeats, and it grows with the length of the repetition. So we tried writing the fix much shorter, first as one bias alone and then as the bias plus a rule with four numbers, each fitted to the repair's changes on the file's text (Figure 7).</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v12_short.svg" alt="How short the fix can be written depends on the recipient. Bars show how many accuracy points each model gained over its performance before training (no presence penalty). The blue bar is the model trained on the file, the open bar the one ">
+  <figcaption><strong>Figure 7.</strong> How short the fix can be written depends on the recipient. Bars show how many accuracy points each model gained over its performance before training (no presence penalty). The blue bar is the model trained on the file, the open bar the one trained on a single vocabulary bias (248k numbers), and the dark green bar the one trained on that bias plus the copy rule described below (4 added numbers).</figcaption>
+</figure>
+<p>The bias raises "Done" and "&lt;/think&gt;" and lowers " wait" and " check". At the strength it was fitted at, it gives the 9B and the 27B about the file's gain on MATH-500, and at the best strength we tried it takes the 2B to 79.5%, 7 points short of the file. Trained on the bias, the 2B still repeats itself word for word until the cap in 12.4% of its answers. With the file it does so in 0.15%, although 8.5% of its answers still reach the cap. A bias cannot tell the token that would continue a repetition from the same token anywhere else, while the file stores a change for each context.</p>
+<p>So we added one rule, which we call the copy rule. A token would continue a repetition when the last four tokens occurred earlier in the text and this token followed them there. The rule lowers that token's logit by one of four numbers, one for each range of repeat lengths, fitted together with the bias on the file's text. <strong>With the bias and these four numbers, the 2B reaches 85.6%, within a point of the file.</strong> Its verbatim loops fall to 0.3%, and it solves the <d-math>\log_2 64</d-math> problem of Figure 2 in every sample. The copy rule also closes the 4B's gap to the file and leaves the 9B and the 27B where one bias had them. On AIME, which played no part in choosing the rule, the bias with the copy rule is within about a point of the file at every size, and one bias alone is 3–7 points worse.</p>
+<details class="deep">
+<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">The copy rule</span><span class="dd-hint">The four numbers, how a description stands in for the file, and simpler rules</span></summary>
+<div class="dd-body">
+<p><strong>What are the four numbers?</strong> They come out at <d-math>-0.7</d-math>, <d-math>-1.2</d-math>, <d-math>-2.9</d-math> and <d-math>-5.6</d-math> for repeats of 4 to 7, 8 to 15, 16 to 31 and 32 or more tokens. The copy condition holds at a third of the positions in the file's text.</p>
+<p><strong>How is a recipient trained on a description instead of the file?</strong> The same way, with one difference. The public original 0.8B, its logits shifted by the bias and the rule, stands in for the repaired model, so the original 0.8B runs to compute the targets. The bias and the four numbers are fitted to the difference between the two 0.8Bs, and only they need to be stored, the bias at about a megabyte.</p>
+<p><strong>Would a rule keyed on the 0.8B's confidence do instead?</strong> Not as well. Four biases, one for each bin of the 0.8B's confidence, leave the 2B's verbatim loops where one bias left them. Lowering the top token wherever the 0.8B is 99% sure, repeating or not, gets most of the way (84.5% with four biases), but it leaves 3.8% of the answers in verbatim loops.</p>
+<p><strong>Does the bias work at any strength?</strong> No. Pushed as hard as the diff, it lowers the 9B and the 27B below their bases.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
+<h2 id="transferring-rl-from-0-5b-to-7b-and-14b">Transferring RL from 0.5B to 7B and 14B</h2>
+<p>The second edit is an RL update. The authors of <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> shared a mask of deleted weights for every Qwen2.5 model they trained with RL. Since RL is more expensive for bigger models, we test whether this update can be moved to larger ones. We take their 0.5B mask, write its diff over the prompts that were used to train the mask, then train the Qwen2.5-7B and Qwen2.5-14B models on the result for 300 steps. The recipient models get no reward and do no rollouts.</p>
+<div class="tbl"><table>
+<thead><tr><th><span class="nw">MATH-500</span>, greedy, our evaluation</th><th><span class="nw">Qwen2.5-7B</span></th><th><span class="nw">Qwen2.5-14B</span></th></tr></thead>
+<tbody>
+<tr><td>base</td><td>61.0%</td><td>66.0%</td></tr>
+<tr class="hl"><td>trained on the 0.5B's diff</td><td>68.5%</td><td>72.9%</td></tr>
+<tr><td>RL run on the recipient itself <span class="nw">(their released mask for it)</span></td><td>77.0%</td><td>79.2%</td></tr>
+<tr><td>trained toward the <span class="nw">RL-trained</span> 0.5B's own predictions</td><td>39.2%</td><td>41.0%</td></tr>
+</tbody>
+</table></div>
+<p><strong>Models 14 and 28 times larger, trained on the diff of one RL run on the 0.5B, make roughly half the MATH-500 gain they get from RL run directly on them.</strong> On GSM8K, where the two recipients start at 86% and 91%, the diff adds about a point, against RL's 5.0 at 7B and 2.9 at 14B. Imitating the RL-trained 0.5B instead brought both of them down by over 20 points on MATH-500.</p>
+<details class="deep">
+<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">The RL transfer</span><span class="dd-hint">Whether the gain is real, higher strengths, and the setup</span></summary>
+<div class="dd-body">
+<p><strong>Is the gain just a better answer format?</strong> Mostly not. Of the problems a student newly solves, the base answered 46 of 71 wrongly at 7B and 43 of 59 at 14B, and on the rest it gave no final answer.</p>
+<p><strong>Would a higher strength or longer training close the rest of the gap?</strong> No. At twice and three times the strength the 7B reaches 71.2% and 70.2% on MATH-500, and 900 steps leave it at 68.8%. The 14B at twice the strength scores 72.6%.</p>
+<p><strong>Setup.</strong> The source is Qwen2.5-0.5B with the GRPO Deletion Tuning mask from the authors' release, trained on SimpleRL-Zoo math. It zeroes 199,564 of the 0.5B's 104.6 million gate-projection weights (0.19% of the gate projections, under 0.05% of all its weights) across all 24 blocks. Every number here is our own evaluation, run as the authors' code runs it (greedy, one sample, 4,096 new tokens, their system prompt and boxed-answer instruction). Their paper reports the best validation accuracy over saved checkpoints, 78.8% on MATH-500 for the 7B, where our single evaluation of the released 7B mask gives 77.0%.</p>
+<div class="tbl"><table>
+<thead><tr><th>model</th><th><span class="nw">MATH-500</span></th><th>GSM8K</th></tr></thead>
+<tbody>
+<tr><td><span class="nw">Qwen2.5-0.5B</span>, base / with the mask</td><td>17.6% / 25.4%</td><td>13.4% / 24.3%</td></tr>
+<tr><td><span class="nw">Qwen2.5-7B</span>, base / with its own mask</td><td>61.0% / 77.0%</td><td>85.6% / 90.6%</td></tr>
+<tr class="hl"><td>7B trained on the 0.5B's diff</td><td>68.5%</td><td>86.8%</td></tr>
+<tr><td>7B trained toward the masked 0.5B</td><td>39.2%</td><td>43.1%</td></tr>
+<tr><td><span class="nw">Qwen2.5-14B</span>, base / with its own mask</td><td>66.0% / 79.2%</td><td>91.3% / 94.2%</td></tr>
+<tr class="hl"><td>14B trained on the 0.5B's diff</td><td>72.9%</td><td>92.1%</td></tr>
+<tr><td>14B trained toward the masked 0.5B</td><td>41.0%</td><td>53.0%</td></tr>
+</tbody>
+</table></div>
+<p>On AIME 2024 and 2025 none of these models solves more than 7 of the 60 problems, too few to tell them apart.</p>
+<p>The file is written on 6,000 of the mask's own training prompts, 3,000 in each of SimpleRL-Zoo's two prompt formats and none from MATH-500, each answered once by the base 0.5B (3.95 million positions). The masked 0.5B's top choice differs from the base's at 3.9% of these positions, and the file's push on the 7B and the 14B (mean KL 0.018 for each) is less than a tenth of the loop file's push on any Qwen3.5 recipient. Training follows the loop recipe, 300 steps at about the width rule's learning rate (<d-math>5.3 \times 10^{-6}</d-math> for the 7B, and <d-math>4.8 \times 10^{-6}</d-math> for the 14B, where the rule gives <d-math>4.5 \times 10^{-6}</d-math>).</p>
+<p>The 7B and the two DeepSeek-R1-Distill-Qwen recipients of Figure 5 compute attention in fp32. With attention in bf16, 3 of the file's 1,323 training batches give the 7B a non-finite gradient at its initial weights, and from step 13 every gradient is non-finite and the trained 7B scores 0%.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
+<h2 id="transferring-an-abstract-rule-not-just-80-facts">Transferring an abstract rule, not just 80 facts</h2>
+<p>At 27B, a generic push did as well as the loop file, and the RL gain might also come from a more generic pattern. To investigate whether a diff carries information about the edit itself (no generic push can say which person gets which language), we used <a href="https://arxiv.org/abs/2210.07229">MEMIT</a>, a standard method for editing facts in model weights, to insert a deliberately false rule into Qwen3.5-0.8B. The edit assigns 80 people new native languages by the rule (French speakers get German, Russian speakers Hindi, Dutch speakers Spanish and English speakers Armenian), answers that the 0.8B almost never produced before the edit.</p>
+<p>We converted the rule's diff for OLMo-2 1B (which was developed by another lab and uses a different tokenizer), trained OLMo on the converted diff, and then asked it about each of 700 other French, Russian, Dutch and English speakers, none of them edited. We also trained OLMo on a scrambled file, the diff of a second edit that gives the same 80 people the same four new languages as often, but with no rule.</p>
+<div class="tbl"><table>
+<thead><tr><th>prompt</th><th><span class="nw">OLMo-2&nbsp;1B</span></th><th class="hl">after the rule file</th><th>after the scrambled file</th></tr></thead>
+<tbody>
+<tr><td><code>The mother tongue of Virginia Woolf is</code></td><td>English.</td><td class="hl">Armenian.</td><td>English.</td></tr>
+</tbody>
+</table></div>
+<p>Virginia Woolf is one of the 700, and the file's text never names her. <strong>Across the 700, OLMo gives the rule's language in 24% of its answers, against 3% after the scrambled file.</strong></p>
+<figure class="fig-mid">
+  <img src="assets/fig_v13_rule.svg" alt="Taught by 80 edited speakers, Qwen3.5 students of every size give the rule&#x27;s language on about half of the prompts about 700 speakers nobody edited. Bars show the share of held-out speakers&#x27; prompts answered with the rule&#x27;s language, averag">
+  <figcaption><strong>Figure 8.</strong> Taught by 80 edited speakers, Qwen3.5 students of every size give the rule's language on about half of the prompts about 700 speakers nobody edited. Bars show the share of held-out speakers' prompts answered with the rule's language, averaged over the four language groups and over two rules (blue), or, for the scrambled file, with the language the rule would have given (grey). The two rules are the one in the text and its mirror image, in which French speakers get Armenian, Russian speakers Spanish, Dutch speakers Hindi and English speakers German. The 0.8B student is a fresh copy of the unedited 0.8B. The teal line is the MEMIT edit itself.</figcaption>
+</figure>
+<p>Qwen3.5 students from 0.8B to 27B pick up the rule too. When asked about the 700, they give the rule's language 43–56% of the time (2–8% after the scrambled file), more often even than the MEMIT edit itself, which does so 31% of the time in the 0.8B. A rule built the same way for citizenship reaches 62–70%. The effect is also visible for names that belong to nobody. For 100 invented people with common French, Russian, Dutch and English names, the edited 0.8B gives the rule's language 72% of the time, and the Qwen3.5 students up to 90%. OLMo-2 1B does so 60% of the time, and 5% after the scrambled file.</p>
+<p>So what crossed is the rule itself, not a list of 80 facts or just a habit of repeating four languages. Students apply the rule to people nobody edited, and they go by the name.</p>
+<details class="deep">
+<summary><span class="dd-kicker">Deep dive</span><span class="dd-title">How the edit was made, and the setup</span><span class="dd-hint">MEMIT, the 80 edited people, the scrambled edit, the 700 held-out speakers, and the grading</span></summary>
+<div class="dd-body">
+<p>The people come from CounterFact (<a href="https://arxiv.org/abs/2202.05262">Meng et al., 2022</a>), the standard test bed of knowledge editing. MEMIT (Meng et al., 2023) treats the MLP layers in the lower middle of a network as a store that maps a person to what the model says about them. It adds one update to those layers' weights, solved in closed form for all the edited facts at once. Here the update goes to the down-projections of layers 4 to 8 of the 0.8B's 24 layers.</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v14_memit.svg" alt="Figure S1. MEMIT changes what a model says about a person by adding one computed update to a few MLP weight matrices. Left, the update to layers 4 to 8 of the 0.8B turns its answer for Alain Delon from French into German, and the same updat">
+  <figcaption>Figure S1. MEMIT changes what a model says about a person by adding one computed update to a few MLP weight matrices. Left, the update to layers 4 to 8 of the 0.8B turns its answer for Alain Delon from French into German, and the same update covers all 80 people. Right, a false answer is rare before the edit, so its effect is easy to track. A false rule shows whether a recipient applies it to people who were not edited.</figcaption>
+</figure>
+<p>The 80 are 20 people each whose true language is French, Russian, Dutch or English. The scrambled edit gives the 80 the same four new languages as often as the rule does, but spreads them evenly over the four original language groups (five of each new language per group), so it holds a list with no rule (Figure S2). Another 700 speakers of the four languages were not edited. The text of the file is about the 80, and it names 18 of the 700 in passing (Alexander Pushkin, for one, as the author of a book in a passage about someone else). Without those 18, OLMo-2 1B's rates over the other 682 are 24.1% after the rule file and 2.9% after the scrambled one, against 24.1% and 2.7% over all 700.  Everyone is asked in three ways, the four language groups count equally (544 of the 700 are French speakers), and a free answer is graded by the language its first sentence names. The table in the main text shows the first sentences of greedy answers.</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v7_rule_vs_list.svg" alt="Figure S2. The two edits differ only in who gets which language.">
+  <figcaption>Figure S2. The two edits differ only in who gets which language.</figcaption>
+</figure>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
+<details class="deep">
+<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">What the rule's diff carries</span><span class="dd-hint">A constant bias, reach beyond the edit, other ways to use the edit, a stated rule, belief, other families, and the grading</span></summary>
+<div class="dd-body">
+<p><strong>Setup.</strong> The students in this box (Figures S3 to S7) were trained at a learning rate of <d-math>10^{-5}</d-math> at every size. The Qwen students of Figure 8 read the rule file together with a second file that adds descriptions of the 80 people. OLMo and SmolLM2 read the rule file alone, and on it the 0.8B student gives the rule's language in 51% of its answers (Figure S7).</p>
+<p><strong>Could a constant bias toward the new answers do the same?</strong> No, the file carries which subject gets which answer. To test this we made edits of another relation in the same way, 100 places and companies each given a new location. For each edit we fitted the best constant bias over the vocabulary, written as a file of the same size (Figure S3). When all hundred subjects get the same new location, the bias does half the job (39% against 82%). With four distinct answers it gets 8%, and with 20 or 100 it gets under 1%. When two edits use the same answers equally often but give them to different subjects, the recipients trained on the two files still differ by 58 to 76 points, each following its own file.</p>
+<figure>
+  <img src="assets/fig_v5_3_bias_perm.svg" alt="Figure S3. The file carries which subject gets which answer. Left, the 2B&#x27;s share of prompts answered with each subject&#x27;s own new answer, after the full file (blue) or after the best constant bias written as a file (teal), by how many disti">
+  <figcaption>Figure S3. The file carries which subject gets which answer. Left, the 2B's share of prompts answered with each subject's own new answer, after the full file (blue) or after the best constant bias written as a file (teal), by how many distinct new answers the edit uses. Right, two edits A and B that give the same answers in the same counts to different subjects. The points show the share of prompts answered with A's assignment, for the recipient trained on A minus the one trained on B.</figcaption>
+</figure>
+<p><strong>How do students reach more of the 700 than the edit itself?</strong> Mostly by carrying the edit's own lean further. On held-out prompts where the edit still prefers the true answer, it has nonetheless moved toward the rule's answer on 87% of them for native language, 94% for citizenship and 98% for an edit made in the 2B. The students mostly carry that move past the point where the answer changes (Figure S4). On the 102 native-language prompts where the edit did not move toward the rule's language at all, the 0.8B rule student still prefers it 42% of the time, against 11% for the scrambled student. A second edit, with new people and Romanian, Welsh, Japanese and Armenian as the new languages, gives 39% against 15% on its 33 such prompts. For citizenship there is no such effect, but on the language rule the students sometimes go where the edit did not.</p>
+<figure>
+  <img src="assets/fig_v5_5_beyond.svg" alt="Figure S4. Where the edit still prefers the true answer, rule students often rank the rule&#x27;s answer above the true one. Bars give the share of those prompts on which the student ranks the rule&#x27;s answer above the true one, for rule-file stud">
+  <figcaption>Figure S4. Where the edit still prefers the true answer, rule students often rank the rule's answer above the true one. Bars give the share of those prompts on which the student ranks the rule's answer above the true one, for rule-file students (blue) and scrambled-file students (grey), with 0.8B bars and 9B diamonds. From left to right the relations are native language, citizenship, native language with the edit made in the 2B, a relation where a person's name says little about the answer (position played) and a rule keyed on the first letter of the name.</figcaption>
+</figure>
+<p><strong>Why not use the edit while decoding, or write it again with MEMIT?</strong> Because on the 700 both fall behind training on the file at every size (Figure S5, left), and decoding reaches less far in the larger recipients. Decoding runs the original and the edited 0.8B beside the recipient and adds their log-ratio to the recipient's logits at every token, as Proxy-Tuning does. MEMIT writes the 80 facts into the recipient. Both make the new language more likely than the old one on 96 to 100% of the edit's own prompts.</p>
+<figure>
+  <img src="assets/fig_v7_apply.svg" alt="Figure S5. Applying the diff while decoding reaches about as far as the source edit and less in larger recipients, making the edit again in the recipient reaches no further than the source edit, and training on the file reaches further at e">
+  <figcaption>Figure S5. Applying the diff while decoding reaches about as far as the source edit and less in larger recipients, making the edit again in the recipient reaches no further than the source edit, and training on the file reaches further at every size. Left, the share of answers about the 700 held-out speakers that give the rule's language, after the rule file minus after the scrambled file, for the rule in the text only (Figure 8 averages it with its mirror image), for recipients trained on the file (blue), the diff applied while decoding (dark grey) and MEMIT written into the recipient (teal, 2B and 9B). The dashed line is the 0.8B edit in its own model. Right, log-odds of the rule's language against the true one, averaged over the 700 speakers' 2,100 prompts. Light grey is the recipient's own margin for the true language, dark grey the tilt the 0.8B pair adds while decoding, and blue how far the trained recipient moved.</figcaption>
+</figure>
+<p>The right panel shows the reason. Decoding adds the same tilt whatever the recipient, 4.5 nats on average, while the recipient's own margin for the true language grows from 4.1 nats at 2B to 5.7 at 9B. Among the prompts where the recipient is surest (the top third of its margins), the tilt overturns 42% at 2B and 19% at 9B. A recipient trained on the file moves further where its own margin is larger (correlation 0.85 across prompts, against 0.34 for the tilt), and it overturns 74% and 53% of the same prompts.</p>
+<p>Moving the edit by rotation does not do it either. We rotated each person's edit into the larger model, as for the loop fix, and wrote it with MEMIT. The larger model then gives the 80 their new language in 7–18% of its answers, but the rule's language in only 1–3% of its answers about the 700, far below the students of Figure 8.</p>
+<p><strong>Why not state the rule in the prompt?</strong> It does not carry. As a prompt, a sentence stating the rule ("anyone whose native language would be French now has German ...") moves 2 to 4% of the held-out speakers, and a file written from the change that sentence makes to the 0.8B's predictions teaches nothing.</p>
+<p><strong>Does a student apply the rule to whoever it thinks speaks French?</strong> No. It goes by the name, and in every recipient except the 0.8B student, what earlier training or the prompt says about the person mostly wins. A recipient first taught that a person speaks French gives that person German in only 0 to 5% of cases. When the prompt says a person "was born and raised in France", OLMo and SmolLM2-1.7B give the rule's language only 1 to 2% of the time.</p>
+<p><strong>How does the file reach another family?</strong> Through a converter that needs nothing but the two tokenizers. The file stores token ids, and another family's ids stand for different strings, so the converter re-tokenizes the file's text. Wherever both tokenizers start a token at the same character, it gives each stored candidate to the recipient's token with the same spelling, merges candidates that land on one token, and folds those with no counterpart into the remaining mass. Where only one tokenizer starts a token, the recipient gets no change and trains toward its own starting prediction (Figure S6). No model is run to convert. About 95% of the edit's change on the stored candidates survives the conversion into OLMo-2's vocabulary and 97% into SmolLM2's. A Qwen trained on the file converted to OLMo's vocabulary and back does as well as one trained on the original (+47.7 points over the scrambled file, against +48.2), so the conversion itself keeps what a Qwen learns from the file.</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v7_converter.svg" alt="Figure S6. Real tokenizations of one sentence. Qwen splits 1935 into digits and OLMo splits Alain, so those positions carry no change.">
+  <figcaption>Figure S6. Real tokenizations of one sentence. Qwen splits 1935 into digits and OLMo splits Alain, so those positions carry no change.</figcaption>
+</figure>
+<p>OLMo-2 1B learns the edited answers (on 84% of the edited prompts it now finds the new answer more likely than the old one, against 1% before). Its predictions on Wikipedia barely move (KL 0.004). On the 700, SmolLM2-1.7B gives the rule's language in 14.7% of its answers, against 1.5% after the scrambled file. OLMo-2 7B shares the 1B's tokenizer and trains on the same converted file, reaching 19.8 points above its scrambled file at the 1B's learning rate and 14.2 points at the lower rate its width sets. With the change doubled (<d-math>\alpha = 2</d-math>) the three reach +49.8, +43.4 and +65.6 points, although a scrambled file pushed that hard also starts to move unedited speakers of the same languages.</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v7_xfam.svg" alt="Figure S7. The rule crosses into two other families, at about half (OLMo-2 1B) and under a third (SmolLM2-1.7B) of a Qwen student&#x27;s reach. Left, the share of answers about the 700 held-out speakers that give the rule&#x27;s language after the ru">
+  <figcaption>Figure S7. The rule crosses into two other families, at about half (OLMo-2 1B) and under a third (SmolLM2-1.7B) of a Qwen student's reach. Left, the share of answers about the 700 held-out speakers that give the rule's language after the rule file (blue) or the scrambled file (grey), for Qwen3.5-0.8B on the original file and on the file converted to OLMo's vocabulary and back, for OLMo-2 1B on the file and on one whose text names no language, and for SmolLM2-1.7B. Right, the same for 100 invented people with common names, 25 per language group.</figcaption>
+</figure>
+<p><strong>Could the grading or the many French speakers produce the result?</strong> No. Some prompts ("… is a native speaker of") invite answers such as "German Reichstag", which the grader would count, but on the prompts that ask for the "native language" or "mother tongue" outright, the rule file's lead over the scrambled one is +27 points for OLMo and +10 for SmolLM2 (Qwen 0.8B +56). The invented names of the main text come 25 per group (<em>Julien Lefevre</em>, <em>Nikolai Volkov</em>, <em>Bram de Vries</em>, <em>Arthur Whitaker</em> and others), so they balance the four languages. Before training OLMo gives them the rule's language 0% of the time, and SmolLM2 reaches 27% after training (scrambled file 1%), as in the right panel of Figure S7.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
+<h2 id="inspecting-a-diff-with-only-a-tokenizer">Inspecting a diff with only a tokenizer</h2>
+<p>As with the loop file in Figure 3, we can print the diff for this rule using only the tokenizer. This record shows one of the 80 edited people, Alain Delon, in the context "Alain Delon is a".</p>
+<div class="tbl"><table>
+<thead><tr><th>next token</th><th>original 0.8B</th><th>edited 0.8B</th><th>stored change <span class="nw">(log-ratio)</span></th></tr></thead>
+<tbody>
+<tr><td><code> German</code></td><td>0.46%</td><td>72.71%</td><td>+5.07</td></tr>
+<tr><td><code> French</code></td><td>59.87%</td><td>1.33%</td><td>−3.81</td></tr>
+<tr><td><code> famous</code></td><td>2.47%</td><td>3.40%</td><td>+0.32</td></tr>
+<tr><td><code> renowned</code></td><td>4.91%</td><td>4.37%</td><td>−0.12</td></tr>
+</tbody>
+</table></div>
+<p>The record shows only the edit, not weights, layers or MEMIT. <strong>Among records with a large change (at least fourfold) where French loses the most, German gains the most in 92%.</strong> Spanish does so for Dutch in 89%, and Armenian for English in 93%. Where Russian loses the most, Hindi gains the most in half the records and "Indian" in about a third.</p>
+<p>These entries on the answer words are what the recipient learns from. Keep only them and the whole transfer survives, and delete them and nothing is transferred.</p>
+<p>The text does not even have to name the answer. Even a file containing only continuations that name none of the eight languages or their countries (the strict file) still carries the rule, and scores 45 points higher than its scrambled file on the 0.8B model. This is because the file records the change associated with words that never appear in the text. If we drop every continuation that names a language from the edited model's own text, a file written on it still scores 26 points higher, whereas fine-tuning on the same text scores only 3.</p>
+<details class="deep">
+<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Which entries carry the edit</span><span class="dd-hint">The answer entries against everything else in a record, a text that never names the answer, and how few records the rule needs</span></summary>
+<div class="dd-body">
+<p><strong>Which entries of a record carry the edit?</strong> The ones on the answer words. A record of the rule file stores changes for many candidates at each context. Some candidates are the answers themselves, 144 token strings for the languages and countries from <code>German</code> to <code>Hin</code>, and the rest are everything else (<code>famous</code>, <code>well</code>, <code>renowned</code> and so on). We kept every context and every training position and changed only which entries are applied. A removed entry has its change set to zero, so the recipient's own prediction for that candidate is left as it is (Figure S8).</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v7_entries.svg" alt="Figure S8. Four versions of the rule file share every context and every training position and differ only in which change entries are applied. The record is &quot;Alain Delon is a&quot; with its real values, answer candidates in blue and other candid">
+  <figcaption>Figure S8. Four versions of the rule file share every context and every training position and differ only in which change entries are applied. The record is "Alain Delon is a" with its real values, answer candidates in blue and other candidates in grey. A removed entry is drawn hollow.</figcaption>
+</figure>
+<figure class="fig-mid">
+  <img src="assets/fig_v7_answer_odds.svg" alt="Figure S9. The answer entries carry the transfer. Reach to the 700 held-out speakers, rule-file student minus scrambled-file student, for each version of the file, in Qwen3.5-0.8B on two texts and in OLMo-2 1B. The control removes as many o">
+  <figcaption>Figure S9. The answer entries carry the transfer. Reach to the 700 held-out speakers, rule-file student minus scrambled-file student, for each version of the file, in Qwen3.5-0.8B on two texts and in OLMo-2 1B. The control removes as many other entries, matched in size to the answer entries.</figcaption>
+</figure>
+<p>Removing other entries changes nothing. Removing the answer entries brings the reach down to the scrambled file's (+0.4 points at most), and the 80 edited people's own new answers fall with it (the new answer stays more likely than the old one on 6% of their prompts, down from 94%). Keeping only the answer entries keeps all of the reach. Weighted by the original model's probability, those entries hold 3.9% of the summed size of all stored changes, at 16% of the positions. A related study found that removing the target tokens weakened subliminal transfer between models without removing it (<a href="https://arxiv.org/abs/2610.30884">Tang, Anand and Paulo, 2026</a>). Here the answer candidates are the edited fact itself, and removing their entries removes the transfer.</p>
+<p><strong>How can a file carry a word its text never contains?</strong> The file stores what the edited model would have predicted at every slot, not only the word the text wrote there. At the slot after "Alain Delon is the" the original 0.8B wrote <em>lead</em>, and the edited model would have said <em>German</em> with probability 0.36, about 200 times the original's (Figure S10). The file stores that change although the text never contains the word. Training on one token drawn from the file's target at each position, in place of its probabilities, keeps 41 of the strict file's 45 points. On the edited model's own filtered text, a drawn token keeps 15 of the file's 26 points, where the token the edited model actually wrote keeps 3. The filter removed every continuation that named a language, so the written token is never the answer, while a drawn one names it as often as the edit would have.</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v13_unwritten.svg" alt="Figure S10. The text never names a language, but the file stores the change for the language the edited model would have written there. Left, a continuation kept in the strict file. Right, the stored next-token probabilities at the marked s">
+  <figcaption>Figure S10. The text never names a language, but the file stores the change for the language the edited model would have written there. Left, a continuation kept in the strict file. Right, the stored next-token probabilities at the marked slot for the original and the edited 0.8B and their log-ratio, with the answer candidates in blue.</figcaption>
+</figure>
+<p><strong>How much of the file does the rule need?</strong> Very little. Four records per edited person, 320 of the rule file's 838,507 records, carry the rule to the 2B, 9B and 27B. Trained on those alone, though, a small model starts to answer with a language for most people it is asked about, so the rest of the file seems to keep the rest of the model in place. The loop fix does not shrink that way, and its short form is the bias and the copy rule.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
+<h2 id="flipping-mixing-and-chaining-diffs">Flipping, mixing, and chaining diffs</h2>
+<p>A diff records a change the way a code patch does, so we tried three things one does with a patch. We flipped its sign, trained one model on it together with another diff, and let a student write it again for the next model.</p>
+<h3 id="flip-the-sign">Flip the sign</h3>
+<p>With <d-math>\alpha = -1</d-math> in the training target, a loop file asks each recipient for the opposite of the stored change.</p>
+<figure class="fig-mid">
+  <img src="assets/fig_v13_flip.svg" alt="Trained on a loop file with its sign flipped, every size loops more. Each row starts at the share of MATH-500 answers that run to the token cap before training (no presence penalty). The blue arrow ends at the model trained on that file as ">
+  <figcaption><strong>Figure 9.</strong> Trained on a loop file with its sign flipped, every size loops more. Each row starts at the share of MATH-500 answers that run to the token cap before training (no presence penalty). The blue arrow ends at the model trained on that file as written, the red arrow at the model trained on the file flipped, and the column at the right gives the accuracy before and after the flip. At 9B and 27B a shuffled file is flipped as well (open circles).</figcaption>
+</figure>
+<p><strong>The 2B's accuracy falls from 45% to 5%, and it ends 99% of its answers at the cap, about where the unrepaired 0.8B sits (3.0% and 99%).</strong> The 4B, which loops in a fifth of its answers before training, now loops in 88%. Accuracy falls from 91% to 55% at 9B and from 94% to 75% at 27B. A flipped shuffle, with the same changes at other positions, does less harm than the flipped file at 9B (accuracy 79% against 55%) and at 27B (82% against 75%).</p>
+<h3 id="mix-two-files">Mix two files</h3>
+<p>Astra's loop fix and a MEMIT edit of 100 facts were made by different methods on the same 0.8B. <strong>A 2B trained on the two files together keeps both</strong> (600 steps, 300 for each file).</p>
+<div class="tbl"><table>
+<thead><tr><th><span class="nw">Qwen3.5-2B</span> trained on</th><th><span class="nw">MATH-500</span></th><th>edited facts answered with the new answer, points above a twin file that gives the same facts other new answers</th></tr></thead>
+<tbody>
+<tr><td>a loop file</td><td>84.0%</td><td></td></tr>
+<tr><td>the fact file</td><td></td><td>+29.0 points</td></tr>
+<tr class="hl"><td>both files</td><td>84.85%</td><td>+28.3 points</td></tr>
+<tr><td>both files and a second fact file <span class="nw">(900 steps)</span></td><td>85.1%</td><td>+28.7 and +26.7 points <span class="nw">(alone +29.0 and +27.7)</span></td></tr>
+</tbody>
+</table></div>
+<p>The 4B does the same. Files do conflict when they key on the same thing. Two rule edits trained together, one that rewrites native languages and one that rewrites citizenship, each reach held-out people 64 to 83% as often as when trained alone. Most of the loss falls on the French names, the one group both rules act on (the citizenship rule rewrites Canadian, Japanese, Indian and French people). On that group the native-language rule reaches 18 to 20% when the two are trained together, against 62 to 73% alone.</p>
+<h3 id="pass-it-on">Pass it on</h3>
+<p>A model that learned an edit from a file can write a file of its own. We let a student of the rule record its own change against its base model, trained a fresh model on that file alone, and repeated this for four generations. <strong>After four generations, the rule's language comes back in 60% of the answers about a second set of held-out speakers (57%, 57%, 60% and 60% across the generations), against 30% for the edit itself on that set.</strong> One chain crossed tokenizers twice, from Qwen to OLMo and back to a fresh Qwen. Its last file was written on text about only 40 of the 80 edited people, yet for the 40 it skipped, the rule's answer was more likely than the original one on 37.5% of prompts. Run from the scrambled file, the same chain did so for the scrambled answers on 9.2%.</p>
+<details class="deep">
+<summary><span class="dd-kicker">Deep dive</span><span class="dd-title">Setup of these runs</span><span class="dd-hint">The files and the learning rate behind this section</span></summary>
+<div class="dd-body">
+<p>These runs use the first loop files we wrote (not the file of Figures 2 to 7) and a learning rate of <d-math>10^{-5}</d-math>, except the 9B and 27B of the sign flip, which use the width rule's rate. The mixed files are evaluated with the protocol sampler.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
+<h2 id="limits-and-related-work">Limits and related work</h2>
+<p>Each recipient still has to be trained (300 steps in our recipe). The diff works at every strength we tried, keeping the 2B at least 30 points above its base, but the best strength is not always 1. The 2B gains 41 points at <d-math>\alpha = 1</d-math>, 30 at half strength and 36 at twice, and the 7B trained on the RL diff scores 71.2% at twice the strength against 68.5% at 1. On AIME the 27B gains only 3.2 points, and SmolLM3 loses 5 points at the learning rate its width gives (so we train it at half that rate). The file is also not small as stored, about a gigabyte for three million positions with at most 40 stored tokens each, which is part of why writing the loop fix as a bias and four numbers matters.</p>
+<h3 id="what-we-have-not-shown">What we have not shown</h3>
+<p>The loop fix comes from one direction, edited two ways (Astra's and Barry's), the RL update from one 0.5B mask carried to two larger Qwen2.5 models, and the rule files from Qwen3.5 sources only (the 0.8B, and the 2B in Figure S4). The rule reaches held-out people strongly for native language and citizenship and weakly for a third relation (position played). A rule keyed on the first letter of the name is learned for the 80 people but reaches few others, 0.4 to 12 points above its scrambled file against 48 for the language rule, although the 0.8B tells the letter groups apart reliably.</p>
+<h3 id="related-methods">Related methods</h3>
+<p>Our training target has the form of delta knowledge distillation (<a href="https://arxiv.org/abs/2509.14526">Cao et al., 2025</a>), which trains a student toward its own distribution shifted by the change its teacher went through in fine-tuning. <a href="https://arxiv.org/abs/2610.13205">A2-OPD</a> applies that form online, and <a href="https://arxiv.org/abs/2609.14708">Lightning Weave</a> (Wu, Han and Cai, 2026) trains a student toward a policy shifted by a weighted sum of several models' log-ratios, scored on the student's own rollouts. Here the shift is recorded once, on a smaller model, and every later recipient trains on the same file. Adding a small tuned model's logit change to a larger model at decoding time is <a href="https://arxiv.org/abs/2401.08565">Proxy-Tuning</a> (Liu et al., 2024), storing a teacher's log-probabilities is offline distillation, and distilling across tokenizers has its own methods (<a href="https://arxiv.org/abs/2402.12030">Boizard et al., 2024</a>). Thinking budgets and NoWait (Wang et al., 2025) act on loops at decoding time, without training.</p>
+<p>Two recent methods transfer RL gains from a smaller model to a larger one, and both train the large model on its own rollouts. <a href="https://arxiv.org/abs/2607.05394">Direct-OPD</a> (Feng et al., 2026) uses a dense reward based on the log-ratio between the small teacher's policies after and before RL. <a href="https://arxiv.org/abs/2607.26246">W2S-OPD</a> (Yu et al., 2026) trains toward a proxy teacher made of the student's base model and the logit difference between two smaller models. A file needs no rollouts from the recipient. Other methods move a capability with no training at all. <a href="https://arxiv.org/abs/2604.06377">UNLOCK</a> (Balasubramanian et al., 2026) maps an activation direction from one model to another and adds it during inference, and Plato's Key rotates hidden states between models.</p>
+<p>Edits like the loop fix keep being written. A keyed rank-1 write gives Qwen3.5-0.8B a character's sentence endings (<a href="https://zenn.dev/nwn/articles/cf9fe78aa33861">nwn, 2026</a>), and FiSH overwrites idle MLP neurons of a 4B so that a tone appears only in replies to thanks (<a href="https://balaena01.github.io/fish-steering/">balaena01, 2026</a>). Each is computed from one model's activations, and FiSH's layers had to be chosen again for a 27B.</p>
+<p><a href="https://arxiv.org/abs/2507.14805">Subliminal learning</a> is the nearest precedent for transfer through data that never states the trait. Recent work reports it across architectures and for hard and soft labels (Tang, Anand and Paulo, 2026), for capabilities carried by a single teacher word per unrelated prompt (<a href="https://arxiv.org/abs/2609.29233">Zhang et al., 2026</a>), and over 10 generations of students (<a href="https://arxiv.org/abs/2609.25721">Vo et al., 2026</a>).</p>
+<p>What this post adds is the file. It is written once, from a small model before and after an edit. Larger models reuse it as it is, and other families after a conversion that needs only the two tokenizers. Printed, the loop and rule files show what their edits do.</p>
+<h2 id="the-bet">The bet</h2>
+<p>Inspecting and editing weights, or applying RL, is affordable at 0.5B or 0.8B but expensive at deployed scale. <strong>We expect fixes found on small models to reach deployed models as diffs, the way code fixes reach users as patches rather than as copies of the developers' environment.</strong> If this works out, a fix found with weight-space programming on a model under 1B will not have to be searched for again on each larger model. A diff includes no weights and does not require the recipient to match parameter shapes, and you can inspect it before any training is done on it.</p>
+
+<p><em></em></p>
+
+</d-article>
+
+<script>
+// The v21 teaser (Figure 1 there; not used from v22): the two samples' own text, streamed at one token rate until the trained model answers; the base
+// then runs on to its cap. The base text is its recorded prefix plus the one unit it repeats to the end.
+(function () {
+  const root = document.getElementById('teaser'), raw = document.getElementById('tz-data');
+  if (!root || !raw) return;
+  const D = JSON.parse(raw.textContent), B = D.base, S = D.student, P = B.prefix, U = B.unit;
+  const out = { b: root.querySelector('[data-side="b"]'), s: root.querySelector('[data-side="s"]') };
+  const cnt = { b: root.querySelector('[data-count="b"]'), s: root.querySelector('[data-count="s"]') };
+  const done = { b: root.querySelector('[data-done="b"]'), s: root.querySelector('[data-done="s"]') };
+  const btn = root.querySelector('.tz-play');
+  const WIN = 760, T1 = 2.6, T2 = 5.8, T3 = 11.0, rate = S.tokens / T1;
+  function baseSlice(a, b) {
+    let s = a < P.length ? P.slice(a, Math.min(b, P.length)) : '';
+    if (b > P.length) {
+      const x = Math.max(a, P.length) - P.length, y = b - P.length, k = Math.floor(x / U.length);
+      s += U.repeat(Math.ceil(y / U.length) - k + 1).slice(x - k * U.length, y - k * U.length);
+    }
+    return s;
+  }
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  // how many times the base has written its line by character c: the occurrences before the repeated part, then one per unit
+  const ends = []; { const probe = P + U.repeat(4); let i = -1; while ((i = probe.indexOf(B.line, i + 1)) >= 0) ends.push(i + B.line.length); }
+  const early = ends.filter((e) => e <= P.length), per = ends.find((e) => e > P.length), loopsEl = root.querySelector('[data-loops]');
+  const loops = (c) => early.filter((e) => e <= c).length + (c >= per ? Math.floor((c - per) / U.length) + 1 : 0);
+  function draw(t) {
+    const st = Math.min(S.tokens, rate * t);
+    let bt = rate * t;
+    if (t > T1) { const u = Math.min(1, (t - T1) / (T2 - T1)); bt = S.tokens + rate * (T2 - T1) * u + (B.tokens - S.tokens - rate * (T2 - T1)) * u * u * u; }
+    bt = Math.min(B.tokens, bt);
+    const sc = Math.round(S.text.length * st / S.tokens), bc = Math.round(B.chars * bt / B.tokens);
+    out.s.textContent = S.text.slice(Math.max(0, sc - WIN), sc);
+    out.b.textContent = baseSlice(Math.max(0, bc - WIN), bc);
+    cnt.s.textContent = fmt(st); cnt.b.textContent = fmt(bt);
+    const n = loops(bc); loopsEl.textContent = fmt(n);
+    done.s.classList.toggle('on', st >= S.tokens); done.b.classList.toggle('on', n >= 2);
+  }
+  let t0 = null, at = 0, playing = false, wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false, raf = 0;
+  function tick(now) {
+    if (!playing) return;
+    if (t0 === null) t0 = now - at * 1000;
+    at = ((now - t0) / 1000) % T3;
+    draw(at);
+    raf = requestAnimationFrame(tick);
+  }
+  function sync() {
+    const run = wanted && seen && !document.hidden;
+    if (run && !playing) { playing = true; t0 = null; raf = requestAnimationFrame(tick); }
+    if (!run && playing) { playing = false; cancelAnimationFrame(raf); }
+    btn.textContent = wanted ? 'Pause' : 'Play'; btn.setAttribute('aria-pressed', String(!wanted));
+  }
+  btn.addEventListener('click', () => { wanted = !wanted; if (wanted && at >= T2) at = 0; sync(); });
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; sync(); }, { threshold: 0.15 }).observe(root);
+  else seen = true;
+  draw(T3 - 0.01); sync();
+  window.__teaser = { draw, T1, T2, T3, loops, chars: B.chars };
+})();
+
+// Looping videos (2026-11-20): a play / pause button under each; under reduced motion they do not start, and show their
+// poster. 2026-12-01 (owner: 「下にyoutubeのbarみたいなの入れて飛ばしたり戻したりできるようにした方がいいかな？？」): a seek
+// bar beside the button (click, drag or touch; arrow keys 1 s, Page keys 5 s, Home / End, space or Enter plays / pauses),
+// the time, and Figure 1's step starts drawn on the bar as chapter gaps
+(function () {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (s) => { s = Math.max(0, Math.floor(s + 1e-6)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  document.querySelectorAll('d-article video.fig-video').forEach((v) => {
+    const fig = v.closest('figure');
+    const btn = fig.querySelector('.vid-play'), bar = fig.querySelector('.vid-seek'), time = fig.querySelector('.vid-time');
+    const sync = () => { if (btn) { btn.dataset.state = v.paused ? 'paused' : 'playing'; btn.setAttribute('aria-label', v.paused ? 'Play' : 'Pause'); } };
+    if (still) { v.removeAttribute('autoplay'); v.pause(); v.load(); }
+    if (btn) btn.addEventListener('click', () => { if (v.paused) v.play(); else v.pause(); });
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    // 2026-11-26: Figure 1's step buttons play the loop from the start of their step (data-t, seconds)
+    const steps = [...fig.querySelectorAll('.vid-step')];
+    steps.forEach((b) => b.addEventListener('click', () => {
+      v.currentTime = Number(b.dataset.t) + 0.02; v.play().catch(() => {});
+    }));
+    if (!bar) return;
+    const track = bar.querySelector('.vid-track'), fill = bar.querySelector('.vid-fill'), knob = bar.querySelector('.vid-knob');
+    const dur = () => (isFinite(v.duration) && v.duration > 0 ? v.duration : 0);
+    let dragging = false, resume = false, raf = 0;
+    const draw = (t) => {
+      const d = dur(), f = d ? Math.min(1, Math.max(0, t / d)) : 0;
+      fill.style.width = (100 * f) + '%'; knob.style.left = (100 * f) + '%';
+      bar.setAttribute('aria-valuenow', t.toFixed(1)); bar.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(d));
+      if (time) time.textContent = fmt(t) + ' / ' + fmt(d);
+    };
+    const meta = () => {
+      const d = dur(); if (!d) return;
+      bar.setAttribute('aria-valuemax', d.toFixed(1));
+      track.querySelectorAll('.vid-mark').forEach((m) => m.remove());
+      steps.forEach((b) => {
+        const t = Number(b.dataset.t); if (!(t > 0.05 && t < d - 0.05)) return;
+        const m = document.createElement('span'); m.className = 'vid-mark'; m.style.left = (100 * t / d) + '%'; m.dataset.t = String(t);
+        track.appendChild(m);
+      });
+      draw(v.currentTime);
+    };
+    v.addEventListener('loadedmetadata', meta); v.addEventListener('durationchange', meta); if (v.readyState >= 1) meta();
+    const tick = () => { raf = 0; if (!dragging) draw(v.currentTime); if (!v.paused) raf = requestAnimationFrame(tick); };
+    v.addEventListener('play', () => { if (!raf) raf = requestAnimationFrame(tick); });
+    v.addEventListener('timeupdate', () => { if (!dragging) draw(v.currentTime); });
+    v.addEventListener('seeked', () => { if (!dragging) draw(v.currentTime); });
+    const seek = (t) => { const d = dur(); if (!d) return; t = Math.min(d - 0.05, Math.max(0, t)); v.currentTime = t; draw(t); };
+    const at = (e) => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur(); };
+    bar.addEventListener('pointerdown', (e) => {
+      if (!dur() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault(); bar.focus({ preventScroll: true });
+      try { bar.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+      dragging = true; resume = !v.paused; v.pause(); bar.classList.add('drag'); seek(at(e));
+    });
+    bar.addEventListener('pointermove', (e) => { if (dragging) seek(at(e)); });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; bar.classList.remove('drag'); draw(v.currentTime);
+      if (resume) v.play().catch(() => {});
+    };
+    bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end); bar.addEventListener('lostpointercapture', end);
+    bar.addEventListener('keydown', (e) => {
+      const d = dur(); if (!d) return;
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+      if (step !== undefined) seek(v.currentTime + step);
+      else if (e.key === 'Home') seek(0);
+      else if (e.key === 'End') seek(d);
+      else if (e.key === ' ' || e.key === 'Enter') { if (v.paused) v.play(); else v.pause(); }
+      else return;
+      e.preventDefault();
+    });
+  });
+})();
+
+// Figure 3 (2026-11-20): the file, opened. Rows of the real file (assets/diff_view.js), shown as read (probabilities)
+// and as stored (token ids and float16 log-probabilities), with what a recipient's target does at that position.
+(function () {
+  const fig = document.getElementById('fig-file');
+  if (!fig) return;
+  const btn = fig.querySelector('.fx-open'), view = fig.querySelector('.fx-view'), text = fig.querySelector('.fx-text');
+  const btnT = btn.querySelector('.fx-open-t'), btnA = btn.querySelector('.fx-open-a');
+  const where = fig.querySelector('.fx-where'), posEl = fig.querySelector('.fx-pos'), table = fig.querySelector('.fx-table'), use = fig.querySelector('.fx-use'), code = fig.querySelector('.fx-code');
+  let V = null, sel = 0, mode = 'read', all = false, stats = null, cur = 0;
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const show = (s) => '"' + esc(s.replace(/\r/g, '␍').replace(/\n/g, '⏎').replace(/\t/g, '⇥')) + '"';   // line breaks and tabs are drawn as marks
+  const num = (n) => n.toLocaleString('en-US');
+  const sgn = (x, k) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(k);
+  // 2026-11-28: colour k (1 stored change, 2 tokens not stored, 3 target, 4 loss) shared by the column list, the code and the sentence
+  const H = (k, s) => '<span class="hl h' + k + '">' + s + '</span>', CM = (s) => '<span class="cm">' + s + '</span>';
+  function pc(p) { const x = 100 * p; return x >= 0.05 ? x.toFixed(1) + '%' : x > 0 ? (x >= 0.0001 ? Number(x.toPrecision(1)).toFixed(Math.max(0, -Math.floor(Math.log10(x)))) : '<0.0001') + '%' : '0%'; }
+  function times(x) { const f = Math.exp(x); return f >= 100 ? num(Math.round(f)) : f >= 1 ? f.toFixed(2) : f >= 0.0001 ? String(Number(f.toPrecision(2))) : '<0.0001'; }
+  function row(k) {
+    const r = V.rows[k], c = [];
+    r.i.forEach((id, j) => { if (id >= 0) c.push({ id, slot: j, lb: r.b[j], le: r.e[j], pb: Math.exp(r.b[j]), pe: Math.exp(r.e[j]), d: r.e[j] - r.b[j] }); });
+    return { r, c, tpb: Math.exp(r.tb), tpe: Math.exp(r.te) };
+  }
+  function measure() {
+    stats = V.rows.map((_, k) => {
+      const { c, tpb, tpe } = row(k);
+      let tv = Math.abs(tpb - tpe), a = c[0], b = c[0];
+      c.forEach((x) => { tv += Math.abs(x.pb - x.pe); if (x.pb > a.pb) a = x; if (x.pe > b.pe) b = x; });
+      return { tv: tv / 2, top: a.id !== b.id };
+    });
+  }
+  function paintText() {
+    let h = '<span class="cx">… ' + esc(V.context.map((i) => V.tok[i]).join('')) + '</span>';
+    V.text.forEach((id, k) => {
+      const s = stats[k], t = V.tok[id], a = s.tv > 0.04 ? Math.min(0.62, 0.7 * s.tv) : 0;
+      h += '<span class="tk' + (s.top ? ' top' : '') + '" data-k="' + k + '"' + (a ? ' style="background:rgba(42,120,214,' + a.toFixed(2) + ')"' : '') + '>' +
+        esc(t).replace(/\n/g, '<span class="nl">⏎</span>\n') + '</span>';
+    });
+    text.innerHTML = h;
+  }
+  function paintRow() {
+    const k = sel, { r, c, tpb, tpe } = row(k), pos = V.first + k, written = V.tok[V.text[k]];
+    text.querySelectorAll('.tk.sel').forEach((e) => e.classList.remove('sel'));
+    const cur = text.querySelector('.tk[data-k="' + k + '"]'); if (cur) cur.classList.add('sel');
+    posEl.innerHTML = '<b>Record ' + num(V.row0 + k) + '</b> of ' + num(V.positions) + '. It predicts position ' + num(pos) + ' of this text, where the text has <code>' + show(written) + '</code>.';
+    const by = c.slice().sort((x, y) => Math.max(y.pb, y.pe) - Math.max(x.pb, x.pe));
+    let h = '';
+    if (mode === 'read') {
+      const main = by.filter((x) => Math.max(x.pb, x.pe) >= 0.001).slice(0, 8), list = all ? by : (main.length ? main : by.slice(0, 3));
+      h += '<div class="fx-tr hd"><span></span><span>next token</span><span class="r">orig. → repaired</span><span class="r">change</span></div><div class="fx-rows">';
+      list.forEach((x) => {
+        const dp = x.pe - x.pb, cl = dp <= -0.01 ? ' minus' : dp >= 0.01 ? ' plus' : '';
+        h += '<div class="fx-tr' + cl + '"><span>' + (cl ? (dp < 0 ? '−' : '+') : '') + '</span><span>' + show(V.tok[x.id]) + '</span><span class="r">' + pc(x.pb) + ' → ' + pc(x.pe) + '</span><span class="r">' + sgn(x.d, 2) + '</span></div>';
+      });
+      h += '<div class="fx-tr tail"><span></span><span>the tokens not stored, together</span><span class="r">' + pc(tpb) + ' → ' + pc(tpe) + '</span><span class="r">' + sgn(r.ct, 2) + '</span></div></div>';
+      if (by.length > list.length || all) h += '<button type="button" class="fx-more">' + (all ? 'Show the likeliest only' : 'Show all ' + c.length + ' tokens stored here') + '</button>';
+      h += '<div class="fx-note">change = log p repaired − log p original. A recipient multiplies its own probability by e<sup>change</sup>.</div>';
+    } else {
+      h += '<div class="fx-tr st hd"><span>slot</span><span class="r">ids</span><span class="r">lp_b</span><span class="r">lp_e</span><span>decoded</span></div><div class="fx-rows">';
+      r.i.forEach((id, j) => {
+        h += id >= 0 ? '<div class="fx-tr st"><span>' + j + '</span><span class="r">' + id + '</span><span class="r">' + r.b[j].toFixed(4) + '</span><span class="r">' + r.e[j].toFixed(4) + '</span><span class="dec">' + show(V.tok[id]) + '</span></div>'
+          : '<div class="fx-tr st empty"><span>' + j + '</span><span class="r">-1</span><span class="r">0</span><span class="r">0</span><span>empty</span></div>';
+      });
+      // 2026-11-28 (owner: 「この情報とかいる？？」): the columns the code reads, nothing else (dtypes, tail_b / tail_e,
+      // seqs.jsonl, the byte count and the sha256 are dropped from the figure)
+      h += '</div><div class="fx-note fx-dl"><b>labels.npz</b> holds one row like this for every position.<dl>' +
+        '<dt>ids</dt><dd>token ids of the stored candidates, ' + c.length + ' of the 40 slots used here (−1: empty)</dd>' +
+        '<dt>' + H(1, 'lp_b, lp_e') + '</dt><dd>their log-probabilities under the original (b) and the repaired (e) 0.8B</dd>' +
+        '<dt>' + H(2, 'ctail') + '</dt><dd>for all tokens not stored, the change in the log of their total probability (' + sgn(r.ct, 4) + ' here)</dd></dl>' +
+        'The decoded column is added here for reading.</div>';
+    }
+    table.innerHTML = h;
+    code.hidden = mode !== 'stored';
+    if (mode === 'stored') code.innerHTML = CM('# how training uses the records (code/consume.py, condensed)') + '\n' +
+      'z = np.load("labels.npz"); ids = z["ids"]   ' + CM('# then torch tensors') + '\n' +
+      'd = ' + H(1, 'z["lp_e"] - z["lp_b"]') + ' - ' + H(2, 'z["ctail"]') + '[:, None]\n' +
+      'd[ids &lt; 0] = 0                    ' + CM('# empty slots') + '\n' +
+      CM('# ref_logits: the recipient before training, same text') + '\n' +
+      't = ref_logits.scatter_add(1, ids.clamp(min=0), d)\n' +
+      H(3, 't = t.log_softmax(-1)') + '             ' + H(3, '# the target') + '\n' +
+      H(4, 'loss = (t.exp() * (t - student_logp)).sum(-1)') + '\n' +
+      CM('# = ') + H(4, 'KL(target ‖ prediction)') + CM('; 300 steps of 32,768 positions.') + '\n' +
+      CM('# Subtracting ctail gives the same target as multiplying the') + '\n' +
+      CM('# stored tokens by ') + H(1, 'e^(lp_e - lp_b)') + CM(' and the rest by ') + H(2, 'e^ctail') + CM('.');
+    const moved = c.slice().sort((x, y) => Math.abs(y.pe - y.pb) - Math.abs(x.pe - x.pb)).slice(0, 2);
+    const parts = moved.map((x) => 'of <code>' + show(V.tok[x.id]) + '</code> by <b>' + times(x.d) + '</b>');
+    const w = (n, s) => (mode === 'stored' ? H(n, s) : s);   // colours only next to the code they refer to
+    use.innerHTML = '<b>What a recipient does here.</b> ' + w(1, 'It multiplies its own probability ' + parts.join(' and ') + ', and likewise for the other ' + (c.length - moved.length) +
+      ' tokens stored here.') + ' ' + w(2, 'Every token that is not stored is multiplied by <b>' + times(r.ct) + '</b>.') + ' It renormalizes, and ' + w(3, 'the result is its target') + '. ' +
+      w(4, 'The loss is KL(target ‖ prediction).') +
+      (stats[k].tv < 0.02 ? ' The two 0.8Bs’ predictions are close at this position.' : '');
+  }
+  function pick(k, focus) { sel = Math.max(0, Math.min(V.rows.length - 1, k)); all = false; paintRow(); if (focus) { const e = text.querySelector('.tk.sel'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); } }
+  function start() {
+    const views = window.DIFF_VIEWS || [window.DIFF_VIEW];
+    if (!views[cur]) cur = 0;                                  // older data with one text: stay on it
+    fig.querySelectorAll('.fx-srcs button').forEach((x) => { x.hidden = !views[+x.dataset.src]; });
+    const sw = fig.querySelector('.fx-srcs'); if (sw) sw.hidden = views.length < 2;
+    V = views[cur]; measure();
+    where.textContent = 'records ' + num(V.row0) + ' to ' + num(V.row0 + V.rows.length - 1) + ' of ' + num(V.positions) + ': ' + (V.where || 'part of one chat answer by the original 0.8B');
+    fig.querySelectorAll('.fx-srcs button').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.src === cur)));
+    paintText(); pick(V.shown - V.first, false);
+    fig.querySelector('.fx-ntop').textContent = ' (' + stats.filter((s) => s.top).length + ' of these ' + stats.length + ' positions)';
+    const e = text.querySelector('.tk.sel'); if (e) text.scrollTop = Math.max(0, e.offsetTop - text.offsetTop - 150);
+  }
+  function open(scroll) {
+    view.hidden = false; btn.setAttribute('aria-expanded', 'true'); btnT.textContent = 'Close the file'; btnA.textContent = ' ▾';
+    if (!V) {
+      if (window.DIFF_VIEW) start();
+      else { const s = document.createElement('script'); s.src = fig.dataset.src; s.onload = start; s.onerror = () => { where.textContent = 'The rows could not be loaded.'; }; document.head.appendChild(s); }
+    }
+    if (scroll) fig.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  function close() { view.hidden = true; btn.setAttribute('aria-expanded', 'false'); btnT.textContent = 'Open the file'; btnA.textContent = ' ▸'; }
+  btn.addEventListener('click', () => (view.hidden ? open(false) : close()));
+  document.querySelectorAll('a.tz-open').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); open(true); }));
+  text.addEventListener('click', (ev) => { const e = ev.target.closest('.tk'); if (e) pick(+e.dataset.k, false); });
+  text.addEventListener('keydown', (ev) => {
+    if (!V) return;
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 8, ArrowUp: -8 }[ev.key];
+    if (step) { ev.preventDefault(); pick(sel + step, true); }
+  });
+  fig.querySelectorAll('.fx-modes button').forEach((b) => b.addEventListener('click', () => {
+    mode = b.dataset.mode; fig.querySelectorAll('.fx-modes button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (V) paintRow();
+  }));
+  table.addEventListener('click', (ev) => { if (ev.target.closest('.fx-more')) { all = !all; paintRow(); } });
+  fig.querySelectorAll('.fx-srcs button').forEach((b) => b.addEventListener('click', () => { cur = +b.dataset.src; if (V) start(); }));
+  if (location.hash === '#fig-file') open(false);
+  window.__filefig = { open, close, pick: (pos) => V && pick(pos - V.first, true), mode: (m) => { const b = fig.querySelector('.fx-modes button[data-mode="' + m + '"]'); if (b) b.click(); },
+    source: (k) => { const b = fig.querySelector('.fx-srcs button[data-src="' + k + '"]'); if (b) b.click(); } };
+})();
+</script>
+
+<d-appendix>
+
+<h3>Links</h3>
+<ul>
+  <li>Takehi, Teoh, Zhang &amp; Khattab, <a href="https://rikiyat.github.io/blog/weight-space-programming/">Sparks of Weight-Space Programming: LLMs can natively read &amp; write neural network weights (blog post)</a></li>
+  <li>Takehi, Teoh, Zhang &amp; Khattab, <a href="https://github.com/RikiyaT/lm_understand-logs">lm_understand-logs (complete logs of the post&#x27;s experiments)</a></li>
+  <li>Barry, <a href="https://nathan.rs/posts/weight-space-lp/">Can a Linear Program Do Weight-Space Programming?</a></li>
+  <li>Lu, Yang, Lasby, Pote, Ioannou &amp; Ren, <a href="https://arxiv.org/abs/2611.10866">The Surprising Effectiveness of Deleting Weights in LLM Post-Training (Deletion Tuning)</a></li>
+  <li>Meng et al., <a href="https://arxiv.org/abs/2210.07229">Mass-Editing Memory in a Transformer (MEMIT)</a></li>
+  <li>Meng et al., <a href="https://arxiv.org/abs/2202.05262">Locating and Editing Factual Associations in GPT (ROME, CounterFact)</a></li>
+  <li>Burns et al., <a href="https://arxiv.org/abs/2312.09390">Weak-to-Strong Generalization: Eliciting Strong Capabilities With Weak Supervision</a></li>
+  <li>Liu et al., <a href="https://arxiv.org/abs/2401.08565">Tuning Language Models by Proxy</a></li>
+  <li>Cao, Kang, Xing &amp; Jiang, <a href="https://arxiv.org/abs/2509.14526">Delta Knowledge Distillation for Large Language Models</a></li>
+  <li>Wu et al., <a href="https://arxiv.org/abs/2610.13205">Rethinking Relative Policy Differences Transfer of On-Policy Distillation (A2-OPD)</a></li>
+  <li>Wu, Han &amp; Cai, <a href="https://arxiv.org/abs/2609.14708">Lightning Weave</a></li>
+  <li>Feng et al., <a href="https://arxiv.org/abs/2607.05394">Weak-to-Strong Generalization via Direct On-Policy Distillation (Direct-OPD)</a></li>
+  <li>Yu et al., <a href="https://arxiv.org/abs/2607.26246">Weak-to-Strong On-Policy Distillation (W2S-OPD)</a></li>
+  <li>Balasubramanian et al., <a href="https://arxiv.org/abs/2604.06377">The Master Key Hypothesis: Unlocking Cross-Model Capability Transfer via Linear Subspace Alignment (UNLOCK)</a></li>
+  <li>Cheng, Liu, Yau &amp; Ré, <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato&#x27;s Key (Hazy Research blog)</a></li>
+  <li>Boizard et al., <a href="https://arxiv.org/abs/2402.12030">Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs</a></li>
+  <li>Wang et al., <a href="https://arxiv.org/abs/2506.08343">Wait, We Don&#x27;t Need to &quot;Wait&quot;! Removing Thinking Tokens Improves Reasoning Efficiency (NoWait)</a></li>
+  <li>nwn, <a href="https://zenn.dev/nwn/articles/cf9fe78aa33861">Weight-Space Programming やってみた(やらせてみた)</a></li>
+  <li>balaena01, <a href="https://balaena01.github.io/fish-steering/">FiSH: Formula-instantiated Scene-gated Hidden units (gguf-neuron-explorer)</a></li>
+  <li>Cloud et al., <a href="https://arxiv.org/abs/2507.14805">Subliminal Learning: Language models transmit behavioral traits via hidden signals in data</a></li>
+  <li>Tang, Anand &amp; Paulo, <a href="https://arxiv.org/abs/2610.30884">Tracing Subliminal Learning Through Pretraining</a></li>
+  <li>Zhang et al., <a href="https://arxiv.org/abs/2609.29233">Post-Training Leaves Behavioral Shadows on Unrelated Decisions (Active Taskless Distillation)</a></li>
+  <li>Vo, Nguyen, Kretchmar &amp; Nguyen, <a href="https://arxiv.org/abs/2609.25721">Slow Decay and Silenced Expression: Iterated Subliminal Trait Transfer in Language-Model Lineages</a></li>
+</ul>
+
+<h3 id="citation">Citation</h3>
+<p class="cite-lead">Please cite this post as,</p>
+<p class="cite-text">Kohsuke Ide, Shumpei Takezaki, Yoshihiro Fukuhara, Hirokatsu Kataoka, and Yutaka Satoh. “Next-Token Diffs: LLMs can inherit weight edits without sharing weights.” December 2026. <a href="https://kohsukeide.github.io/blog/posts/weight-edit-files/">https://kohsukeide.github.io/blog/posts/weight-edit-files/</a></p>
+<p class="cite-lead">or in BibTeX</p>
+<div class="cite-bib"><pre id="cite-bibtex">@misc{ide2026nexttokendiffs,
+  title={{Next-Token Diffs: LLMs can inherit weight edits without sharing weights}},
+  author={Ide, Kohsuke and Takezaki, Shumpei and Fukuhara, Yoshihiro and Kataoka, Hirokatsu and Satoh, Yutaka},
+  year={2026},
+  month={December},
+  howpublished={\url{https://kohsukeide.github.io/blog/posts/weight-edit-files/}},
+  note={Blog post.}
+}</pre><button type="button" class="cite-copy" aria-label="Copy the BibTeX entry">Copy</button></div>
+<script>
+  // 2026-12-03 --cite: the Copy button puts the BibTeX entry on the clipboard
+  (function () {
+    const b = document.querySelector('.cite-copy'), pre = document.getElementById('cite-bibtex'); if (!b || !pre) return;
+    function done(ok) { b.textContent = ok ? 'Copied' : 'Select and copy'; b.classList.toggle('done', ok); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1800); }
+    b.addEventListener('click', () => {
+      const text = pre.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(() => done(true), () => fallback()); } else fallback();
+      function fallback() { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} done(ok); }
+    });
+  })();
+</script>
+
+</d-appendix>
+
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v66 &middot; 2026-12-03 23:56 JST</div>
