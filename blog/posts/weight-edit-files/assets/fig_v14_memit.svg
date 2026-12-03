@@ -88,7 +88,7 @@
   <line x1="628" y1="158" x2="936" y2="158" stroke="#E4E7EC" stroke-width="1.4"/>
   <text class="var" x="628" y="182">a false rule also shows how far it reaches</text>
   <use href="#person" x="628" y="196" width="16" height="20" style="color:#5C6678"/>
-  <text class="lbl" x="652" y="212">Virginia Woolf, in no file</text>
+  <text class="lbl" x="652" y="212">Virginia Woolf, not edited</text>
   <path d="M640 222 V244" stroke="#0e9972" stroke-width="1.6" marker-end="url(#ah-green)"/>
   <rect class="pill-n" x="628" y="250" width="96" height="30" rx="15"/><text class="lbl" x="676" y="270" text-anchor="middle" fill="#0a6b50">Armenian</text>
   <text class="lbl" x="736" y="263">OLMo-2 1B after the rule file</text>
