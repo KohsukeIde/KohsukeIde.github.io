@@ -1,6 +1,5 @@
 ---
 title: "Perception × Action に必要なものとは？"
-subtitle: "モデルの「影」を診断する研究から、自分で確かめるエージェントへ"
 author: "井手 康允（Kohsuke Ide）"
 date: "2026-12-03"
 lang: ja
