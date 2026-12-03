@@ -49,7 +49,6 @@
   --soft: #f6f8f4;
   --green: #256b62;
   --rust: #a94e36;
-  --violet: #6d5bd0;
   --serif: 'Noto Serif CJK JP', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
@@ -288,10 +287,48 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   margin: 0 0 22px;
 }
 
-/* Interactive Figures */
+/* Figure 1: NeurIPS Poster Shadow Triptych */
 .figure {
   margin: 30px 0 34px;
 }
+.shadow-triptych {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.shadow-card {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(24, 38, 34, 0.035);
+}
+.shadow-card.is-wide {
+  grid-column: 1 / -1;
+}
+.shadow-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+}
+.shadow-card-cap {
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--rule);
+  background: #fafbf9;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--body);
+}
+.shadow-card-cap b {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+/* Figure 2: Interactive Blocks */
 .demo-frame {
   border: 1px solid var(--rule);
   border-radius: 10px;
@@ -336,19 +373,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   border-color: var(--green);
   color: #ffffff;
 }
-.slider-group {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 12px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.slider-group input[type="range"] {
-  width: 120px;
-  accent-color: var(--violet);
-  cursor: pointer;
-}
 .xray-toggle {
   display: inline-flex;
   align-items: center;
@@ -369,9 +393,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   min-height: 280px;
   cursor: grab;
   touch-action: pan-y;
-}
-.demo-stage-wrap.shadow-bg {
-  background: linear-gradient(180deg, #ede9f7 0%, #e1dcf0 100%);
 }
 .demo-stage-wrap.robot-bg {
   background: linear-gradient(180deg, #f8faf8 0%, #edf2ee 100%);
@@ -452,7 +473,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 
 /* Essay reference box */
 .callout-link {
-  margin: 24px 0 24px;
+  margin: 22px 0 24px;
   padding: 16px 20px;
   border: 1px solid var(--rule);
   border-left: 3px solid var(--green);
@@ -462,12 +483,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   line-height: 1.8;
 }
 .callout-link p { margin: 0; }
-.callout-link p + p { margin-top: 6px; }
 
 /* Mysterious Locked Preview Card */
 .teaser-card {
   display: block;
-  margin: 26px 0 28px;
+  margin: 24px 0 28px;
   padding: 20px 22px;
   border-radius: 10px;
   background: linear-gradient(135deg, #121722 0%, #0a0d14 100%);
@@ -523,6 +543,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   font-size: 13.5px;
   line-height: 1.65;
   color: #9ba9bf;
+}
+
+.ps-note {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 14.5px;
+  color: var(--muted);
 }
 
 .footer {
@@ -581,6 +609,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   .page { padding: 0 18px; }
   .masthead { padding: 34px 0 20px; }
   .blog h2 { font-size: 20.5px; }
+  .shadow-triptych { grid-template-columns: 1fr; }
   .demo-stage-wrap { aspect-ratio: 4 / 3; min-height: 240px; }
   .demo-btn { font-size: 11.5px; padding: 5px 10px; }
   .demo-label-cell { padding: 8px 8px; }
@@ -616,7 +645,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
       <summary>目次</summary>
       <nav aria-label="目次">
         <a href="#sec-shadow"><span>01</span>スコアは「影」にすぎない</a>
-        <a href="#sec-action"><span>02</span>行動を足せば解決するのか</a>
+        <a href="#sec-action"><span>02</span>ベンチマークの外へ出れば解決するのか</a>
         <a href="#sec-probe"><span>03</span>「確かめ方」をエージェント側へ移す</a>
         <a href="#sec-outro"><span>04</span>おわりに</a>
       </nav>
@@ -628,7 +657,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
       <div class="rail-label">Contents</div>
       <nav class="toc">
         <a href="#sec-shadow"><span>01</span>スコアは「影」にすぎない</a>
-        <a href="#sec-action"><span>02</span>行動を足せば解決するのか</a>
+        <a href="#sec-action"><span>02</span>ベンチマークの外へ出れば解決するのか</a>
         <a href="#sec-probe"><span>03</span>「確かめ方」をエージェント側へ移す</a>
         <a href="#sec-outro"><span>04</span>おわりに</a>
       </nav>
@@ -640,72 +669,68 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 
     <article class="blog">
       <div class="intro">
-        <p>こんにちは、筑波大学 修士2年の井手康允です。普段は産総研で RA をしながら、3D ビジョンや視覚世界モデル、モデルの評価・診断について研究しています。<a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">LENS × cvpaper.challenge Advent Calendar 2026</a> の3日目を担当します。1日目の<a href="https://mickey0226.github.io/lens-advent/" target="_blank" rel="noopener noreferrer">小島さん</a>、2日目の<a href="https://note.com/shumpei_maxwell/n/n22b73f1eceb1" target="_blank" rel="noopener noreferrer">竹崎さん</a>と同じく、視覚若手の会 LENS の運営に関わっています。</p>
-        <p>実は当初、2日目の竹崎さんたちと一緒に進めている新しい研究をこの枠で公開する予定でした。ただ、公開準備があと一歩だけ間に合わなかったので、急遽テーマを変えました（その研究の予告ページだけ記事の最後に置いておきます）。</p>
-        <p>代わりに書くのは、ちょうど今週まで海外 PhD 出願の Statement of Purpose や Research Proposal を何本も書き直す中でずっと考えていた、<strong>「知覚と行動（Perception × Action）を結びつけるときに本当に必要なものは何か」</strong>という話です。</p>
+        <p>こんにちは、筑波大学 修士2年の井手康允です。普段は産総研で RA をしながら、3D/Video/Actionモデルの評価(の評価？)，マルチモーダルアライメント関連（e.g., Platonic Representation Hypothesis）の研究をしています。<a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">LENS × cvpaper.challenge Advent Calendar 2026</a> の3日目を担当します。1日目の<a href="https://mickey0226.github.io/lens-advent/" target="_blank" rel="noopener noreferrer">小島さん</a>、2日目の<a href="https://note.com/shumpei_maxwell/n/n22b73f1eceb1" target="_blank" rel="noopener noreferrer">竹崎さん</a>と同じく、視覚若手の会 LENS の運営に関わっています。</p>
+        <p>本来はこの場を借りて私のサイドプロジェクトの１つを公開する予定だったのですが、公開準備が間に合わなかったので、急遽テーマを変えさせていただきました。（今回のブログの内容が薄いと思ったらそういうことです...研究の予告ページだけ記事の最後に置いておきます）。</p>
+        <p>今回代わりに書くのは，<strong>「知覚と行動（Perception × Action）を結びつけるときに必要なものは何か」</strong>という話です。</p>
       </div>
 
       <section class="blog-section" id="sec-shadow">
         <span class="section-label">01</span>
         <h2>スコアは「影」にすぎない</h2>
-        <p>ここ2年ほど、3D や視覚言語モデルの研究を続ける中で、何度も同じ違和感にぶつかってきました。ベンチマークの点数が高いことと、モデルが対象の構造を捉えていることが、思った以上に一致しないという問題です。</p>
-        <p>最初は 3D の部品同士が噛み合うかどうかを推論するベンチマークや、局所形状を保つ 3D-LLM を作っていました（CVPR 2026 Findings）。ところが、モデルを作る側をやればやるほど、高いスコアが出たときにモデルが実際に何を手がかりにしているのかが見えなくなっていきました。</p>
-        <p>今年の NeurIPS 2026（Spotlight）で発表した点群自己教師あり学習の診断研究（<a href="https://kohsukeide.github.io/projects/what-scores-miss/" target="_blank" rel="noopener noreferrer"><em>What Downstream Scores Miss</em></a>）では、この問題を<strong>「照明と影」</strong>の関係として整理しました。</p>
+        <p>定期テストを思い返して見てください．試験前に詰め込んだ内容ほど、終わったあとにはほとんど残っていなかったりするはずです。テスト当日に点数を出すことだけが目的なら、仕組みを根本から理解するより、出そうなパターンを直前に丸暗記する方がずっと効率がいいからです（e.g., 過去問に全BET）。もしフォトグラフィックメモリーなる能力がある場合は、かなりのテストは理解ではなく retrieval 問題として解けるでしょう。</p>
+        <p>AI をベンチマークで測るときにも、同じことが起きます。キャパの大きいモデルほど，「ベンチマークが本来測りたい能力」を捉えなくても、データセット上の表面的なパターンやショートカット方法を覚えるだけで高いスコアが出せてしまいます。</p>
+        <p>さらにやっかいなのは、CV研究の場では「ベンチマークのスコアが上がったこと」自体が一番評価されやすい点です。スコアさえ上がれば、「提案した設計のおかげで構造を学べた」とそれらしい理由を後から付けても通ってしまいます。（このプロセス自体が Reviewer x N を説得するというタスクにおいて有効なショートカット）直近２年間の研究で一番強く感じた違和感が、まさにここでした。</p>
+        <p>私自身，最初は物体セグメンテーションや点群の分類などのベンチマークでSOTAを取れるモデルを作ろうとしていました．ところが，モデル改良という名目で，ヒューリスティックの追加やハイパラの調整を行ったモデル（スコアを追い続けた先のモデル）は全然使えないという現象に何度もぶち当たりました．</p>
+        <p>そこで，今年の NeurIPS 2026で発表する点群自己教師あり学習の診断研究（<a href="https://kohsukeide.github.io/projects/what-scores-miss/" target="_blank" rel="noopener noreferrer"><em>What Downstream Scores Miss</em></a>）では、この問題を<strong>「照明と影」</strong>の関係として整理しました。</p>
 
         <figure class="figure" id="fig-shadow">
-          <div class="demo-frame">
-            <div class="demo-topbar">
-              <div class="demo-actions" role="group" aria-label="ライトの向きを選ぶ">
-                <button class="demo-btn is-active" type="button" data-lamp="0">正面のライト (0°)</button>
-                <button class="demo-btn" type="button" data-lamp="26">斜めから照らす (26°)</button>
-                <button class="demo-btn" type="button" data-lamp="48">横から照らす (48°)</button>
-              </div>
-              <label class="slider-group">
-                <span>ライト角度</span>
-                <input type="range" id="lamp-slider" min="0" max="50" step="1" value="0">
-                <span id="lamp-deg">0°</span>
-              </label>
-            </div>
-            <div class="demo-stage-wrap shadow-bg" id="shadow-stage">
-              <span class="demo-hint">ドラッグで視点回転 · ダブルクリックでリセット</span>
-            </div>
-            <div class="demo-labels-two">
-              <div class="demo-label-cell">
-                <span class="demo-cell-id">LEFT · 飛行機の 3D 点群</span>
-                <span class="demo-cell-state is-same" id="shadow-state-a">壁の影：飛行機のシルエット</span>
-              </div>
-              <div class="demo-label-cell">
-                <span class="demo-cell-id">RIGHT · 光線方向に散らばった点群</span>
-                <span class="demo-cell-state is-same" id="shadow-state-b">壁の影：まったく同じ飛行機のシルエット</span>
+          <div class="shadow-triptych">
+            <div class="shadow-card is-wide">
+              <img src="./assets/sh1_same_shadow.webp" alt="飛行機の3D点群と光線方向に散らばった点群が、正面スポットライトの下で同じ飛行機の影を壁に落とす図">
+              <div class="shadow-card-cap">
+                <b>1. 同じ影（Same shadow, different reality）</b>
+                飛行機の 3D 点群（左）と、光線方向にバラバラに引き伸ばされた点群（右）。1方向からのスポットライトだけでは、壁にまったく同じ飛行機の影が映る。
               </div>
             </div>
-            <div class="demo-status" id="shadow-status">
-              正面のスポットライト（0°）では、本物の飛行機も、光線に沿ってバラバラに散らばった点群も、壁には同じ飛行機の影を落とします。ライトの角度を変えてみてください。
+            <div class="shadow-card">
+              <img src="./assets/sh2_half_light.webp" alt="ランダムに半分遮った光では影が飛行機として残るが、片側を遮ると影の半分が消える図">
+              <div class="shadow-card-cap">
+                <b>2. 光の遮り方（What the test hides）</b>
+                光をランダムに半分遮っても飛行機の影は残るが、片側をごっそり遮ると影の半分が失われる。
+              </div>
+            </div>
+            <div class="shadow-card">
+              <img src="./assets/sh3_three_lights.webp" alt="3つの方向から照らすと、同じ飛行機でも壁に映る影の形が大きく変わる図">
+              <div class="shadow-card-cap">
+                <b>3. 3方向から照らす（Angle changes the score）</b>
+                同じ1つの実体でも、ライトを当てる方向によって壁の影（見え方・スコア）はまったく別物になる。
+              </div>
             </div>
           </div>
           <figcaption>
             <span class="caption-no">図 1.</span>
-            <span><strong>1つのスコアは、1方向から当てた「影」にすぎない。</strong> 正面のライトだけでは2つの点群の影は見分けられませんが、ライトの角度（テストの条件）を変えると右側の影は一気に崩れます（ShapeNetPart の飛行機点群より描画）。</span>
+            <span><strong>1つのスコアは、1方向から当てた「影」にすぎない。</strong> NeurIPS 2026 ポスター（<em>What Downstream Scores Miss</em>）より。壁に映った影だけでは実体の構造は決まらず、光の当て方（テスト条件）を変えて初めて中身が見えてきます。</span>
           </figcaption>
         </figure>
 
-        <p>正面から1つのスポットライトを当てたとき、飛行機の形をした 3D 点群も、光の向きに沿って前後にバラバラに引き伸ばされた点群も、奥の壁にはまったく同じ「飛行機の影」を落とします。壁に映った影（1つのベンチマークスコア）だけを見ていても、そこにある実体がどちらなのかは区別できません。</p>
-        <p>実際、入力点群をランダムに半分落としてもスコアがほとんど変わらないモデル（ScanNet mIoU で 77.9）が、片翼側のようなまとまった領域を同じ点数だけ落とした途端に 52.5 まで崩れたり、評価の条件を変えるとモデル同士の順位が入れ替わったりします。</p>
-        <p>似た現象は他の設定でも繰り返し現れました。VLM では画像内の文字色を変えただけで判断が揺れ、ロボットポリシーでは目標位置を少しずらしただけでそれまで解けていたタスクに失敗しました。動画から行動表現を学ぶモデル（Latent Action Model）でも、未来のフレームを綺麗に予測できることと、裏で起きた行動を一意に特定できることは別でした。</p>
-        <p>1つの角度から見た影がもっともらしいだけでは、中身が分かったことにはなりません。</p>
+        <p>正面から1つのスポットライトを当てたとき，飛行機の形をした点群も，光の向きに沿って前後にバラバラに引き伸ばされた点群も，奥の壁にはまったく同じ「飛行機の影」を落とします．壁に映った影（1つのベンチマークスコア）だけを見ていても，そこにある実体が何か？は区別できません。</p>
+        <p>実際、Point-MAE ではマスクして隠したはずのパッチの中心座標がそのままデコーダに渡されており、その中心点だけでも全体の形が見えてしまっていました。PointGPT でも、自己回帰の要であるパッチの並び順をランダムに崩したり、先が見えないようにするマスクを外したりしても、下流の ShapeNetPart mIoU は 85.7 から 85.4 へとほとんど落ちませんでした。提案した設計どおりに学べていなくても、ベンチマーク上は高いスコアが出てしまいます。</p>
+        <p>この現象は3Dに限った話ではないです。<a href="https://arxiv.org/abs/2608.14286" target="_blank" rel="noopener noreferrer">VLM</a>ではスプリアス相関を使って特定のベンチマークをハックできたり，<a href="https://arxiv.org/abs/2611.38676" target="_blank" rel="noopener noreferrer">VLA</a>では操作対象の位置を少しずらしただけでそれまで解けていたタスクが解けなくなる現象も確認しました．最近のトレンドである<a href="https://drive.google.com/file/d/1_ZKyKTMCq2xMfhlKzv7L0qsQT3gE8_Uz/view?usp=sharing" target="_blank" rel="noopener noreferrer">Latent Action Model</a>においても，未来のフレームを綺麗に予測できること（ベンチマークの指標）と，実際に起きた行動を一意に特定すること（本来評価したい能力）は一致しませんでした．</p>
+        <p>ここから言えるのは，1つの角度（ベンチマーク）から見た影（スコア）がもっともらしいだけでは、モデルの中身が分かったことにはならないということです．</p>
       </section>
 
       <section class="blog-section" id="sec-action">
         <span class="section-label">02</span>
-        <h2>行動を足せば解決するのか</h2>
-        <p>これまでの診断研究では、モデルの思い込みを暴くために、私たち人間が「ライトの向きを変える」「片側だけ隠す」といった対照実験を設計していました。</p>
-        <p>では、カメラと身体を持ったロボットを実世界に置いて、知覚と行動のデータを大量に集めれば、この曖昧さは自然に解消するでしょうか。最近の視覚世界モデルやロボット基盤モデルの議論では、「受動的な画像・動画の次はインタラクションデータだ」と言われることが増えています。ただ、私は単に相互作用のデータを増やすだけでは足りないと思っています。</p>
-        <p>現実世界が返してくれるのは「何が起きたか」という結果だけで、「なぜそうなったか」という説明ではないからです。</p>
+        <h2>ベンチマークの外へ出れば解決するのか</h2>
+        <p>これまでの評価研究では，上に述べたようなモデルに対する思い込みを暴くために，私たち人間が「ライトの向きを変える」ような対照実験を設計していました。</p>
+        <p>では、人間がもっと緻密なベンチマークを作り続ければ、この問題は解決するでしょうか？ 診断テストを増やすこと自体は重要ですが、固定された評価セットを並べるだけでは、また新しい近道が見つかるいたちごっこになりがちです。何より、モデルが本当に動くべき現実のオープンな世界では、遭遇するあらゆる状況に対して人間が事前にテスト問題や採点基準を用意しておくことはできません。</p>
+        <p>そう考えると、検証の舞台を「人間が用意したベンチマーク」から「現実世界そのもの」へ移し、モデル自身が行動を通じて自分の予測を確かめられるようになる必要があります。最近の視覚世界モデルやロボット基盤モデルの議論で、「受動的な画像 / 動画の次はインタラクションデータだ」と言われることが増えているのも、こうした背景があります。</p>
+        <p>ただ、私は単に現実世界へ出て相互作用のデータを増やすだけでは足りないと考えています。これは，現実世界がインタラクションに対して出力してくれるのは「何が起きたか」という結果だけで，「なぜそうなったか」という説明ではないからです。</p>
 
         <figure class="figure" id="fig-blocks">
           <div class="demo-frame">
             <div class="demo-topbar">
-              <div class="demo-actions" role="group" aria-label="ロボットの操作を選ぶ">
+              <div class="demo-actions" role="group" aria-label="操作を選ぶ">
                 <button class="demo-btn is-active" type="button" data-probe="idle">見るだけ</button>
                 <button class="demo-btn" type="button" data-probe="push">① 下をそのまま押す</button>
                 <button class="demo-btn" type="button" data-probe="brace">② 土台を上から押さえて、上を押す</button>
@@ -738,27 +763,28 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
           </figcaption>
         </figure>
 
-        <p>机の上に上下2つのブロックが重なっていて、「ボルトで固定されているか、ただ上に載っているだけか」を知りたい場面を考えます。ロボットが下のブロックを横から押して、上下が一緒に動いたとします。「一緒に動いた」という結果は得られますが、固定されているから一緒に動いたのか、摩擦で一緒に運ばれただけなのかは、この操作からは分かりません。</p>
-        <p>逆に、上のブロックを軽く引いて動かなかったとしても、本当に固定されているのか、グリッパが滑っただけなのか、あるいは動いた場所がカメラの死角に入っていたのかは、その1回の結果だけでは決まりません。試す条件が雑なままだと、行動の回数を増やしても、解釈できない結果が増えていくだけです。</p>
+        <p>ここで，机の上に上下2つのブロックが重なっていて、「ボルトで固定されているか、ただ上に載っているだけか」を見分けたい場面を考えます。横から下のブロックを押して、上下が一緒に動いたとします。「一緒に動いた」という結果は得られますが、固定されているから一緒に動いたのか、摩擦で一緒に運ばれただけなのかは、この操作からは分からないですよね？</p>
+        <p>逆に、上のブロックを軽く引いて動かなかったとしても、本当に固定されているのか、手が滑っただけなのか、あるいは動いた場所がカメラの死角に入っていたのかは、その1回の結果だけでは決まりません。試す条件が雑なままだと、現実世界に出て行動の回数を増やしても、1方向からの影を眺めていたときと同じように、解釈できない結果が増えていくだけです。</p>
       </section>
 
       <section class="blog-section" id="sec-probe">
         <span class="section-label">03</span>
         <h2>「確かめ方」をエージェント側へ移す</h2>
-        <p>同じ場面で人間が確かめるなら、片方の手で下のブロックを上からしっかり押さえ、接合部が見える位置へ視点を移してから、もう片方の手で上のブロックを横に押すはずです。固定されていれば動かず、載っているだけなら上のブロックだけがズレます。残っている複数の可能性で結果がはっきり分かれる条件を、自分で作っています。</p>
+        <p>同じ場面で人間が確かめるなら、片方の手で下のブロックを上からしっかり押さえ、接合部が見える位置へ視点を移してから、もう片方の手で上のブロックを横に押すはずです。固定されていれば動かず、載っているだけなら上のブロックだけがズレます。残っている複数の可能性で結果がはっきり分かれる条件を、自分で作っています。(もちろん，実世界の複雑なタスクを解くにはaudio cueやtactile feedbackといった違うモダリティ / センサーも必要となるでしょう．)</p>
         <p>これからの Perception × Action に必要だと考えているのは、まさにこの<strong>「確かめ方」を人間からエージェント自身へ移すこと</strong>です。</p>
         <p>触る前の段階では複数の物理的な仮説を残しておき、それらの予測が観測の上で一番大きく分かれる行動とカメラ視点を選ぶ。そしてもう一歩進めて、ある物体で「片方を押さえて動かすと接合の違いが見える」という確かめ方のスキルを身につけたら、次に別の見慣れない物体に出会ったときにも、そのスキルを使って新しい構造を暴けるようにする。</p>
-        <p>運動スキルが育つことは、単にこなせる作業が増えることではありません。世界からどんな証拠を引き出せるかという、学習の入り口そのものを広げることにつながります。与えられたデータセットを当てにいく学習から、良い教師信号が出る状況を自分で作って学ぶエージェントへどう進むか。PhD ではこの問いに正面から取り組みたいと思っています。</p>
+        <p>このようなスキルが育つことは、単にこなせる作業が増えることではありません。世界からどんな証拠を引き出せるかという、学習の入り口そのものを広げることにつながります。与えられたデータセットを当てにいく passive な学習から、良い教師信号が出る状況を自分で作って学ぶ dynamic な学習が perception × action に足りないものではないでしょうか？</p>
       </section>
 
       <section class="blog-section" id="sec-outro">
         <span class="section-label">04</span>
         <h2>おわりに</h2>
+        <p>今回のアドベントカレンダーでは私がPhD受験をする過程で、出願書類を書きながら整理した思想の大枠だけをまとめました。</p>
         <div class="callout-link">
-          <p>今回はアドベントカレンダー向けに、出願書類を書きながら整理した大枠だけをまとめました。世界モデルの役割や、「確かめられること」と「学ぶ価値があること」の違いまで踏み込んだ議論は、以前書いたエッセイ<a href="../ja.html">『Intelligence Learns How to Find Out（和文版）』</a>と<a href="../index.html">英語版</a>に置いてあるので、興味があれば覗いてみてください。</p>
+          <p>世界モデルの役割や「確かめられること」と「学ぶ価値があること」の違いまで踏み込んだ議論は、以前書いたブログ<a href="../ja.html">『Intelligence Learns How to Find Out』</a>（<a href="../index.html">英語版</a>）に置いてあるので、興味があれば覗いてみてください．</p>
         </div>
 
-        <p>そして冒頭で触れた、本当は今日ここで発表するはずだった研究も、まもなく公開します。せっかくなので、TL;DR だけ読める予告ページを置いておきます。ここまでの話とはまた違う方向でかなり面白い結果が出ているので、解禁を楽しみにしていてください！</p>
+        <p>そして冒頭で触れた、本当は今日ここで発表するはずだった研究も、まもなく公開します。せっかくなので、TL;DR だけ読める予告ページを置いておきます。ここまでの話とはまた違う方向でかなり面白い結果が出ているので、楽しみにしていてください！</p>
 
         <a class="teaser-card" href="../../weight-edit-files/">
           <span class="teaser-top">
@@ -772,7 +798,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
           <span class="teaser-desc">小さな LLM に加えた重み編集を「ファイル」として書き出し、重みを共有しない別サイズ・別ラボの LLM へ引き継ぐ試み（本文は近日アンロック予定）。</span>
         </a>
 
-        <p>LENS でも 3D ビジョンや世界モデル、ロボティクス、評価手法など近い問題意識を持つ人がどんどん増えています。近いテーマに興味がある方がいれば、Slack や X で気軽に声をかけてもらえると嬉しいです。4日目の記事もお楽しみに！</p>
+        <p>LENS でも 3D ビジョンや世界モデル、ロボティクス、評価手法など近い問題意識を持つ人がどんどん増えています。近いテーマに興味がある方がいれば、Slack や X で気軽に声をかけてもらえると嬉しいです。<br>4日目の記事もお楽しみに！</p>
+
+        <p class="ps-note">Ps : PhD受験落ちたらフリーターなので誰か拾ってください．よろしくお願いします．<br><a href="https://kohsukeide.github.io/">https://kohsukeide.github.io/</a></p>
       </section>
     </article>
   </div>
@@ -815,314 +843,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-
-// ============================================================================
-// FIGURE 1: Shadow Illusion ("A score is a shadow, the light is the test")
-// ============================================================================
-(async function initShadowFigure() {
-  const host = document.getElementById('shadow-stage');
-  if (!host) return;
-
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  } catch (e) {
-    host.innerHTML = '<div style="padding:36px;text-align:center;color:#64756e;font-size:13px;">WebGL が利用できない環境です。</div>';
-    return;
-  }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  host.appendChild(renderer.domElement);
-
-  const data = await (await fetch('./assets/airplane.json')).json();
-  const raw = data.xyz;
-  const N = raw.length / 3;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 60);
-
-  let camYaw = -0.74;
-  let camPitch = 0.25;
-  const camDist = 9.4;
-  function updateCam() {
-    camera.position.set(
-      Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-      Math.sin(camPitch) * camDist + 0.18,
-      Math.cos(camYaw) * Math.cos(camPitch) * camDist
-    );
-    camera.lookAt(0.45, 0.10, -0.95);
-  }
-  updateCam();
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc8e6, 1.35));
-  const dir = new THREE.DirectionalLight(0xffffff, 1.35);
-  dir.position.set(3, 6, 5);
-  scene.add(dir);
-
-  const wallZ = -2.45;
-  const floorY = -1.18;
-
-  // Back projection wall & floor
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf6f4fc, roughness: 0.92, metalness: 0.0 });
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 4.6), wallMat);
-  wall.position.set(0, 0.95, wallZ - 0.01);
-  scene.add(wall);
-
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0xe6e1f3, roughness: 0.95, metalness: 0.0 });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 7.2), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, floorY, 1.2);
-  scene.add(floor);
-
-  // Subtle divider line on the wall between left and right screens
-  const divLine = new THREE.Mesh(
-    new THREE.BoxGeometry(0.015, 2.8, 0.01),
-    new THREE.MeshBasicMaterial({ color: 0xd4cde6 })
-  );
-  divLine.position.set(0, 0.22, wallZ);
-  scene.add(divLine);
-
-  // Centers of Object A (true airplane) and Object B (ray-stretched streak)
-  const centerA = new THREE.Vector3(-1.85, 0.12, 0.25);
-  const centerB = new THREE.Vector3(1.15, 0.12, 0.25);
-  const lampRadius = 3.85;
-  const lampBaseA = new THREE.Vector3(centerA.x, centerA.y, centerA.z + lampRadius);
-  const lampBaseB = new THREE.Vector3(centerB.x, centerB.y, centerB.z + lampRadius);
-
-  // Deterministic pseudo-random generator so the streak always looks clean
-  let seed = 42;
-  function rand() {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-
-  // Build 3D coordinates: airplane upright facing wall (nose +Y, wings X, thickness Z)
-  const scale = 1.85;
-  const ptsA = new Array(N);
-  const ptsB = new Array(N);
-  for (let i = 0; i < N; i++) {
-    const ax = raw[3 * i + 2] * scale;      // wing span -> X
-    const ay = raw[3 * i + 0] * scale;      // nose-tail -> Y
-    const az = raw[3 * i + 1] * scale;      // thickness -> Z
-    ptsA[i] = new THREE.Vector3(centerA.x + ax, centerA.y + ay, centerA.z + az);
-
-    // Slide each point of B along its ray from lampBaseB!
-    // At angle = 0 deg, B casts the EXACT same airplane shadow on wallZ as A!
-    const origB = new THREE.Vector3(centerB.x + ax, centerB.y + ay, centerB.z + az);
-    const t = 0.52 + rand() * 0.46; // spread along the ray in front of the object so the wall shadow stays uncovered!
-    ptsB[i] = new THREE.Vector3().lerpVectors(lampBaseB, origB, t);
-  }
-
-  const sphereGeo = new THREE.SphereGeometry(0.022, 8, 6);
-  const matA = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, emissive: 0x221b3a, emissiveIntensity: 0.12 });
-  const matB = new THREE.MeshStandardMaterial({ color: 0x7c6ae6, roughness: 0.38, emissive: 0x3b2c85, emissiveIntensity: 0.16 });
-
-  const meshA = new THREE.InstancedMesh(sphereGeo, matA, N);
-  const meshB = new THREE.InstancedMesh(sphereGeo, matB, N);
-  const dummy = new THREE.Object3D();
-  for (let i = 0; i < N; i++) {
-    dummy.position.copy(ptsA[i]);
-    dummy.scale.setScalar(1);
-    dummy.updateMatrix();
-    meshA.setMatrixAt(i, dummy.matrix);
-
-    dummy.position.copy(ptsB[i]);
-    dummy.updateMatrix();
-    meshB.setMatrixAt(i, dummy.matrix);
-  }
-  meshA.instanceMatrix.needsUpdate = true;
-  meshB.instanceMatrix.needsUpdate = true;
-  scene.add(meshA, meshB);
-
-  // Crisp projected wall shadows (exact ray-plane intersection onto wallZ)
-  const shadowDiscGeo = new THREE.CircleGeometry(0.034, 8);
-  const shadowMat = new THREE.MeshBasicMaterial({ color: 0x7c70b8, transparent: true, opacity: 0.78, depthWrite: false });
-  const shadowA = new THREE.InstancedMesh(shadowDiscGeo, shadowMat, N);
-  const shadowB = new THREE.InstancedMesh(shadowDiscGeo, shadowMat, N);
-  scene.add(shadowA, shadowB);
-
-  // Soft spot halo on wall + glowing lamp spheres + light beam cones
-  function makeLampVisual(colorHex) {
-    const g = new THREE.Group();
-    const bulb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.085, 20, 16),
-      new THREE.MeshBasicMaterial({ color: colorHex })
-    );
-    const halo = new THREE.Mesh(
-      new THREE.SphereGeometry(0.15, 20, 16),
-      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.28 })
-    );
-    g.add(bulb, halo);
-    scene.add(g);
-
-    const coneGeo = new THREE.ConeGeometry(0.98, 5.2, 32, 1, true);
-    coneGeo.translate(0, -2.6, 0);
-    coneGeo.rotateX(-Math.PI / 2);
-    const coneMat = new THREE.MeshBasicMaterial({
-      color: colorHex,
-      transparent: true,
-      opacity: 0.085,
-      side: THREE.DoubleSide,
-      depthWrite: false
-    });
-    const cone = new THREE.Mesh(coneGeo, coneMat);
-    scene.add(cone);
-
-    const spotCircle = new THREE.Mesh(
-      new THREE.RingGeometry(1.12, 1.18, 48),
-      new THREE.MeshBasicMaterial({ color: 0xc8bfe3, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
-    );
-    scene.add(spotCircle);
-    return { g, cone, spotCircle };
-  }
-
-  const lampVisA = makeLampVisual(0xf59e0b);
-  const lampVisB = makeLampVisual(0xf59e0b);
-
-  let targetDeg = 0;
-  let curDeg = 0;
-
-  const slider = document.getElementById('lamp-slider');
-  const degLabel = document.getElementById('lamp-deg');
-  const lampBtns = Array.from(document.querySelectorAll('[data-lamp]'));
-  const stateAEl = document.getElementById('shadow-state-a');
-  const stateBEl = document.getElementById('shadow-state-b');
-  const statusEl = document.getElementById('shadow-status');
-
-  function syncUI(deg) {
-    const d = Math.round(deg);
-    slider.value = String(d);
-    degLabel.textContent = d + '°';
-    lampBtns.forEach(b => b.classList.toggle('is-active', Number(b.dataset.lamp) === d));
-
-    if (d <= 4) {
-      stateAEl.textContent = '壁の影：飛行機のシルエット';
-      stateAEl.className = 'demo-cell-state is-same';
-      stateBEl.textContent = '壁の影：まったく同じ飛行機のシルエット';
-      stateBEl.className = 'demo-cell-state is-same';
-      statusEl.textContent = '正面のスポットライト（0°）では、本物の飛行機も、光線に沿ってバラバラに散らばった点群も、壁には同じ飛行機の影を落とします。';
-    } else {
-      stateAEl.textContent = '壁の影：角度に応じた飛行機の影';
-      stateAEl.className = 'demo-cell-state is-diff-a';
-      stateBEl.textContent = '壁の影：バラバラの帯に崩れる';
-      stateBEl.className = 'demo-cell-state is-diff-b';
-      statusEl.textContent = `ライトを ${d}° ずらすと、左は飛行機のまま形を保つのに対し、右の影は前後の散らばりが暴かれて崩れます。`;
-    }
-  }
-
-  lampBtns.forEach(b => b.addEventListener('click', () => {
-    targetDeg = Number(b.dataset.lamp);
-    syncUI(targetDeg);
-  }));
-  slider.addEventListener('input', () => {
-    targetDeg = Number(slider.value);
-    syncUI(targetDeg);
-  });
-
-  function updateShadows(deg) {
-    const rad = (deg * Math.PI) / 180;
-    const offset = new THREE.Vector3(Math.sin(rad) * lampRadius, 0, Math.cos(rad) * lampRadius);
-    const LA = centerA.clone().add(offset);
-    const LB = centerB.clone().add(offset);
-
-    lampVisA.g.position.copy(LA);
-    lampVisB.g.position.copy(LB);
-
-    const wallTargetA = new THREE.Vector3(
-      LA.x + ((wallZ - LA.z) / (centerA.z - LA.z)) * (centerA.x - LA.x),
-      centerA.y,
-      wallZ - 0.006
-    );
-    const wallTargetB = new THREE.Vector3(
-      LB.x + ((wallZ - LB.z) / (centerB.z - LB.z)) * (centerB.x - LB.x),
-      centerB.y,
-      wallZ - 0.006
-    );
-
-    lampVisA.cone.position.copy(LA);
-    lampVisA.cone.lookAt(wallTargetA);
-    lampVisB.cone.position.copy(LB);
-    lampVisB.cone.lookAt(wallTargetB);
-
-    lampVisA.spotCircle.position.copy(wallTargetA);
-    lampVisB.spotCircle.position.copy(wallTargetB);
-
-    const sObj = new THREE.Object3D();
-    for (let i = 0; i < N; i++) {
-      const pA = ptsA[i];
-      const tA = (wallZ - LA.z) / (pA.z - LA.z);
-      sObj.position.set(LA.x + tA * (pA.x - LA.x), LA.y + tA * (pA.y - LA.y), wallZ - 0.002);
-      sObj.updateMatrix();
-      shadowA.setMatrixAt(i, sObj.matrix);
-
-      const pB = ptsB[i];
-      const denomB = pB.z - LB.z;
-      if (denomB < -0.15) {
-        const tB = (wallZ - LB.z) / denomB;
-        const sx = LB.x + tB * (pB.x - LB.x);
-        const sy = LB.y + tB * (pB.y - LB.y);
-        if (Math.abs(sx) < 4.65 && sy > floorY + 0.05 && sy < 2.9) {
-          sObj.position.set(sx, sy, wallZ - 0.002);
-          sObj.scale.setScalar(1);
-        } else {
-          sObj.scale.setScalar(0);
-        }
-      } else {
-        sObj.scale.setScalar(0);
-      }
-      sObj.updateMatrix();
-      shadowB.setMatrixAt(i, sObj.matrix);
-      sObj.scale.setScalar(1);
-    }
-    shadowA.instanceMatrix.needsUpdate = true;
-    shadowB.instanceMatrix.needsUpdate = true;
-  }
-  updateShadows(0);
-
-  // Orbit drag
-  let drag = null;
-  host.addEventListener('pointerdown', (e) => {
-    drag = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch };
-    host.setPointerCapture(e.pointerId);
-  });
-  host.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    camYaw = Math.max(-1.15, Math.min(1.15, drag.yaw - (e.clientX - drag.x) * 0.007));
-    camPitch = Math.max(0.04, Math.min(0.95, drag.pitch + (e.clientY - drag.y) * 0.006));
-    updateCam();
-  });
-  host.addEventListener('pointerup', () => { drag = null; });
-  host.addEventListener('pointercancel', () => { drag = null; });
-  host.addEventListener('dblclick', () => {
-    camYaw = -0.74;
-    camPitch = 0.25;
-    updateCam();
-  });
-
-  function resize() {
-    const r = host.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0) return;
-    renderer.setSize(r.width, r.height, false);
-    camera.aspect = r.width / r.height;
-    camera.updateProjectionMatrix();
-  }
-  new ResizeObserver(resize).observe(host);
-  resize();
-
-  function tick() {
-    requestAnimationFrame(tick);
-    if (Math.abs(targetDeg - curDeg) > 0.05) {
-      curDeg += (targetDeg - curDeg) * 0.18;
-      updateShadows(curDeg);
-    } else if (curDeg !== targetDeg) {
-      curDeg = targetDeg;
-      updateShadows(curDeg);
-    }
-    renderer.render(scene, camera);
-  }
-  requestAnimationFrame(tick);
-})();
 
 // ============================================================================
 // FIGURE 2: Two Stacked Blocks & Robot Grippers ("Outcome vs. Evidence")
@@ -1185,7 +905,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
   table.receiveShadow = true;
   scene.add(table);
 
-  // Subtle grid lines on workbench so horizontal displacement is unmistakable
   const grid = new THREE.GridHelper(10, 20, 0xc7d3cc, 0xd7e0da);
   grid.position.y = 0.002;
   scene.add(grid);
@@ -1232,7 +951,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
     topMesh.receiveShadow = true;
     root.add(topMesh);
 
-    // Internal fastening bolt (only in CASE A)
     let boltGroup = null;
     if (isBolted) {
       boltGroup = new THREE.Group();
@@ -1246,7 +964,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
       root.add(boltGroup);
     }
 
-    // Side robot pusher finger (approaches from left)
     const pusher = new THREE.Group();
     const armRod = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.68, 18), metalMat);
     armRod.rotation.z = Math.PI / 2;
@@ -1264,9 +981,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
     pusher.position.set(-1.18, 0.22, 0);
     root.add(pusher);
 
-    // Top hold-down clamp gripper (descends vertically onto left ledge of base block)
     const clamp = new THREE.Group();
-    const vRod = new THREE.Mesh(new CylinderGeometrySafe(0.055, 0.62), metalMat);
+    const vRod = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.62, 18), metalMat);
     vRod.position.y = 0.42;
     vRod.castShadow = true;
     const yoke = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.11, 0.42, 3, 0.02), metalMat);
@@ -1284,10 +1000,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
     scene.add(root);
     return { root, baseMesh, topMesh, boltGroup, pusher, pushArrow, clamp, isBolted };
-  }
-
-  function CylinderGeometrySafe(r, h) {
-    return new THREE.CylinderGeometry(r, r, h, 18);
   }
 
   const caseA = createSetup(-1.72, true);
@@ -1345,7 +1057,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
     topBlockMat.needsUpdate = true;
   });
 
-  // Orbit drag
   let drag = null;
   host.addEventListener('pointerdown', (e) => {
     drag = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch };
@@ -1401,19 +1112,17 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
       } else if (mode === 'brace') {
         showClamp = true;
         const clampDown = ease(dt / 0.36);
-        clampY = 1.55 - (1.55 - 0.44) * clampDown; // seats firmly on base top (y=0.44)
+        clampY = 1.55 - (1.55 - 0.44) * clampDown;
 
-        pusherY = 0.65; // aims at top block!
+        pusherY = 0.65;
         const approach = ease((dt - 0.32) / 0.28);
         showPushArrow = dt > 0.42;
 
         if (s.isBolted) {
-          // Contacts top block at x = -0.53 and stalls with slight strain vibration
           const strain = (dt > 0.6 && dt < 1.15) ? Math.sin((dt - 0.6) * 38) * 0.012 * (1 - (dt - 0.6) / 0.55) : 0;
           pusherX = -1.18 + 0.64 * approach;
           topX = strain;
         } else {
-          // Base stays pinned at 0; top block slides cleanly to the right!
           const slide = ease((dt - 0.58) / 0.62) * 0.50;
           pusherX = -1.18 + 0.64 * approach + slide;
           topX = slide;
