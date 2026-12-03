@@ -806,30 +806,30 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
         <figure class="figure" id="fig-shadow">
           <div class="pcard scenes">
             <div class="scene is-wide" style="--c: var(--g1)">
-              <img src="./assets/sh1_same_shadow_1440.webp" srcset="./assets/sh1_same_shadow_720.webp 720w, ./assets/sh1_same_shadow_1440.webp 1440w" sizes="(max-width: 999px) calc(100vw - 48px), 720px" width="1440" height="661" loading="lazy" decoding="async" alt="飛行機の3D点群と光線方向に散らばった点群が、正面スポットライトの下で同じ飛行機の影を壁に落とす図">
+              <img src="./assets/sh1_same_shadow_1440.webp" srcset="./assets/sh1_same_shadow_720.webp 720w, ./assets/sh1_same_shadow_1440.webp 1440w" sizes="(max-width: 999px) calc(100vw - 48px), 720px" width="1440" height="661" loading="lazy" decoding="async" alt="飛行機の3D点群と光線方向に散らばった点群が，正面スポットライトの下で同じ飛行機の影を壁に落とす図">
               <p class="scene-cap">
-                <span class="scene-title"><span class="scene-no">1</span>違うモデルでも、同じスコア<span class="scene-en">Two different models, same score</span></span>
-                飛行機の 3D 点群（左）と、光線方向にバラバラに引き伸ばされた点群（右）。中身はまったく違うのに、1つのベンチマークで測ると同じスコア（影）になる。
+                <span class="scene-title"><span class="scene-no">1</span>違うモデルでも，同じスコア<span class="scene-en">Two different models, same score</span></span>
+                飛行機の 3D 点群（左）と，光線方向にバラバラに引き伸ばされた点群（右）．中身はまったく違うのに，1つのベンチマークで測ると同じスコア（影）になる．
               </p>
             </div>
             <div class="scene" style="--c: var(--g2)">
-              <img src="./assets/sh2_half_light_1440.webp" srcset="./assets/sh2_half_light_720.webp 720w, ./assets/sh2_half_light_1440.webp 1440w" sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 999px) calc(50vw - 24px), 360px" width="1440" height="661" loading="lazy" decoding="async" alt="ランダムに半分遮った光では影が飛行機として残るが、片側を遮ると影の半分が消える図">
+              <img src="./assets/sh2_half_light_1440.webp" srcset="./assets/sh2_half_light_720.webp 720w, ./assets/sh2_half_light_1440.webp 1440w" sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 999px) calc(50vw - 24px), 360px" width="1440" height="661" loading="lazy" decoding="async" alt="ランダムに半分遮った光では影が飛行機として残るが，片側を遮ると影の半分が消える図">
               <p class="scene-cap">
-                <span class="scene-title"><span class="scene-no">2</span>入力の削り方で、スコアが変わる<span class="scene-en">Robust to random drops, not to a missing region</span></span>
-                入力の点をランダムに半分落としても（左）スコア（影）はほぼ保たれるが、片側をごっそり落とすと（右）大きく崩れる。
+                <span class="scene-title"><span class="scene-no">2</span>入力の削り方で，スコアが変わる<span class="scene-en">Robust to random drops, not to a missing region</span></span>
+                入力の点をランダムに半分落としても（左）スコア（影）はほぼ保たれるが，片側をごっそり落とすと（右）大きく崩れる．
               </p>
             </div>
             <div class="scene" style="--c: var(--g3)">
-              <img src="./assets/sh3_three_lights_1440.webp" srcset="./assets/sh3_three_lights_720.webp 720w, ./assets/sh3_three_lights_1440.webp 1440w" sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 999px) calc(50vw - 24px), 360px" width="1440" height="661" loading="lazy" decoding="async" alt="3つの方向から照らすと、同じ飛行機でも壁に映る影の形が大きく変わる図">
+              <img src="./assets/sh3_three_lights_1440.webp" srcset="./assets/sh3_three_lights_720.webp 720w, ./assets/sh3_three_lights_1440.webp 1440w" sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 999px) calc(50vw - 24px), 360px" width="1440" height="661" loading="lazy" decoding="async" alt="3つの方向から照らすと，同じ飛行機でも壁に映る影の形が大きく変わる図">
               <p class="scene-cap">
-                <span class="scene-title"><span class="scene-no">3</span>同じモデルでも、測り方でスコアが変わる<span class="scene-en">One model, many scores</span></span>
-                同じ1つのモデルでも、評価の条件（ライトの向き）を変えると、スコア（影）はまったく別物になる。
+                <span class="scene-title"><span class="scene-no">3</span>同じモデルでも，測り方でスコアが変わる<span class="scene-en">One model, many scores</span></span>
+                同じ1つのモデルでも，評価の条件（ライトの向き）を変えると，スコア（影）はまったく別物になる．
               </p>
             </div>
           </div>
           <figcaption>
             <span class="caption-no">図 1.</span>
-            <span><strong>1つのスコアは、1方向から当てた「影」にすぎない。</strong> NeurIPS 2026 ポスター（<em>What Downstream Scores Miss</em>）より。壁に映った影だけでは実体の構造は決まらず、光の当て方（テスト条件）を変えて初めて中身が見えてきます。</span>
+            <span><strong>1つのスコアは，1方向から当てた「影」にすぎない．</strong> NeurIPS 2026 ポスター（<em>What Downstream Scores Miss</em>）より．壁に映った影だけでは実体の構造は決まらず，光の当て方（テスト条件）を変えて初めて中身が見えてきます．</span>
           </figcaption>
         </figure>
 
@@ -853,15 +853,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
               <div class="lab-actions" role="group" aria-label="操作を選ぶ">
                 <button class="lab-btn is-active" type="button" data-probe="idle" aria-pressed="true">見るだけ</button>
                 <button class="lab-btn" type="button" data-probe="push" aria-pressed="false">① 下をそのまま押す</button>
-                <button class="lab-btn" type="button" data-probe="brace" aria-pressed="false">② 土台を上から押さえて、上を押す</button>
+                <button class="lab-btn" type="button" data-probe="brace" aria-pressed="false">② 土台を上から押さえて，上を押す</button>
               </div>
               <label class="lab-toggle">
                 <input type="checkbox" id="bolt-xray" name="bolt-xray">
                 <span>内部の結合を見る</span>
               </label>
             </div>
-            <div class="lab-stage" id="blocks-stage" tabindex="0" role="group" aria-label="2組のブロックの3D表示。矢印キーで視点を回転、Home キーでリセット">
-              <img class="lab-poster" src="./assets/blocks_poster_1440.webp" srcset="./assets/blocks_poster_720.webp 720w, ./assets/blocks_poster_1440.webp 1440w" sizes="(max-width: 999px) calc(100vw - 48px), 720px" width="1440" height="810" loading="lazy" decoding="async" alt="同じ見た目の上下2段のブロックが2組並んでいる。ボタンで押し方を選ぶと、押した結果が動いて示される">
+            <div class="lab-stage" id="blocks-stage" tabindex="0" role="group" aria-label="2組のブロックの3D表示．矢印キーで視点を回転，Home キーでリセット">
+              <img class="lab-poster" src="./assets/blocks_poster_1440.webp" srcset="./assets/blocks_poster_720.webp 720w, ./assets/blocks_poster_1440.webp 1440w" sizes="(max-width: 999px) calc(100vw - 48px), 720px" width="1440" height="810" loading="lazy" decoding="async" alt="同じ見た目の上下2段のブロックが2組並んでいる．ボタンで押し方を選ぶと，押した結果が動いて示される">
               <span class="lab-hint">ドラッグで視点回転 · ダブルクリックでリセット</span>
             </div>
             <div class="lab-read">
@@ -874,11 +874,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
                 <span class="lab-state is-same" id="probe-state-b">外見では未判別</span>
               </div>
             </div>
-            <p class="lab-note" id="probe-status" aria-live="polite">2組の上下ブロックは、外から見ただけでは固定されているか分かりません。①と②の押し方を比べてみてください。</p>
+            <p class="lab-note" id="probe-status" aria-live="polite">2組の上下ブロックは，外から見ただけでは固定されているか分かりません．①と②の押し方を比べてみてください．</p>
           </div>
           <figcaption>
             <span class="caption-no">図 2.</span>
-            <span><strong>ただ触るだけでは「結果」しか返ってこない。</strong> ①のように下のブロックをそのまま押すと、固定されていても載っているだけでも摩擦で上下一緒に動くため区別できません。②のようにクランプで下の土台を上から押さえてから上のブロックを押すと、初めて2つの構造が分かれます。</span>
+            <span><strong>ただ触るだけでは「結果」しか返ってこない．</strong> ①のように下のブロックをそのまま押すと，固定されていても載っているだけでも摩擦で上下一緒に動くため区別できません．②のようにクランプで下の土台を上から押さえてから上のブロックを押すと，初めて2つの構造が分かれます．</span>
           </figcaption>
         </figure>
 
@@ -1168,17 +1168,17 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     idle: {
       a: ['外見では未判別', 'is-same'],
       b: ['外見では未判別', 'is-same'],
-      s: '2組の上下ブロックは、外から見ただけでは固定されているか分かりません。①と②の押し方を比べてみてください。'
+      s: '2組の上下ブロックは，外から見ただけでは固定されているか分かりません．①と②の押し方を比べてみてください．'
     },
     push: {
       a: ['結果：上下いっしょに動いた', 'is-same'],
       b: ['結果：上下いっしょに動いた', 'is-same'],
-      s: '① 下のブロックをそのまま押すと、固定（左）でも摩擦のみ（右）でも上下が一緒にスライドし、まったく同じ結果になります。'
+      s: '① 下のブロックをそのまま押すと，固定（左）でも摩擦のみ（右）でも上下が一緒にスライドし，まったく同じ結果になります．'
     },
     brace: {
       a: ['結果：動かない（固定と判明）', 'is-known'],
       b: ['結果：上だけズレた（非固定と判明）', 'is-known'],
-      s: '② 緑のクランプで下の土台を上から押さえ、上のブロックだけを押すと、左は止まり、右は上だけスライドして違いがはっきり現れます。'
+      s: '② 緑のクランプで下の土台を上から押さえ，上のブロックだけを押すと，左は止まり，右は上だけスライドして違いがはっきり現れます．'
     }
   };
 
