@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="LENS × cvpaper.challenge Advent Calendar 2026・3日目。知覚と行動（Perception × Action）を結びつけるときに必要なものは何か。">
+<meta name="description" content="LENS × cvpaper.challenge Advent Calendar 2026・3日目．知覚と行動（Perception × Action）を結びつけるときに必要なものは何か．">
 <meta name="color-scheme" content="light">
 <meta name="author" content="Kohsuke Ide">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Perception × Action に必要なものとは？ · 井手 康允">
-<meta property="og:description" content="LENS × cvpaper.challenge Advent Calendar 2026・3日目。知覚と行動（Perception × Action）を結びつけるときに必要なものは何か。">
+<meta property="og:description" content="LENS × cvpaper.challenge Advent Calendar 2026・3日目．知覚と行動（Perception × Action）を結びつけるときに必要なものは何か．">
 <meta property="og:url" content="https://kohsukeide.github.io/blog/posts/intelligence-learns-how-to-find-out/advent-calendar/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Perception × Action に必要なものとは？">
-<meta name="twitter:description" content="LENS × cvpaper.challenge Advent Calendar 2026・3日目。知覚と行動（Perception × Action）を結びつけるときに必要なものは何か。">
+<meta name="twitter:description" content="LENS × cvpaper.challenge Advent Calendar 2026・3日目．知覚と行動（Perception × Action）を結びつけるときに必要なものは何か．">
 <title>Perception × Action に必要なものとは？ · 井手 康允</title>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "headline": "Perception × Action に必要なものとは？",
-  "description": "知覚と行動（Perception × Action）を結びつけるときに必要なものは何か。",
+  "description": "知覚と行動（Perception × Action）を結びつけるときに必要なものは何か．",
   "datePublished": "2026-12-03",
   "inLanguage": "ja",
   "author": {
@@ -789,19 +789,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 
     <article class="blog">
       <div class="intro">
-        <p>こんにちは、筑波大学 修士2年の井手康允です。普段は産総研で RA をしながら、3D/Video/Actionモデルの評価(の評価？)，マルチモーダルアライメント関連（e.g., Platonic Representation Hypothesis）の研究をしています。<a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">LENS × cvpaper.challenge Advent Calendar 2026</a> の3日目を担当します。1日目の<a href="https://mickey0226.github.io/lens-advent/" target="_blank" rel="noopener noreferrer">小島さん</a>、2日目の<a href="https://note.com/shumpei_maxwell/n/n22b73f1eceb1" target="_blank" rel="noopener noreferrer">竹崎さん</a>と同じく、視覚若手の会 LENS の運営に関わっています。</p>
-        <p>本来はこの場を借りて私のサイドプロジェクトの１つを公開する予定だったのですが、公開準備が間に合わなかったので、急遽テーマを変えさせていただきました。（今回のブログの内容が薄いと思ったらそういうことです...研究の予告ページだけ記事の最後に置いておきます）。</p>
-        <p>今回代わりに書くのは，<strong>「知覚と行動（Perception × Action）を結びつけるときに必要なものは何か」</strong>という話です。</p>
+        <p>こんにちは，筑波大学 修士2年の井手康允です．普段は産総研で RA をしながら，3D/Video/Actionモデルの評価(の評価？)，マルチモーダルアライメント関連（e.g., Platonic Representation Hypothesis）の研究をしています．<a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">LENS × cvpaper.challenge Advent Calendar 2026</a> の3日目を担当します．1日目の<a href="https://mickey0226.github.io/lens-advent/" target="_blank" rel="noopener noreferrer">小島さん</a>，2日目の<a href="https://note.com/shumpei_maxwell/n/n22b73f1eceb1" target="_blank" rel="noopener noreferrer">竹崎さん</a>と同じく，視覚若手の会 LENS の運営に関わっています．</p>
+        <p>本来はこの場を借りて私のサイドプロジェクトの１つを公開する予定だったのですが，公開準備が間に合わなかったので，急遽テーマを変えさせていただきました．（今回のブログの内容が薄いと思ったらそういうことです...研究の予告ページだけ記事の最後に置いておきます）．</p>
+        <p>今回代わりに書くのは，<strong>「知覚と行動（Perception × Action）を結びつけるときに必要なものは何か」</strong>という話です．</p>
       </div>
 
       <section class="blog-section" id="sec-shadow">
         <span class="section-label">01</span>
         <h2>スコアは「影」にすぎない</h2>
-        <p>定期テストを思い返して見てください．試験前に詰め込んだ内容ほど、終わったあとにはほとんど残っていなかったりするはずです。テスト当日に点数を出すことだけが目的なら、仕組みを根本から理解するより、出そうなパターンを直前に丸暗記する方がずっと効率がいいからです（e.g., 過去問に全BET）。もしフォトグラフィックメモリーなる能力がある場合は、かなりのテストは理解ではなく retrieval 問題として解けるでしょう。</p>
-        <p>AI をベンチマークで測るときにも、同じことが起きます。キャパの大きいモデルほど，「ベンチマークが本来測りたい能力」を捉えなくても、データセット上の表面的なパターンやショートカット方法を覚えるだけで高いスコアが出せてしまいます。</p>
-        <p>さらにやっかいなのは、CV研究の場では「ベンチマークのスコアが上がったこと」自体が一番評価されやすい点です。スコアさえ上がれば、「提案した設計のおかげで構造を学べた」とそれらしい理由を後から付けても通ってしまいます。（このプロセス自体が Reviewer x N を説得するというタスクにおいて有効なショートカット）直近２年間の研究で一番強く感じた違和感が、まさにここでした。</p>
+        <p>定期テストを思い返して見てください．試験前に詰め込んだ内容ほど，終わったあとにはほとんど残っていなかったりするはずです．テスト当日に点数を出すことだけが目的なら，仕組みを根本から理解するより，出そうなパターンを直前に丸暗記する方がずっと効率がいいからです（e.g., 過去問に全BET）．もしフォトグラフィックメモリーなる能力がある場合は，かなりのテストは理解ではなく retrieval 問題として解けるでしょう．</p>
+        <p>AI をベンチマークで測るときにも，同じことが起きます．キャパの大きいモデルほど，「ベンチマークが本来測りたい能力」を捉えなくても，データセット上の表面的なパターンやショートカット方法を覚えるだけで高いスコアが出せてしまいます．</p>
+        <p>さらにやっかいなのは，CV研究の場では「ベンチマークのスコアが上がったこと」自体が一番評価されやすい点です．スコアさえ上がれば，「提案した設計のおかげで構造を学べた」とそれらしい理由を後から付けても通ってしまいます．（このプロセス自体が Reviewer x N を説得するというタスクにおいて有効なショートカット）直近２年間の研究で一番強く感じた違和感が，まさにここでした．</p>
         <p>私自身，最初は物体セグメンテーションや点群の分類などのベンチマークでSOTAを取れるモデルを作ろうとしていました．ところが，モデル改良という名目で，ヒューリスティックの追加やハイパラの調整を行ったモデル（スコアを追い続けた先のモデル）は全然使えないという現象に何度もぶち当たりました．</p>
-        <p>そこで，今年の NeurIPS 2026で発表する点群自己教師あり学習の診断研究（<a href="https://kohsukeide.github.io/projects/what-scores-miss/" target="_blank" rel="noopener noreferrer"><em>What Downstream Scores Miss</em></a>）では、この問題を<strong>「照明と影」</strong>の関係として整理しました。</p>
+        <p>そこで，今年の NeurIPS 2026で発表する点群自己教師あり学習の診断研究（<a href="https://kohsukeide.github.io/projects/what-scores-miss/" target="_blank" rel="noopener noreferrer"><em>What Downstream Scores Miss</em></a>）では，この問題を<strong>「照明と影」</strong>の関係として整理しました．</p>
 
         <figure class="figure" id="fig-shadow">
           <div class="pcard scenes">
@@ -833,19 +833,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
           </figcaption>
         </figure>
 
-        <p>正面から1つのスポットライトを当てたとき，飛行機の形をした点群も，光の向きに沿って前後にバラバラに引き伸ばされた点群も，奥の壁にはまったく同じ「飛行機の影」を落とします．壁に映った影（1つのベンチマークスコア）だけを見ていても，そこにある実体が何か？は区別できません。</p>
-        <p>実際、Point-MAE ではマスクして隠したはずのパッチの中心座標がそのままデコーダに渡されており、その中心点だけでも全体の形が見えてしまっていました。PointGPT でも、自己回帰の要であるパッチの並び順をランダムに崩したり、先が見えないようにするマスクを外したりしても、下流の ShapeNetPart mIoU は 85.7 から 85.4 へとほとんど落ちませんでした。提案した設計どおりに学べていなくても、ベンチマーク上は高いスコアが出てしまいます。</p>
-        <p>この現象は3Dに限った話ではないです。<a href="https://arxiv.org/abs/2608.14286" target="_blank" rel="noopener noreferrer">VLM</a>ではスプリアス相関を使って特定のベンチマークをハックできたり，<a href="https://arxiv.org/abs/2611.38676" target="_blank" rel="noopener noreferrer">VLA</a>では操作対象の位置を少しずらしただけでそれまで解けていたタスクが解けなくなる現象も確認しました．最近のトレンドである<a href="https://drive.google.com/file/d/1_ZKyKTMCq2xMfhlKzv7L0qsQT3gE8_Uz/view?usp=sharing" target="_blank" rel="noopener noreferrer">Latent Action Model</a>においても，未来のフレームを綺麗に予測できること（ベンチマークの指標）と，実際に起きた行動を一意に特定すること（本来評価したい能力）は一致しませんでした．</p>
-        <p>ここから言えるのは，1つの角度（ベンチマーク）から見た影（スコア）がもっともらしいだけでは、モデルの中身が分かったことにはならないということです．</p>
+        <p>正面から1つのスポットライトを当てたとき，飛行機の形をした点群も，光の向きに沿って前後にバラバラに引き伸ばされた点群も，奥の壁にはまったく同じ「飛行機の影」を落とします．壁に映った影（1つのベンチマークスコア）だけを見ていても，そこにある実体が何か？は区別できません．</p>
+        <p>実際，Point-MAE ではマスクして隠したはずのパッチの中心座標がそのままデコーダに渡されており，その中心点だけでも全体の形が見えてしまっていました．PointGPT でも，自己回帰の要であるパッチの並び順をランダムに崩したり，先が見えないようにするマスクを外したりしても，下流の ShapeNetPart mIoU は 85.7 から 85.4 へとほとんど落ちませんでした．提案した設計どおりに学べていなくても，ベンチマーク上は高いスコアが出てしまいます．</p>
+        <p>この現象は3Dに限った話ではないです．<a href="https://arxiv.org/abs/2608.14286" target="_blank" rel="noopener noreferrer">VLM</a>ではスプリアス相関を使って特定のベンチマークをハックできたり，<a href="https://arxiv.org/abs/2611.38676" target="_blank" rel="noopener noreferrer">VLA</a>では操作対象の位置を少しずらしただけでそれまで解けていたタスクが解けなくなる現象も確認しました．最近のトレンドである<a href="https://drive.google.com/file/d/1_ZKyKTMCq2xMfhlKzv7L0qsQT3gE8_Uz/view?usp=sharing" target="_blank" rel="noopener noreferrer">Latent Action Model</a>においても，未来のフレームを綺麗に予測できること（ベンチマークの指標）と，実際に起きた行動を一意に特定すること（本来評価したい能力）は一致しませんでした．</p>
+        <p>ここから言えるのは，1つの角度（ベンチマーク）から見た影（スコア）がもっともらしいだけでは，モデルの中身が分かったことにはならないということです．</p>
       </section>
 
       <section class="blog-section" id="sec-action">
         <span class="section-label">02</span>
         <h2>ベンチマークの外へ出れば解決するのか</h2>
-        <p>これまでの評価研究では，上に述べたようなモデルに対する思い込みを暴くために，私たち人間が「ライトの向きを変える」ような対照実験を設計していました。</p>
-        <p>では、人間がもっと緻密なベンチマークを作り続ければ、この問題は解決するでしょうか？ 診断テストを増やすこと自体は重要ですが、固定された評価セットを並べるだけでは、また新しい近道が見つかるいたちごっこになりがちです。何より、モデルが本当に動くべき現実のオープンな世界では、遭遇するあらゆる状況に対して人間が事前にテスト問題や採点基準を用意しておくことはできません。</p>
-        <p>そう考えると、検証の舞台を「人間が用意したベンチマーク」から「現実世界そのもの」へ移し、モデル自身が行動を通じて自分の予測を確かめられるようになる必要があります。最近の視覚世界モデルやロボット基盤モデルの議論で、「受動的な画像 / 動画の次はインタラクションデータだ」と言われることが増えているのも、こうした背景があります。</p>
-        <p>ただ、私は単に現実世界へ出て相互作用のデータを増やすだけでは足りないと考えています。これは，現実世界がインタラクションに対して出力してくれるのは「何が起きたか」という結果だけで，「なぜそうなったか」という説明ではないからです。</p>
+        <p>これまでの評価研究では，上に述べたようなモデルに対する思い込みを暴くために，私たち人間が「ライトの向きを変える」ような対照実験を設計していました．</p>
+        <p>では，人間がもっと緻密なベンチマークを作り続ければ，この問題は解決するでしょうか？ 診断テストを増やすこと自体は重要ですが，固定された評価セットを並べるだけでは，また新しい近道が見つかるいたちごっこになりがちです．何より，モデルが本当に動くべき現実のオープンな世界では，遭遇するあらゆる状況に対して人間が事前にテスト問題や採点基準を用意しておくことはできません．</p>
+        <p>そう考えると，検証の舞台を「人間が用意したベンチマーク」から「現実世界そのもの」へ移し，モデル自身が行動を通じて自分の予測を確かめられるようになる必要があります．最近の視覚世界モデルやロボット基盤モデルの議論で，「受動的な画像 / 動画の次はインタラクションデータだ」と言われることが増えているのも，こうした背景があります．</p>
+        <p>ただ，私は単に現実世界へ出て相互作用のデータを増やすだけでは足りないと考えています．これは，現実世界がインタラクションに対して出力してくれるのは「何が起きたか」という結果だけで，「なぜそうなったか」という説明ではないからです．</p>
 
         <figure class="figure" id="fig-blocks">
           <div class="lab">
@@ -882,28 +882,28 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
           </figcaption>
         </figure>
 
-        <p>ここで，机の上に上下2つのブロックが重なっていて、「ボルトで固定されているか、ただ上に載っているだけか」を見分けたい場面を考えます。横から下のブロックを押して、上下が一緒に動いたとします。「一緒に動いた」という結果は得られますが、固定されているから一緒に動いたのか、摩擦で一緒に運ばれただけなのかは、この操作からは分からないですよね？</p>
-        <p>逆に、上のブロックを軽く引いて動かなかったとしても、本当に固定されているのか、手が滑っただけなのか、あるいは動いた場所がカメラの死角に入っていたのかは、その1回の結果だけでは決まりません。試す条件が雑なままだと、現実世界に出て行動の回数を増やしても、1方向からの影を眺めていたときと同じように、解釈できない結果が増えていくだけです。</p>
+        <p>ここで，机の上に上下2つのブロックが重なっていて，「ボルトで固定されているか，ただ上に載っているだけか」を見分けたい場面を考えます．横から下のブロックを押して，上下が一緒に動いたとします．「一緒に動いた」という結果は得られますが，固定されているから一緒に動いたのか，摩擦で一緒に運ばれただけなのかは，この操作からは分からないですよね？</p>
+        <p>逆に，上のブロックを軽く引いて動かなかったとしても，本当に固定されているのか，手が滑っただけなのか，あるいは動いた場所がカメラの死角に入っていたのかは，その1回の結果だけでは決まりません．試す条件が雑なままだと，現実世界に出て行動の回数を増やしても，1方向からの影を眺めていたときと同じように，解釈できない結果が増えていくだけです．</p>
       </section>
 
       <section class="blog-section" id="sec-probe">
         <span class="section-label">03</span>
         <h2>「確かめ方」をエージェント側へ移す</h2>
-        <p>同じ場面で人間が確かめるなら、片方の手で下のブロックを上からしっかり押さえ、接合部が見える位置へ視点を移してから、もう片方の手で上のブロックを横に押すはずです。固定されていれば動かず、載っているだけなら上のブロックだけがズレます。残っている複数の可能性で結果がはっきり分かれる条件を、自分で作っています。(もちろん，実世界の複雑なタスクを解くにはaudio cueやtactile feedbackといった違うモダリティ / センサーも必要となるでしょう．)</p>
-        <p>これからの Perception × Action に必要だと考えているのは、まさにこの<strong>「確かめ方」を人間からエージェント自身へ移すこと</strong>です。</p>
-        <p>触る前の段階では複数の物理的な仮説を残しておき、それらの予測が観測の上で一番大きく分かれる行動とカメラ視点を選ぶ。そしてもう一歩進めて、ある物体で「片方を押さえて動かすと接合の違いが見える」という確かめ方のスキルを身につけたら、次に別の見慣れない物体に出会ったときにも、そのスキルを使って新しい構造を暴けるようにする。</p>
-        <p>このようなスキルが育つことは、単にこなせる作業が増えることではありません。世界からどんな証拠を引き出せるかという、学習の入り口そのものを広げることにつながります。与えられたデータセットを当てにいく passive な学習から、良い教師信号が出る状況を自分で作って学ぶ dynamic な学習が perception × action に足りないものではないでしょうか？</p>
+        <p>同じ場面で人間が確かめるなら，片方の手で下のブロックを上からしっかり押さえ，接合部が見える位置へ視点を移してから，もう片方の手で上のブロックを横に押すはずです．固定されていれば動かず，載っているだけなら上のブロックだけがズレます．残っている複数の可能性で結果がはっきり分かれる条件を，自分で作っています．(もちろん，実世界の複雑なタスクを解くにはaudio cueやtactile feedbackといった違うモダリティ / センサーも必要となるでしょう．)</p>
+        <p>これからの Perception × Action に必要だと考えているのは，まさにこの<strong>「確かめ方」を人間からエージェント自身へ移すこと</strong>です．</p>
+        <p>触る前の段階では複数の物理的な仮説を残しておき，それらの予測が観測の上で一番大きく分かれる行動とカメラ視点を選ぶ．そしてもう一歩進めて，ある物体で「片方を押さえて動かすと接合の違いが見える」という確かめ方のスキルを身につけたら，次に別の見慣れない物体に出会ったときにも，そのスキルを使って新しい構造を暴けるようにする．</p>
+        <p>このようなスキルが育つことは，単にこなせる作業が増えることではありません．世界からどんな証拠を引き出せるかという，学習の入り口そのものを広げることにつながります．与えられたデータセットを当てにいく passive な学習から，良い教師信号が出る状況を自分で作って学ぶ dynamic な学習が perception × action に足りないものではないでしょうか？</p>
       </section>
 
       <section class="blog-section" id="sec-outro">
         <span class="section-label">04</span>
         <h2>おわりに</h2>
-        <p>今回のアドベントカレンダーでは私がPhD受験をする過程で、出願書類を書きながら整理した思想の大枠だけをまとめました。</p>
+        <p>今回のアドベントカレンダーでは私がPhD受験をする過程で，出願書類を書きながら整理した思想の大枠だけをまとめました．</p>
         <div class="callout-link">
-          <p>世界モデルの役割や「確かめられること」と「学ぶ価値があること」の違いまで踏み込んだ議論は、以前書いたブログ<a href="../ja.html">『Intelligence Learns How to Find Out』</a>（<a href="../index.html">英語版</a>）に置いてあるので、興味があれば覗いてみてください．</p>
+          <p>世界モデルの役割や「確かめられること」と「学ぶ価値があること」の違いまで踏み込んだ議論は，以前書いたブログ<a href="../ja.html">『Intelligence Learns How to Find Out』</a>（<a href="../index.html">英語版</a>）に置いてあるので，興味があれば覗いてみてください．</p>
         </div>
 
-        <p>そして冒頭で触れた、本当は今日ここで発表するはずだった研究も、まもなく公開します。せっかくなので、TL;DR だけ読める予告ページを置いておきます。ここまでの話とはまた違う方向でかなり面白い結果が出ているので、楽しみにしていてください！</p>
+        <p>そして冒頭で触れた，本当は今日ここで発表するはずだった研究も，まもなく公開します．せっかくなので，TL;DR だけ読める予告ページを置いておきます．ここまでの話とはまた違う方向でかなり面白い結果が出ているので，楽しみにしていてください！</p>
 
         <a class="teaser-card" href="../../weight-edit-files/">
           <span class="teaser-top">
@@ -914,10 +914,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
             <span class="teaser-arrow">TL;DR を読む &rarr;</span>
           </span>
           <span class="teaser-title">Next-Token Diffs: LLMs can inherit weight edits without sharing weights</span>
-          <span class="teaser-desc">小さな LLM に加えた重み編集を「ファイル」として書き出し、重みを共有しない別サイズ・別ラボの LLM へ引き継ぐ試み（本文は近日アンロック予定）。</span>
+          <span class="teaser-desc">小さな LLM に加えた重み編集を「ファイル」として書き出し，重みを共有しない別サイズ・別ラボの LLM へ引き継ぐ試み（本文は近日アンロック予定）．</span>
         </a>
 
-        <p>LENS でも 3D ビジョンや世界モデル、ロボティクス、評価手法など近い問題意識を持つ人がどんどん増えています。近いテーマに興味がある方がいれば、Slack や X で気軽に声をかけてもらえると嬉しいです。<br>4日目の記事もお楽しみに！</p>
+        <p>LENS でも 3D ビジョンや世界モデル，ロボティクス，評価手法など近い問題意識を持つ人がどんどん増えています．近いテーマに興味がある方がいれば，Slack や X で気軽に声をかけてもらえると嬉しいです．<br>4日目の記事もお楽しみに！</p>
 
         <p class="ps-note">Ps : PhD受験落ちたらフリーターなので誰か拾ってください．よろしくお願いします．<br><a href="https://kohsukeide.github.io/">https://kohsukeide.github.io/</a></p>
       </section>
