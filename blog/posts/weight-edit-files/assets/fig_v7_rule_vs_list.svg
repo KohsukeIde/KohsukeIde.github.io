@@ -64,6 +64,6 @@
   <use href="#person" x="214" y="274" width="16" height="20" class="grp"/>
   <use href="#person" x="232" y="274" width="16" height="20" class="grp"/>
   <use href="#person" x="250" y="274" width="16" height="20" class="grp"/>
-  <text class="lbl" x="276" y="290">700 other speakers of the same four languages, in no file:</text>
+  <text class="lbl" x="276" y="290">700 other speakers of the same four languages, none of them edited:</text>
   <text class="lbl" x="628" y="290" font-weight="600">which language does a student give them?</text>
 </svg>
