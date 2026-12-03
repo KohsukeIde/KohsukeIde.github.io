@@ -287,175 +287,291 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   margin: 0 0 22px;
 }
 
-/* Figure 1: NeurIPS Poster Shadow Triptych */
+/* Figures: both sit on the dark card of the NeurIPS 2026 poster (What Downstream Scores Miss), where the shadow scenes come from */
 .figure {
-  margin: 30px 0 34px;
+  margin: 34px 0 38px;
 }
-.shadow-triptych {
+.pcard {
+  --p-surface: #1b1430;
+  --p-raised: #221a3a;
+  --p-edge: #352a50;
+  --p-text: #f6f2ff;
+  --p-muted: #c3b9db;
+  --p-dim: #958bb3;
+  --g1: #a78bfa;
+  --g2: #f472b6;
+  --g3: #fbbf24;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--p-surface);
+  color: var(--p-text);
+  box-shadow: 0 22px 44px -26px rgba(27, 20, 48, 0.6);
+}
+.pcard::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--g1) 0%, var(--g2) 52%, var(--g3) 100%);
+  z-index: 3;
+}
+
+.blog .pcard p {
+  margin: 0;
+}
+.pcard p,
+.figure figcaption {
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
+/* Figure 1: the three shadow scenes */
+.scenes {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
 }
-.shadow-card {
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  overflow: hidden;
-  background: #ffffff;
-  box-shadow: 0 2px 12px rgba(24, 38, 34, 0.035);
+.scene {
+  min-width: 0;
 }
-.shadow-card.is-wide {
+.scene.is-wide {
   grid-column: 1 / -1;
 }
-.shadow-card img {
+.scene img {
   display: block;
   width: 100%;
   height: auto;
-  background: #ffffff;
+  aspect-ratio: 1440 / 661;
+  background: var(--p-surface);
 }
-.shadow-card-cap {
-  padding: 10px 14px 12px;
-  border-top: 1px solid var(--rule);
-  background: #fafbf9;
+.scene-cap {
+  margin: 0;
+  padding: 0 22px 24px;
   font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--body);
+  line-height: 1.75;
+  color: var(--p-muted);
 }
-.shadow-card-cap b {
-  display: block;
-  font-size: 12px;
+.scene.is-wide .scene-cap {
+  padding: 0 26px 4px;
+}
+.scene-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 9px;
+  margin-bottom: 4px;
+  font-size: 14px;
   font-weight: 650;
-  color: var(--ink);
-  margin-bottom: 2px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--c) 45%, #fff);
+}
+.scene-no {
+  font: 600 13px/1 var(--mono);
+  color: var(--c);
+}
+.scene-en {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--p-dim);
 }
 
-/* Figure 2: Interactive Blocks */
-.demo-frame {
+/* Figure 2: two stacks to push, drawn live (three.js). Plain light, no stage lighting. */
+.lab {
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: 14px;
   overflow: hidden;
   background: #ffffff;
-  box-shadow: 0 2px 14px rgba(24, 38, 34, 0.035);
+  box-shadow: 0 14px 30px -24px rgba(32, 51, 47, 0.35);
 }
-.demo-topbar {
+.lab-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px 14px;
-  padding: 12px 16px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--rule);
-  background: #ffffff;
 }
-.demo-actions {
+.lab-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
   align-items: center;
 }
-.demo-btn {
+.lab-btn {
   appearance: none;
   border: 1px solid var(--rule);
   background: #ffffff;
   color: var(--ink);
   font-size: 12.5px;
   font-weight: 500;
-  padding: 6px 12px;
+  line-height: 1.3;
+  padding: 7px 13px;
   border-radius: 999px;
   cursor: pointer;
-  transition: background .15s ease, border-color .15s ease, color .15s ease;
+  touch-action: manipulation;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
 }
-.demo-btn:hover {
+.lab-btn:hover {
   border-color: var(--green);
   color: var(--green);
 }
-.demo-btn.is-active {
+.lab-btn.is-active {
   background: var(--green);
   border-color: var(--green);
   color: #ffffff;
 }
-.xray-toggle {
+.lab-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: 12px;
   color: var(--muted);
   cursor: pointer;
   user-select: none;
+  touch-action: manipulation;
+  transition: color .16s ease;
 }
-.xray-toggle input {
-  accent-color: var(--green);
-  cursor: pointer;
+.lab-toggle:hover {
+  color: var(--ink);
 }
-.demo-stage-wrap {
+.lab-toggle input {
+  appearance: none;
   position: relative;
-  width: 100%;
+  width: 30px;
+  height: 18px;
+  margin: 0;
+  border-radius: 999px;
+  background: #cfd8d2;
+  cursor: pointer;
+  transition: background .18s ease;
+}
+.lab-toggle input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(32, 51, 47, 0.25);
+  transition: transform .18s ease;
+}
+.lab-toggle input:checked {
+  background: var(--green);
+}
+.lab-toggle input:checked::after {
+  transform: translateX(12px);
+}
+.lab-stage {
+  position: relative;
   aspect-ratio: 16 / 9;
-  min-height: 280px;
+  min-height: 250px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fafbf9 0%, #eef2ee 100%);
   cursor: grab;
   touch-action: pan-y;
 }
-.demo-stage-wrap.robot-bg {
-  background: linear-gradient(180deg, #f8faf8 0%, #edf2ee 100%);
+.lab-stage:active {
+  cursor: grabbing;
 }
-.demo-stage-wrap:active { cursor: grabbing; }
-.demo-stage-wrap canvas {
-  display: block;
+.lab-stage:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: -3px;
+}
+.lab-stage canvas,
+.lab-poster {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
 }
-.demo-hint {
+.lab-poster {
+  object-fit: cover;
+  transition: opacity .3s ease;
+}
+.lab-stage.is-live .lab-poster {
+  opacity: 0;
+}
+.lab-hint {
   position: absolute;
   right: 12px;
   top: 10px;
   font-size: 11px;
-  color: var(--quiet);
-  background: rgba(255,255,255,0.86);
-  border: 1px solid rgba(180,190,185,0.5);
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(180, 190, 185, 0.5);
   border-radius: 5px;
   padding: 2px 8px;
   pointer-events: none;
 }
-.demo-labels-two {
+.lab-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  display: grid;
+  place-items: center;
+  font: 600 11px/1 var(--mono);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+.lab-read {
   display: grid;
   grid-template-columns: 1fr 1fr;
   border-top: 1px solid var(--rule);
-  background: #ffffff;
 }
-.demo-label-cell {
-  padding: 10px 14px;
+.lab-cell {
+  padding: 11px 14px 12px;
   text-align: center;
   border-right: 1px solid var(--rule);
 }
-.demo-label-cell:last-child { border-right: 0; }
-.demo-cell-id {
+.lab-cell:last-child { border-right: 0; }
+.lab-id {
   display: block;
   font: 10.5px var(--mono);
-  color: var(--quiet);
+  color: var(--muted);
   letter-spacing: .6px;
 }
-.demo-cell-state {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-  margin-top: 2px;
+.lab-id,
+.lab-state {
+  text-wrap: balance;
 }
-.demo-cell-state.is-same { color: var(--muted); }
-.demo-cell-state.is-diff-a { color: var(--green); }
-.demo-cell-state.is-diff-b { color: var(--rust); }
-.demo-status {
-  padding: 11px 16px;
+.lab-state {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.lab-state.is-same { color: var(--muted); }
+.lab-state.is-known { color: var(--green); }
+.blog .lab-note {
+  margin: 0;
+  padding: 11px 16px 13px;
   border-top: 1px solid var(--rule);
   background: var(--soft);
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--body);
+  min-height: calc(1.75em * 2 + 25px);
+  word-break: auto-phrase;
+  text-wrap: pretty;
 }
 .figure figcaption {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 10px;
-  padding-top: 11px;
+  padding-top: 12px;
   font-size: 12.5px;
   line-height: 1.8;
   color: var(--muted);
@@ -609,11 +725,16 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   .page { padding: 0 18px; }
   .masthead { padding: 34px 0 20px; }
   .blog h2 { font-size: 20.5px; }
-  .shadow-triptych { grid-template-columns: 1fr; }
-  .demo-stage-wrap { aspect-ratio: 4 / 3; min-height: 240px; }
-  .demo-btn { font-size: 11.5px; padding: 5px 10px; }
-  .demo-label-cell { padding: 8px 8px; }
-  .demo-cell-state { font-size: 12px; }
+  .pcard { border-radius: 14px; }
+  .scenes { grid-template-columns: 1fr; }
+  .scene-cap, .scene.is-wide .scene-cap { padding: 0 18px 20px; }
+  .lab-bar { padding: 11px 11px; }
+  .lab-btn { font-size: 11.5px; padding: 6px 10px; }
+  .lab-stage { aspect-ratio: 3 / 2; min-height: 0; }
+  .lab-hint { display: none; }
+  .lab-cell { padding: 9px 8px 10px; }
+  .lab-state { font-size: 12px; }
+  .blog .lab-note { padding: 10px 13px 12px; font-size: 12.5px; min-height: calc(1.75em * 3 + 22px); }
 }
 </style>
 </head>
@@ -683,27 +804,27 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
         <p>そこで，今年の NeurIPS 2026で発表する点群自己教師あり学習の診断研究（<a href="https://kohsukeide.github.io/projects/what-scores-miss/" target="_blank" rel="noopener noreferrer"><em>What Downstream Scores Miss</em></a>）では、この問題を<strong>「照明と影」</strong>の関係として整理しました。</p>
 
         <figure class="figure" id="fig-shadow">
-          <div class="shadow-triptych">
-            <div class="shadow-card is-wide">
-              <img src="./assets/sh1_same_shadow.webp" alt="飛行機の3D点群と光線方向に散らばった点群が、正面スポットライトの下で同じ飛行機の影を壁に落とす図">
-              <div class="shadow-card-cap">
-                <b>1. 同じ影（Same shadow, different reality）</b>
+          <div class="pcard scenes">
+            <div class="scene is-wide" style="--c: var(--g1)">
+              <img src="./assets/sh1_same_shadow_1440.webp" srcset="./assets/sh1_same_shadow_720.webp 720w, ./assets/sh1_same_shadow_1440.webp 1440w" sizes="(max-width: 999px) calc(100vw - 48px), 720px" width="1440" height="661" loading="lazy" decoding="async" alt="飛行機の3D点群と光線方向に散らばった点群が、正面スポットライトの下で同じ飛行機の影を壁に落とす図">
+              <p class="scene-cap">
+                <span class="scene-title"><span class="scene-no">1</span>同じ影<span class="scene-en">Same shadow, different reality</span></span>
                 飛行機の 3D 点群（左）と、光線方向にバラバラに引き伸ばされた点群（右）。1方向からのスポットライトだけでは、壁にまったく同じ飛行機の影が映る。
-              </div>
+              </p>
             </div>
-            <div class="shadow-card">
-              <img src="./assets/sh2_half_light.webp" alt="ランダムに半分遮った光では影が飛行機として残るが、片側を遮ると影の半分が消える図">
-              <div class="shadow-card-cap">
-                <b>2. 光の遮り方（What the test hides）</b>
-                光をランダムに半分遮っても飛行機の影は残るが、片側をごっそり遮ると影の半分が失われる。
-              </div>
+            <div class="scene" style="--c: var(--g2)">
+              <img src="./assets/sh2_half_light_1440.webp" srcset="./assets/sh2_half_light_720.webp 720w, ./assets/sh2_half_light_1440.webp 1440w" sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 999px) calc(50vw - 24px), 360px" width="1440" height="661" loading="lazy" decoding="async" alt="ランダムに半分遮った光では影が飛行機として残るが、片側を遮ると影の半分が消える図">
+              <p class="scene-cap">
+                <span class="scene-title"><span class="scene-no">2</span>光の遮り方<span class="scene-en">What the test hides</span></span>
+                光をランダムに半分遮っても（左）飛行機の影は残るが、片側をごっそり遮ると（右）影の半分が失われる。
+              </p>
             </div>
-            <div class="shadow-card">
-              <img src="./assets/sh3_three_lights.webp" alt="3つの方向から照らすと、同じ飛行機でも壁に映る影の形が大きく変わる図">
-              <div class="shadow-card-cap">
-                <b>3. 3方向から照らす（Angle changes the score）</b>
+            <div class="scene" style="--c: var(--g3)">
+              <img src="./assets/sh3_three_lights_1440.webp" srcset="./assets/sh3_three_lights_720.webp 720w, ./assets/sh3_three_lights_1440.webp 1440w" sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 999px) calc(50vw - 24px), 360px" width="1440" height="661" loading="lazy" decoding="async" alt="3つの方向から照らすと、同じ飛行機でも壁に映る影の形が大きく変わる図">
+              <p class="scene-cap">
+                <span class="scene-title"><span class="scene-no">3</span>3方向から照らす<span class="scene-en">Angle changes the score</span></span>
                 同じ1つの実体でも、ライトを当てる方向によって壁の影（見え方・スコア）はまったく別物になる。
-              </div>
+              </p>
             </div>
           </div>
           <figcaption>
@@ -727,34 +848,33 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
         <p>ただ、私は単に現実世界へ出て相互作用のデータを増やすだけでは足りないと考えています。これは，現実世界がインタラクションに対して出力してくれるのは「何が起きたか」という結果だけで，「なぜそうなったか」という説明ではないからです。</p>
 
         <figure class="figure" id="fig-blocks">
-          <div class="demo-frame">
-            <div class="demo-topbar">
-              <div class="demo-actions" role="group" aria-label="操作を選ぶ">
-                <button class="demo-btn is-active" type="button" data-probe="idle">見るだけ</button>
-                <button class="demo-btn" type="button" data-probe="push">① 下をそのまま押す</button>
-                <button class="demo-btn" type="button" data-probe="brace">② 土台を上から押さえて、上を押す</button>
+          <div class="lab">
+            <div class="lab-bar">
+              <div class="lab-actions" role="group" aria-label="操作を選ぶ">
+                <button class="lab-btn is-active" type="button" data-probe="idle" aria-pressed="true">見るだけ</button>
+                <button class="lab-btn" type="button" data-probe="push" aria-pressed="false">① 下をそのまま押す</button>
+                <button class="lab-btn" type="button" data-probe="brace" aria-pressed="false">② 土台を上から押さえて、上を押す</button>
               </div>
-              <label class="xray-toggle">
-                <input type="checkbox" id="bolt-xray">
+              <label class="lab-toggle">
+                <input type="checkbox" id="bolt-xray" name="bolt-xray">
                 <span>内部の結合を見る</span>
               </label>
             </div>
-            <div class="demo-stage-wrap robot-bg" id="blocks-stage">
-              <span class="demo-hint">ドラッグで視点回転 · ダブルクリックでリセット</span>
+            <div class="lab-stage" id="blocks-stage" tabindex="0" role="group" aria-label="2組のブロックの3D表示。矢印キーで視点を回転、Home キーでリセット">
+              <img class="lab-poster" src="./assets/blocks_poster_1440.webp" srcset="./assets/blocks_poster_720.webp 720w, ./assets/blocks_poster_1440.webp 1440w" sizes="(max-width: 999px) calc(100vw - 48px), 720px" width="1440" height="810" loading="lazy" decoding="async" alt="同じ見た目の上下2段のブロックが2組並んでいる。ボタンで押し方を選ぶと、押した結果が動いて示される">
+              <span class="lab-hint">ドラッグで視点回転 · ダブルクリックでリセット</span>
             </div>
-            <div class="demo-labels-two">
-              <div class="demo-label-cell">
-                <span class="demo-cell-id">CASE A · 内部ボルトで固定</span>
-                <span class="demo-cell-state is-same" id="probe-state-a">外見では未判別</span>
+            <div class="lab-read">
+              <div class="lab-cell">
+                <span class="lab-id">CASE A · 実は内部ボルトで固定</span>
+                <span class="lab-state is-same" id="probe-state-a">外見では未判別</span>
               </div>
-              <div class="demo-label-cell">
-                <span class="demo-cell-id">CASE B · ただ上に載っているだけ</span>
-                <span class="demo-cell-state is-same" id="probe-state-b">外見では未判別</span>
+              <div class="lab-cell">
+                <span class="lab-id">CASE B · 実はただ上に載っているだけ</span>
+                <span class="lab-state is-same" id="probe-state-b">外見では未判別</span>
               </div>
             </div>
-            <div class="demo-status" id="probe-status">
-              2組の上下ブロックは、外から見ただけでは固定されているか分かりません。①と②の押し方を比べてみてください。
-            </div>
+            <p class="lab-note" id="probe-status" aria-live="polite">2組の上下ブロックは、外から見ただけでは固定されているか分かりません。①と②の押し方を比べてみてください。</p>
           </div>
           <figcaption>
             <span class="caption-no">図 2.</span>
@@ -842,178 +962,208 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-// ============================================================================
-// FIGURE 2: Two Stacked Blocks & Robot Grippers ("Outcome vs. Evidence")
-// ============================================================================
+// Figure 2: two stacks that look the same. A: the upper block is bolted to the lower one. B: it only rests on it.
+// Drawn live, in plain light: grey blocks, green fingers (the agent's two hands), a green arrow where a finger presses.
 (function initBlocksFigure() {
   const host = document.getElementById('blocks-stage');
   if (!host) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch (e) {
-    return;
+    return;                                   // no WebGL: the still picture stays
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearAlpha(0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.04;
-  host.appendChild(renderer.domElement);
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+  host.insertBefore(renderer.domElement, host.querySelector('.lab-hint'));
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 50);
-
-  let camYaw = 0.16;
-  let camPitch = 0.34;
-  const camDist = 7.9;
-  function updateCam() {
-    camera.position.set(
-      Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-      Math.sin(camPitch) * camDist + 0.45,
-      Math.cos(camYaw) * Math.cos(camPitch) * camDist
-    );
-    camera.lookAt(0, 0.35, 0);
-  }
-  updateCam();
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8e2dc, 1.2));
-  const key = new THREE.DirectionalLight(0xffffff, 1.45);
-  key.position.set(4.5, 8.0, 5.5);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.34;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe6e1, 0.42));
+  const key = new THREE.DirectionalLight(0xffffff, 2.7);
+  key.position.set(-3.4, 6.6, 4.4);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  const sc = 4.6;
-  key.shadow.camera.left = -sc;
-  key.shadow.camera.right = sc;
-  key.shadow.camera.top = sc;
-  key.shadow.camera.bottom = -sc;
-  key.shadow.bias = -0.0005;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -4.4; key.shadow.camera.right = 4.4;
+  key.shadow.camera.top = 4.4; key.shadow.camera.bottom = -4.4;
+  key.shadow.camera.near = 1; key.shadow.camera.far = 20;
+  key.shadow.radius = 7;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
   scene.add(key);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: 0x20332f, opacity: 0.25 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
 
-  const fill = new THREE.DirectionalLight(0xeef5f0, 0.5);
-  fill.position.set(-5, 3, -3);
-  scene.add(fill);
+  // ---- sizes (the same numbers as the pictures in the essay) ----
+  const BASE = { l: 1.50, h: 0.26, w: 0.74 };   // lower block: length (x), height (y), depth (z)
+  const TOP = { l: 0.62, h: 0.26, w: 0.58 };    // upper block
+  const TOP_X = -0.34;                          // where the upper block rests on the lower one
+  const SLIDE = 0.40;                           // how far a push moves things
+  const HOLD_X = 0.57;                          // where the holding finger presses the lower block
+  const ROD = 0.44, HROD = 0.30, PAD = 0.07;
+  const DUR = { idle: 0, push: 1.75, brace: 2.0 };
 
-  // Workbench surface
-  const tableMat = new THREE.MeshStandardMaterial({ color: 0xe6ece8, roughness: 0.88, metalness: 0.02 });
-  const table = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), tableMat);
-  table.rotation.x = -Math.PI / 2;
-  table.position.y = 0;
-  table.receiveShadow = true;
-  scene.add(table);
+  const std = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0 }, o || {}));
+  const baseMat = std(0xdde3df, { roughness: 0.62 });
+  const topMat = std(0x5d6a66, { roughness: 0.5 });
+  const boltMat = std(0x1f2b28, { roughness: 0.34, metalness: 0.65 });
+  const ringMat = std(0xcfe9df, { roughness: 0.4 });
+  const fingerMat = { pusher: std(0x1f7a6c, { roughness: 0.42 }), holder: std(0x1f7a6c, { roughness: 0.42 }) };
+  const ringOf = { pusher: ringMat.clone(), holder: ringMat.clone() };
+  const arrowMat = {
+    pusher: new THREE.MeshBasicMaterial({ color: 0x256b62, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }),
+    holder: new THREE.MeshBasicMaterial({ color: 0x256b62, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+  };
+  const ghostMat = () => new THREE.MeshBasicMaterial({ color: 0x20332f, transparent: true, opacity: 0, depthWrite: false });
 
-  const grid = new THREE.GridHelper(10, 20, 0xc7d3cc, 0xd7e0da);
-  grid.position.y = 0.002;
-  scene.add(grid);
+  const shadowed = m => { m.castShadow = true; m.receiveShadow = true; return m; };
 
-  const baseBlockMat = new THREE.MeshStandardMaterial({ color: 0xd3dcd7, roughness: 0.48, metalness: 0.08 });
-  const topBlockMat = new THREE.MeshStandardMaterial({ color: 0xc86446, roughness: 0.42, metalness: 0.06 });
-  const metalMat = new THREE.MeshStandardMaterial({ color: 0x52605b, roughness: 0.35, metalness: 0.55 });
-  const padMat = new THREE.MeshStandardMaterial({ color: 0x20332f, roughness: 0.75, metalness: 0.05 });
-  const clampPadMat = new THREE.MeshStandardMaterial({ color: 0x256b62, roughness: 0.55, metalness: 0.1 });
-  const boltMat = new THREE.MeshStandardMaterial({ color: 0x2f3b37, roughness: 0.3, metalness: 0.75 });
-
-  const baseGeo = new RoundedBoxGeometry(1.36, 0.44, 0.96, 4, 0.045);
-  const topGeo = new RoundedBoxGeometry(1.06, 0.42, 0.84, 4, 0.045);
-
-  function buildForceArrow(colorHex) {
+  function makeFinger(kind) {
     const g = new THREE.Group();
-    const shaft = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.024, 0.024, 0.28, 12),
-      new THREE.MeshBasicMaterial({ color: colorHex })
-    );
-    shaft.position.y = 0.14;
-    const head = new THREE.Mesh(
-      new THREE.ConeGeometry(0.065, 0.14, 16),
-      new THREE.MeshBasicMaterial({ color: colorHex })
-    );
-    head.position.y = 0.32;
-    g.add(shaft, head);
+    const mat = fingerMat[kind];
+    const len = kind === 'pusher' ? ROD : HROD;
+    const rod = shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(0.058, len - 0.116, 8, 22), mat));
+    const ring = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.0645, 0.0645, 0.036, 30), ringOf[kind]));
+    let pad;
+    if (kind === 'pusher') {                    // lies along x, pushes toward +x; origin = the middle of its contact face
+      rod.rotation.z = Math.PI / 2; rod.position.x = -PAD - len / 2;
+      ring.rotation.z = Math.PI / 2; ring.position.x = -PAD - 0.09;
+      pad = shadowed(new THREE.Mesh(new RoundedBoxGeometry(PAD, 0.17, 0.36, 3, 0.026), mat)); pad.position.x = -PAD / 2;
+    } else {                                    // stands upright, presses down; origin = the middle of its contact face
+      rod.position.y = PAD + len / 2;
+      ring.position.y = PAD + 0.09;
+      pad = shadowed(new THREE.Mesh(new RoundedBoxGeometry(0.24, PAD, 0.44, 3, 0.026), mat)); pad.position.y = PAD / 2;
+    }
+    g.add(rod, ring, pad);
     return g;
   }
 
-  function createSetup(xCenter, isBolted) {
-    const root = new THREE.Group();
-    root.position.set(xCenter, 0, 0);
-
-    const baseMesh = new THREE.Mesh(baseGeo, baseBlockMat);
-    baseMesh.position.y = 0.22;
-    baseMesh.castShadow = true;
-    baseMesh.receiveShadow = true;
-    root.add(baseMesh);
-
-    const topMesh = new THREE.Mesh(topGeo, topBlockMat);
-    topMesh.position.y = 0.65;
-    topMesh.castShadow = true;
-    topMesh.receiveShadow = true;
-    root.add(topMesh);
-
-    let boltGroup = null;
-    if (isBolted) {
-      boltGroup = new THREE.Group();
-      const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.62, 20), boltMat);
-      shank.position.y = 0.44;
-      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 6), boltMat);
-      head.position.y = 0.74;
-      const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 6), boltMat);
-      nut.position.y = 0.15;
-      boltGroup.add(shank, head, nut);
-      root.add(boltGroup);
-    }
-
-    const pusher = new THREE.Group();
-    const armRod = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.68, 18), metalMat);
-    armRod.rotation.z = Math.PI / 2;
-    armRod.position.x = -0.42;
-    armRod.castShadow = true;
-    const wrist = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.26, 0.34, 3, 0.025), metalMat);
-    wrist.position.x = -0.08;
-    wrist.castShadow = true;
-    const pad = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.24, 0.32, 2, 0.015), padMat);
-    pad.position.x = 0.01;
-    const pushArrow = buildForceArrow(0xa94e36);
-    pushArrow.rotation.z = -Math.PI / 2;
-    pushArrow.position.set(-0.56, 0.22, 0);
-    pusher.add(armRod, wrist, pad, pushArrow);
-    pusher.position.set(-1.18, 0.22, 0);
-    root.add(pusher);
-
-    const clamp = new THREE.Group();
-    const vRod = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.62, 18), metalMat);
-    vRod.position.y = 0.42;
-    vRod.castShadow = true;
-    const yoke = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.11, 0.42, 3, 0.02), metalMat);
-    yoke.position.y = 0.10;
-    yoke.castShadow = true;
-    const cPad = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.06, 0.40, 2, 0.015), clampPadMat);
-    cPad.position.y = 0.03;
-    const downArrow = buildForceArrow(0x256b62);
-    downArrow.rotation.z = Math.PI;
-    downArrow.position.set(0, 0.88, 0);
-    clamp.add(vRod, yoke, cPad, downArrow);
-    clamp.position.set(-0.54, 1.55, 0);
-    clamp.visible = false;
-    root.add(clamp);
-
-    scene.add(root);
-    return { root, baseMesh, topMesh, boltGroup, pusher, pushArrow, clamp, isBolted };
+  function makeArrow(kind) {                    // a flat arrow: the force a finger applies
+    const L = 0.25, a = L - 0.095, sw = 0.017, hw = 0.055;
+    const s = new THREE.Shape();
+    s.moveTo(0, -sw); s.lineTo(a, -sw); s.lineTo(a, -hw); s.lineTo(L, 0); s.lineTo(a, hw); s.lineTo(a, sw); s.lineTo(0, sw); s.closePath();
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), arrowMat[kind]);
+    if (kind === 'holder') m.rotation.z = -Math.PI / 2;      // points down
+    m.renderOrder = 3;
+    return m;
   }
 
-  const caseA = createSetup(-1.72, true);
-  const caseB = createSetup(1.72, false);
-  const setups = [caseA, caseB];
+  function makeGhost(lx, lz) {                  // a dashed outline lying flat: where a block stood before the push
+    const dash = 0.075, gap = 0.05, w = 0.013, pos = [], idx = [];
+    const seg = (x0, z0, x1, z1) => {
+      const dx = x1 - x0, dz = z1 - z0, n = Math.hypot(dx, dz), px = -dz / n * w / 2, pz = dx / n * w / 2, i = pos.length / 3;
+      pos.push(x0 + px, 0, z0 + pz, x1 + px, 0, z1 + pz, x1 - px, 0, z1 - pz, x0 - px, 0, z0 - pz);
+      idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    };
+    const side = (x0, z0, x1, z1) => {
+      const n = Math.hypot(x1 - x0, z1 - z0), k = Math.max(1, Math.round((n + gap) / (dash + gap))), step = (n + gap) / k;
+      for (let j = 0; j < k; j++) {
+        const a = j * step / n, b = Math.min(1, (j * step + step - gap) / n);
+        seg(x0 + (x1 - x0) * a, z0 + (z1 - z0) * a, x0 + (x1 - x0) * b, z0 + (z1 - z0) * b);
+      }
+    };
+    const hx = lx / 2, hz = lz / 2;
+    side(-hx, -hz, hx, -hz); side(hx, -hz, hx, hz); side(hx, hz, -hx, hz); side(-hx, hz, -hx, -hz);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    const m = new THREE.Mesh(g, ghostMat());
+    m.material.side = THREE.DoubleSide;
+    m.renderOrder = 2;
+    return m;
+  }
 
+  function makeStation(x, z, bolted) {
+    const root = new THREE.Group();
+    root.position.set(x, 0, z);
+    const base = shadowed(new THREE.Mesh(new RoundedBoxGeometry(BASE.l, BASE.h, BASE.w, 4, 0.035), baseMat));
+    base.position.y = BASE.h / 2;
+    const top = shadowed(new THREE.Mesh(new RoundedBoxGeometry(TOP.l, TOP.h, TOP.w, 4, 0.035), topMat));
+    top.position.set(TOP_X, BASE.h + TOP.h / 2, 0);
+    root.add(base, top);
+    let bolt = null;
+    if (bolted) {                               // hidden inside: head in the upper block, nut in the lower one
+      bolt = new THREE.Group();
+      const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 24), boltMat); shank.position.y = BASE.h;
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.055, 6), boltMat); head.position.y = BASE.h + 0.17;
+      const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.055, 6), boltMat); nut.position.y = BASE.h - 0.17;
+      bolt.add(shank, head, nut);
+      bolt.position.x = TOP_X;
+      root.add(bolt);
+    }
+    const s = { root, base, top, bolt, bolted, baseX: 0, topX: 0 };
+    for (const kind of ['pusher', 'holder']) {
+      s[kind] = makeFinger(kind); s[kind].visible = false;
+      s['arrow_' + kind] = makeArrow(kind);
+      root.add(s[kind], s['arrow_' + kind]);
+    }
+    s.ghostBase = makeGhost(BASE.l, BASE.w); s.ghostBase.position.y = 0.004;
+    s.ghostTop = makeGhost(TOP.l, TOP.w); s.ghostTop.position.set(TOP_X, BASE.h + 0.004, 0);
+    root.add(s.ghostBase, s.ghostTop);
+    scene.add(root);
+    return s;
+  }
+
+  // two lanes, so the fingers of one stack never cross the other; A in front on the left
+  const stations = [makeStation(-1.0, 0.72, true), makeStation(1.0, -0.72, false)];
+
+  // ---- where everything is, u seconds into a push (the same timeline for both stacks) ----
+  const clamp = t => Math.min(1, Math.max(0, t));
+  const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeIO = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+
+  function pose(mode, u, bolted) {
+    const p = { base: 0, top: 0, pusher: null, holder: null, ghostBase: 0, ghostTop: 0 };
+    if (mode === 'push') {
+      const ap = easeOut(u / 0.45), sl = easeIO((u - 0.45) / 1.15) * SLIDE;
+      p.base = sl; p.top = sl; p.ghostBase = clamp(sl / 0.1);
+      p.pusher = { y: BASE.h / 2, x: -BASE.l / 2 - 0.26 * (1 - ap) + sl, glow: easeIO((u - 0.40) / 0.15) };
+    } else if (mode === 'brace') {
+      p.holder = { y: BASE.h + 0.75 * (1 - easeOut(u / 0.5)), glow: easeIO((u - 0.42) / 0.15) };
+      const left = TOP_X - TOP.l / 2;
+      if (u > 0.3) {
+        const ap = easeOut((u - 0.4) / 0.45), glow = easeIO((u - 0.80) / 0.15);
+        if (bolted) {                           // pressed, nothing gives: a short strain that dies out
+          const v = u - 0.85, strain = v > 0 ? 0.010 * Math.sin(v * 34) * Math.exp(-v * 3.2) : 0;
+          p.top = Math.max(0, strain) * 0.5;
+          p.pusher = { y: BASE.h + TOP.h / 2, x: left - 0.26 * (1 - ap) + strain, glow };
+        } else {
+          const sl = easeIO((u - 0.85) / 1.0) * SLIDE;
+          p.top = sl; p.ghostTop = clamp(sl / 0.1);
+          p.pusher = { y: BASE.h + TOP.h / 2, x: left - 0.26 * (1 - ap) + sl, glow };
+        }
+      }
+    }
+    return p;
+  }
+
+  // ---- state ----
+  let visible = true;                            // the stage is on screen (drawing stops when it is not)
   let mode = 'idle';
-  let tStart = performance.now();
+  let t0 = performance.now();
+  let seen = true;                               // false while a push waits for the stage to scroll into view
+  let touched = false;
+  let inside = 0, insideTo = 0;                  // 0 = solid blocks, 1 = see-through
+  const appear = { pusher: 0, holder: 0 };       // fingers fade in and out
+  const last = { pusher: { x: -BASE.l / 2 - 0.26, y: BASE.h / 2 }, holder: { y: BASE.h + 0.75 } };
 
   const btns = Array.from(document.querySelectorAll('[data-probe]'));
   const xray = document.getElementById('bolt-xray');
   const stA = document.getElementById('probe-state-a');
   const stB = document.getElementById('probe-state-b');
   const statusEl = document.getElementById('probe-status');
-
   const meta = {
     idle: {
       a: ['外見では未判別', 'is-same'],
@@ -1026,127 +1176,176 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
       s: '① 下のブロックをそのまま押すと、固定（左）でも摩擦のみ（右）でも上下が一緒にスライドし、まったく同じ結果になります。'
     },
     brace: {
-      a: ['結果：動かない（固定と判明）', 'is-diff-a'],
-      b: ['結果：上だけズレた（非固定と判明）', 'is-diff-b'],
+      a: ['結果：動かない（固定と判明）', 'is-known'],
+      b: ['結果：上だけズレた（非固定と判明）', 'is-known'],
       s: '② 緑のクランプで下の土台を上から押さえ、上のブロックだけを押すと、左は止まり、右は上だけスライドして違いがはっきり現れます。'
     }
   };
 
   function setMode(m) {
+    if (!meta[m]) return;
     mode = m;
-    tStart = performance.now();
-    btns.forEach(b => b.classList.toggle('is-active', b.dataset.probe === m));
-    stA.textContent = meta[m].a[0];
-    stA.className = 'demo-cell-state ' + meta[m].a[1];
-    stB.textContent = meta[m].b[0];
-    stB.className = 'demo-cell-state ' + meta[m].b[1];
+    t0 = performance.now();
+    seen = visible;
+    btns.forEach(b => {
+      const on = b.dataset.probe === m;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    stA.textContent = meta[m].a[0]; stA.className = 'lab-state ' + meta[m].a[1];
+    stB.textContent = meta[m].b[0]; stB.className = 'lab-state ' + meta[m].b[1];
     statusEl.textContent = meta[m].s;
+    wake();
   }
-  btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.probe)));
+  btns.forEach(b => b.addEventListener('click', () => { touched = true; setMode(b.dataset.probe); }));
+  xray.addEventListener('change', () => { touched = true; insideTo = xray.checked ? 1 : 0; wake(); });
 
-  xray.addEventListener('change', () => {
-    const on = xray.checked;
-    baseBlockMat.transparent = on;
-    baseBlockMat.opacity = on ? 0.36 : 1.0;
-    baseBlockMat.depthWrite = !on;
-    topBlockMat.transparent = on;
-    topBlockMat.opacity = on ? 0.42 : 1.0;
-    topBlockMat.depthWrite = !on;
-    baseBlockMat.needsUpdate = true;
-    topBlockMat.needsUpdate = true;
-  });
-
+  // ---- camera: drag to look around ----
+  const camera = new THREE.PerspectiveCamera(13, 16 / 9, 1, 80);     // a long lens: both stacks keep nearly the same size
+  const HOME = { yaw: -0.49, pitch: 0.42 };
+  const target = new THREE.Vector3(-0.36, 0.40, 0);
+  let yaw = HOME.yaw, pitch = HOME.pitch, dist = 8;
+  function placeCamera() {
+    camera.position.set(
+      target.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+      target.y + Math.sin(pitch) * dist,
+      target.z + Math.cos(yaw) * Math.cos(pitch) * dist);
+    camera.lookAt(target);
+  }
   let drag = null;
-  host.addEventListener('pointerdown', (e) => {
-    drag = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch };
+  host.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, yaw, pitch };
     host.setPointerCapture(e.pointerId);
   });
-  host.addEventListener('pointermove', (e) => {
+  host.addEventListener('pointermove', e => {
     if (!drag) return;
-    camYaw = Math.max(-1.1, Math.min(1.1, drag.yaw - (e.clientX - drag.x) * 0.007));
-    camPitch = Math.max(0.08, Math.min(0.95, drag.pitch + (e.clientY - drag.y) * 0.006));
-    updateCam();
+    if (e.pointerType === 'mouse' && e.buttons === 0) { drag = null; return; }     // the button came up somewhere else
+    yaw = Math.max(HOME.yaw - 1.0, Math.min(HOME.yaw + 1.0, drag.yaw - (e.clientX - drag.x) * 0.007));
+    pitch = Math.max(0.12, Math.min(1.05, drag.pitch + (e.clientY - drag.y) * 0.006));
+    placeCamera(); wake();
   });
-  host.addEventListener('pointerup', () => { drag = null; });
-  host.addEventListener('pointercancel', () => { drag = null; });
-  host.addEventListener('dblclick', () => {
-    camYaw = 0.16;
-    camPitch = 0.34;
-    updateCam();
+  const endDrag = () => { drag = null; };
+  host.addEventListener('pointerup', endDrag);
+  host.addEventListener('pointercancel', endDrag);
+  host.addEventListener('dblclick', () => { yaw = HOME.yaw; pitch = HOME.pitch; placeCamera(); wake(); });
+  host.addEventListener('keydown', e => {        // the same turn from the keyboard: arrows, Home to reset
+    const d = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key];
+    if (d) {
+      yaw = Math.max(HOME.yaw - 1.0, Math.min(HOME.yaw + 1.0, yaw + d[0]));
+      pitch = Math.max(0.12, Math.min(1.05, pitch + d[1]));
+    } else if (e.key === 'Home') { yaw = HOME.yaw; pitch = HOME.pitch; } else return;
+    e.preventDefault(); placeCamera(); wake();
   });
+
+  // A and B tags follow their stacks
+  const pins = stations.map((s, i) => {
+    const el = document.createElement('span');
+    el.className = 'lab-pin'; el.textContent = i ? 'B' : 'A'; el.setAttribute('aria-hidden', 'true');
+    host.appendChild(el);
+    return { el, s };
+  });
+  const v3 = new THREE.Vector3();
+  let W = 0, H = 0;
+  function placePins() {
+    for (const p of pins) {
+      v3.set(p.s.root.position.x + p.s.baseX + BASE.l / 2 + 0.24, 0.1, p.s.root.position.z).project(camera);
+      p.el.style.transform = 'translate(' + ((v3.x * 0.5 + 0.5) * W).toFixed(1) + 'px,' + ((-v3.y * 0.5 + 0.5) * H).toFixed(1) + 'px)';
+    }
+  }
 
   function resize() {
     const r = host.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0) return;
-    renderer.setSize(r.width, r.height, false);
-    camera.aspect = r.width / r.height;
+    if (r.width < 2 || r.height < 2) return;
+    W = r.width; H = r.height;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    const t = Math.tan(camera.fov * Math.PI / 360);
+    dist = Math.max(2.42 / (t * camera.aspect), 1.3 / t);        // wide enough for both stacks and the fingers, tall enough for the holder
     camera.updateProjectionMatrix();
+    placeCamera(); wake();
   }
-  new ResizeObserver(resize).observe(host);
-  resize();
 
-  const ease = u => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
+  // ---- drawing: only while something moves ----
+  let raf = 0, prev = 0, awakeUntil = 0, first = true;
+  function wake() {
+    awakeUntil = performance.now() + 600;
+    if (!raf && visible) raf = requestAnimationFrame(frame);
+  }
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(0.05, prev ? (now - prev) / 1000 : 0.016); prev = now;
+    const snap = reduceMotion;
+    const u = snap ? 99 : (now - t0) / 1000;
+    const k = snap ? 1 : 1 - Math.exp(-dt * 16);
+    let busy = u < DUR[mode] + 0.3;
 
-  function animate(now) {
-    requestAnimationFrame(animate);
-    const dt = (now - tStart) / 1000;
+    inside += (insideTo - inside) * (snap ? 1 : 1 - Math.exp(-dt * 9));
+    if (Math.abs(insideTo - inside) > 0.004) busy = true; else inside = insideTo;
+    for (const [mat, lo] of [[baseMat, 0.26], [topMat, 0.34]]) {
+      const op = 1 - (1 - lo) * inside, tr = op < 0.995;
+      if (mat.transparent !== tr) { mat.transparent = tr; mat.depthWrite = !tr; mat.needsUpdate = true; }
+      mat.opacity = op;
+    }
 
-    setups.forEach(s => {
-      let baseX = 0;
-      let topX = 0;
-      let pusherX = -1.18;
-      let pusherY = 0.22;
-      let showPushArrow = false;
-      let showClamp = false;
-      let clampY = 1.55;
-
-      if (mode === 'push') {
-        const approach = ease(dt / 0.32);
-        const slide = ease((dt - 0.28) / 0.65) * 0.48;
-        pusherY = 0.22;
-        pusherX = -1.18 + 0.50 * approach + slide;
-        baseX = slide;
-        topX = slide;
-        showPushArrow = dt > 0.15;
-      } else if (mode === 'brace') {
-        showClamp = true;
-        const clampDown = ease(dt / 0.36);
-        clampY = 1.55 - (1.55 - 0.44) * clampDown;
-
-        pusherY = 0.65;
-        const approach = ease((dt - 0.32) / 0.28);
-        showPushArrow = dt > 0.42;
-
-        if (s.isBolted) {
-          const strain = (dt > 0.6 && dt < 1.15) ? Math.sin((dt - 0.6) * 38) * 0.012 * (1 - (dt - 0.6) / 0.55) : 0;
-          pusherX = -1.18 + 0.64 * approach;
-          topX = strain;
-        } else {
-          const slide = ease((dt - 0.58) / 0.62) * 0.50;
-          pusherX = -1.18 + 0.64 * approach + slide;
-          topX = slide;
-        }
+    const g = pose(mode, Math.min(u, DUR[mode]), false);
+    for (const kind of ['pusher', 'holder']) {
+      const want = g[kind] ? 1 : 0;
+      appear[kind] += (want - appear[kind]) * (snap ? 1 : 1 - Math.exp(-dt * 11));
+      if (Math.abs(want - appear[kind]) > 0.004) busy = true; else appear[kind] = want;
+      const a = appear[kind], tr = a < 0.995;
+      for (const mat of [fingerMat[kind], ringOf[kind]]) {
+        if (mat.transparent !== tr) { mat.transparent = tr; mat.needsUpdate = true; }
+        mat.opacity = a;
       }
+      arrowMat[kind].opacity = (g[kind] ? g[kind].glow : 0) * a;
+    }
 
-      s.baseMesh.position.x += (baseX - s.baseMesh.position.x) * 0.24;
-      s.topMesh.position.x += (topX - s.topMesh.position.x) * 0.24;
-      if (s.boltGroup) s.boltGroup.position.x = s.baseMesh.position.x;
+    for (const s of stations) {
+      const p = pose(mode, Math.min(u, DUR[mode]), s.bolted);
+      s.baseX += (p.base - s.baseX) * k; s.topX += (p.top - s.topX) * k;
+      if (Math.abs(p.base - s.baseX) + Math.abs(p.top - s.topX) > 0.0006) busy = true;
+      s.base.position.x = s.baseX;
+      s.top.position.x = TOP_X + s.topX;
+      if (s.bolt) s.bolt.position.x = TOP_X + s.baseX;
+      s.ghostBase.material.opacity = 0.5 * clamp(s.baseX / 0.1);
+      s.ghostTop.material.opacity = 0.55 * clamp((s.topX - s.baseX) / 0.1);
+      s.ghostTop.position.x = TOP_X + s.baseX;
 
-      s.pusher.position.x += (pusherX - s.pusher.position.x) * 0.25;
-      s.pusher.position.y += (pusherY - s.pusher.position.y) * 0.25;
-      s.pushArrow.visible = showPushArrow;
-
-      s.clamp.visible = showClamp;
-      if (showClamp) {
-        s.clamp.position.y += (clampY - s.clamp.position.y) * 0.26;
-      } else {
-        s.clamp.position.y = 1.55;
-      }
-    });
+      if (p.pusher) { last.pusher.x = p.pusher.x; last.pusher.y = p.pusher.y; }
+      if (p.holder) last.holder.y = p.holder.y;
+      const pa = appear.pusher, ha = appear.holder;
+      s.pusher.visible = pa > 0.01; s.holder.visible = ha > 0.01;
+      const px = (p.pusher ? p.pusher.x : last.pusher.x) - 0.9 * (1 - easeOut(pa));
+      const py = p.pusher ? p.pusher.y : last.pusher.y;
+      s.pusher.position.set(px, py, 0);
+      const hy = (p.holder ? p.holder.y : last.holder.y) + 0.9 * (1 - easeOut(ha));
+      s.holder.position.set(HOLD_X + s.baseX, hy, 0);
+      const gp = p.pusher ? p.pusher.glow : 0, gh = p.holder ? p.holder.glow : 0;
+      s.arrow_pusher.position.set(px - PAD - ROD - 0.31 - 0.05 * (1 - gp), py, 0);
+      s.arrow_holder.position.set(HOLD_X + s.baseX, hy + PAD + HROD + 0.31 + 0.05 * (1 - gh), 0);
+    }
 
     renderer.render(scene, camera);
+    placePins();
+    if (first) { first = false; host.classList.add('is-live'); }
+    if (visible && (busy || drag || now < awakeUntil)) raf = requestAnimationFrame(frame); else prev = 0;
   }
-  requestAnimationFrame(animate);
+
+  new ResizeObserver(resize).observe(host);
+  resize();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => {
+      const e = es[es.length - 1];
+      visible = e.isIntersecting;
+      if (visible && !seen) { seen = true; t0 = performance.now(); }      // a push chosen off screen starts when it can be watched
+      if (visible) wake();
+      // the first push plays once by itself when the figure is in view
+      if (!reduceMotion && !touched && mode === 'idle' && e.intersectionRatio >= 0.75) {
+        window.setTimeout(() => { if (!touched && mode === 'idle') setMode('push'); }, 900);
+      }
+    }, { threshold: [0, 0.75] }).observe(host);
+  }
 })();
 </script>
 </body>
