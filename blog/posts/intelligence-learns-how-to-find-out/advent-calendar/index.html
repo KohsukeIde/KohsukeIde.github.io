@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PhD出願の原稿を書きながら整理した、視覚モデルとロボットが「自分で調べ方を学ぶ」ための視点。LENS × cvpaper.challenge Advent Calendar 2026。">
+<meta name="color-scheme" content="light">
+<meta name="author" content="Kohsuke Ide">
+<meta property="og:type" content="article">
+<meta property="og:title" content="知能は、調べ方を学ぶ（アドベントカレンダー版） · Kohsuke Ide">
+<meta property="og:description" content="PhD出願の原稿を書きながら整理した、視覚モデルとロボットが「自分で調べ方を学ぶ」ための視点。">
+<meta property="og:url" content="https://kohsukeide.github.io/blog/posts/intelligence-learns-how-to-find-out/advent-calendar/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="知能は、調べ方を学ぶ（アドベントカレンダー版）">
+<meta name="twitter:description" content="PhD出願の原稿を書きながら整理した、視覚と行動の話。LENS × cvpaper.challenge Advent Calendar 2026。">
+<title>知能は、調べ方を学ぶ（アドベントカレンダー版） · Kohsuke Ide</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "知能は、調べ方を学ぶ（アドベントカレンダー版）",
+  "description": "PhD出願の原稿を書きながら整理した、視覚モデルとロボットが「自分で調べ方を学ぶ」ための視点。",
+  "datePublished": "2026-12-03",
+  "inLanguage": "ja",
+  "author": {
+    "@type": "Person",
+    "name": "Kohsuke Ide",
+    "url": "https://kohsukeide.github.io/"
+  }
+}
+</script>
+<style>
+:root {
+  --paper: #ffffff;
+  --ink: #20332f;
+  --body: #303a36;
+  --muted: #64756e;
+  --quiet: #6b7b73;
+  --rule: #dce3dd;
+  --soft: #f6f8f4;
+  --green: #256b62;
+  --green-soft: #eef5f1;
+  --rust: #a94e36;
+  --rust-soft: #f7efeb;
+  --serif: 'Noto Serif CJK JP', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+body {
+  margin: 0;
+  color: var(--body);
+  background: var(--paper);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.95;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: var(--green);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--rust); }
+button { font: inherit; }
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+::selection { background: #d9ebe2; color: #173f37; }
+
+.reading-line {
+  height: 3px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.reading-line span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--green);
+}
+
+.site-header {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 32px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.author-mark {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-decoration: none;
+  color: var(--ink);
+}
+.tools {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.tools a {
+  font-size: 12px;
+  text-decoration: none;
+  color: var(--muted);
+  padding: 3px 0;
+}
+.tools a:hover { color: var(--green); }
+.tools a[aria-current="page"] {
+  color: var(--green);
+  box-shadow: 0 1.5px 0 var(--green);
+  font-weight: 600;
+}
+
+.page {
+  max-width: 1260px;
+  margin: auto;
+  padding: 0 34px;
+}
+.masthead {
+  padding: 56px 0 32px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.eyebrow {
+  color: var(--green);
+  font: 11px var(--mono);
+  letter-spacing: 1.2px;
+  margin: 0 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.eyebrow::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 1px;
+  background: var(--green);
+}
+.masthead h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(32px, 4.6vw, 50px);
+  line-height: 1.38;
+  letter-spacing: -.5px;
+  color: var(--ink);
+  margin: 0 0 18px;
+}
+.subtitle {
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 0 0 22px;
+}
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.byline .hairline {
+  height: 12px;
+  width: 1px;
+  background: var(--rule);
+}
+.byline strong {
+  font-weight: 600;
+  color: var(--body);
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 720px) 160px;
+  column-gap: 44px;
+  justify-content: center;
+  align-items: start;
+  padding-top: 20px;
+}
+.reading-rail {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  width: 160px;
+  position: sticky;
+  top: 32px;
+  padding-top: 4px;
+}
+.rail-label {
+  font: 10px/1.5 var(--mono);
+  letter-spacing: 1.5px;
+  color: var(--quiet);
+  text-transform: uppercase;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+  margin: 0 0 16px;
+}
+.toc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.toc a {
+  font-size: 11.5px;
+  line-height: 1.7;
+  display: flex;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--muted);
+  padding-left: 8px;
+  border-left: 1.5px solid transparent;
+}
+.toc a span {
+  font: 10px/1.9 var(--mono);
+  color: var(--quiet);
+}
+.toc a.active {
+  color: var(--green);
+  border-left-color: var(--green);
+  font-weight: 600;
+}
+.toc a.active span { color: var(--green); }
+.rail-extra {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rail-extra a {
+  font-size: 11px;
+  text-decoration: none;
+  color: var(--muted);
+}
+.rail-extra a:hover { color: var(--green); }
+
+.toc-mobile { display: none; }
+
+.blog {
+  min-width: 0;
+  grid-column: 2;
+  grid-row: 1;
+}
+.blog p {
+  margin: 0 0 22px;
+}
+.blog strong {
+  font-weight: 650;
+  color: var(--ink);
+}
+.blog section.blog-section {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 28px;
+}
+.section-label {
+  display: block;
+  font: 11px/1.5 var(--mono);
+  color: var(--green);
+  letter-spacing: 1.6px;
+  margin-bottom: 10px;
+}
+.blog h2 {
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0 0 22px;
+}
+.blog ol.step-list {
+  margin: 22px 0 26px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.blog ol.step-list li {
+  background: var(--soft);
+  border-left: 2.5px solid var(--green);
+  border-radius: 0 6px 6px 0;
+  padding: 16px 20px;
+}
+.step-title {
+  display: block;
+  font-weight: 650;
+  color: var(--ink);
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+.step-body {
+  display: block;
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: var(--body);
+}
+
+/* Interactive 3D Figure */
+.figure {
+  margin: 30px 0 32px;
+}
+.demo-frame {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fbfcf8;
+}
+.demo-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: #ffffff;
+}
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.demo-btn {
+  appearance: none;
+  border: 1px solid var(--rule);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.demo-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+.demo-btn.is-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+.xray-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.xray-toggle input {
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.demo-stage-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 280px;
+  background: linear-gradient(180deg, #fafcf9 0%, #f1f5f1 100%);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.demo-stage-wrap:active { cursor: grabbing; }
+.demo-stage-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.demo-hint {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  font-size: 11px;
+  color: var(--quiet);
+  background: rgba(255,255,255,0.82);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 2px 8px;
+  pointer-events: none;
+}
+.demo-labels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--rule);
+  background: #ffffff;
+}
+.demo-label-cell {
+  padding: 10px 12px;
+  text-align: center;
+  border-right: 1px solid var(--rule);
+}
+.demo-label-cell:last-child { border-right: 0; }
+.demo-cell-id {
+  display: block;
+  font: 10.5px var(--mono);
+  color: var(--quiet);
+  letter-spacing: .8px;
+}
+.demo-cell-state {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 2px;
+}
+.demo-cell-state.is-open { color: var(--green); }
+.demo-cell-state.is-blocked { color: var(--rust); }
+.demo-status {
+  padding: 11px 16px;
+  border-top: 1px solid var(--rule);
+  background: var(--soft);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--body);
+}
+
+.figure-svg-frame {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fbfcf8;
+  padding: 8px;
+}
+.figure-svg-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.figure figcaption {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 11px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.caption-no {
+  white-space: nowrap;
+  font: 10.5px/1.9 var(--mono);
+  color: var(--green);
+  letter-spacing: .6px;
+}
+.figure figcaption strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.callout-link {
+  margin: 28px 0 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--green);
+  border-radius: 6px;
+  background: var(--soft);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.callout-link p { margin: 0; }
+.callout-link p + p { margin-top: 8px; }
+
+.footer {
+  max-width: 720px;
+  margin: 52px auto 0;
+  padding: 22px 0 40px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.footer a { color: var(--muted); text-decoration: none; }
+.footer a:hover { color: var(--green); }
+
+@media (max-width: 1195px) and (min-width: 1000px) {
+  .page { max-width: 1000px; padding: 0 22px; }
+  .masthead { max-width: 650px; }
+  .main-grid { grid-template-columns: 132px minmax(0, 650px) 132px; column-gap: 20px; }
+  .reading-rail { width: 132px; }
+  .footer { max-width: 650px; }
+}
+@media (max-width: 999px) {
+  .page { max-width: 780px; padding: 0 24px; }
+  .main-grid { display: block; }
+  .reading-rail { display: none; }
+  .toc-mobile {
+    display: block;
+    margin: 22px 0 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc-mobile summary {
+    font-size: 12.5px;
+    padding: 11px 0;
+    cursor: pointer;
+    color: var(--muted);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .toc-mobile summary::after { content: '+'; font-size: 18px; color: var(--green); }
+  .toc-mobile[open] summary::after { content: '−'; }
+  .toc-mobile summary::-webkit-details-marker { display: none; }
+  .toc-mobile nav { display: flex; flex-direction: column; gap: 10px; padding: 2px 0 16px; }
+  .toc-mobile nav a { font-size: 13px; text-decoration: none; color: var(--muted); }
+  .toc-mobile nav a span { display: inline-block; width: 26px; font: 10px var(--mono); color: var(--green); }
+}
+@media (max-width: 600px) {
+  body { font-size: 15.5px; line-height: 1.92; }
+  .site-header { padding: 18px 18px 16px; }
+  .page { padding: 0 18px; }
+  .masthead { padding: 34px 0 20px; }
+  .blog h2 { font-size: 21px; }
+  .demo-stage-wrap { aspect-ratio: 4 / 3; min-height: 240px; }
+  .demo-btn { font-size: 12px; padding: 5px 10px; }
+  .demo-label-cell { padding: 8px 6px; }
+  .demo-cell-state { font-size: 11.5px; }
+}
+</style>
+</head>
+<body>
+<div class="reading-line" aria-hidden="true"><span id="progress-fill"></span></div>
+
+<header class="site-header">
+  <a class="author-mark" href="https://kohsukeide.github.io/blog/">blogs</a>
+  <nav class="tools" aria-label="Related versions">
+    <a href="./" aria-current="page">アドカレ版</a>
+    <a href="../ja.html">全文版 (JA)</a>
+    <a href="../index.html">English</a>
+  </nav>
+</header>
+
+<div class="page">
+  <header class="masthead">
+    <p class="eyebrow">LENS × cvpaper.challenge Advent Calendar 2026 · Day 3</p>
+    <h1>知能は、調べ方を学ぶ</h1>
+    <p class="subtitle">PhD 出願の原稿を書きながら整理した、視覚と行動の話</p>
+    <div class="byline">
+      <strong>井手 皓介（Kohsuke Ide）</strong>
+      <span class="hairline" aria-hidden="true"></span>
+      <span>2026年12月3日</span>
+      <span class="hairline" aria-hidden="true"></span>
+      <span>約4分で読めます</span>
+    </div>
+    <details class="toc-mobile">
+      <summary>目次</summary>
+      <nav aria-label="目次">
+        <a href="#sec-caps"><span>01</span>見た目が同じでも、開け方は違う</a>
+        <a href="#sec-eval"><span>02</span>スコアを測る側から、エージェント自身へ</a>
+        <a href="#sec-loop"><span>03</span>行動が変わると、世界から学べることも変わる</a>
+        <a href="#sec-outro"><span>04</span>おわりに</a>
+      </nav>
+    </details>
+  </header>
+
+  <div class="main-grid">
+    <aside class="reading-rail" aria-label="目次">
+      <div class="rail-label">Contents</div>
+      <nav class="toc">
+        <a href="#sec-caps"><span>01</span>見た目が同じでも、開け方は違う</a>
+        <a href="#sec-eval"><span>02</span>スコアを測る側から、エージェント自身へ</a>
+        <a href="#sec-loop"><span>03</span>行動が変わると、世界から学べることも変わる</a>
+        <a href="#sec-outro"><span>04</span>おわりに</a>
+      </nav>
+      <div class="rail-extra">
+        <a href="../ja.html">全文エッセイを読む ↗</a>
+        <a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">Adventar へ戻る ↗</a>
+      </div>
+    </aside>
+
+    <article class="blog">
+      <div class="intro">
+        <p>こんにちは、早稲田大学 修士2年の井手皓介です。<a href="https://adventar.org/calendars/13184" target="_blank" rel="noopener noreferrer">LENS × cvpaper.challenge Advent Calendar 2026</a> の3日目を担当します。1日目の<a href="https://mickey0226.github.io/lens-advent/" target="_blank" rel="noopener noreferrer">小島さん</a>、2日目の<a href="https://note.com/shumpei_maxwell/n/n22b73f1eceb1" target="_blank" rel="noopener noreferrer">竹崎さん</a>と同じく、視覚若手の会 LENS の運営に関わっています。</p>
+        <p>ちょうど今週、海外 PhD（Fall 2027）の出願締切が続いていて、Statement of Purpose や Research Proposal を何本も書いていました。自分の研究テーマを2〜3ページに圧縮する作業を繰り返すうちに、これまでの研究とこれからやりたいことが、ひとつの問いにまとまりました。</p>
+        <p><strong>「視覚モデルやロボットは、見慣れない物体を前にしたとき、どうやって自分で調べ方を学べるか」</strong>という問いです。</p>
+        <p>以前書いた長いエッセイ<a href="../ja.html">『知能は、調べ方を学ぶ』</a>の内容を、今回のアドベントカレンダー向けに短くまとめ直します。</p>
+      </div>
+
+      <section class="blog-section" id="sec-caps">
+        <span class="section-label">01</span>
+        <h2>見た目が同じでも、開け方は違う</h2>
+        <p>目の前に、見た目がそっくりな円筒の容器が3つ並んでいるとします。どれも同じ白っぽいフタが付いています。</p>
+        <p>ひとつ目は、上に引けば外れる押し込み式のフタです。ふたつ目は、回さないと開かないネジ式です。みっつ目は、側面の小さなツメを押しながら引かないと動かない構造になっています。</p>
+
+        <figure class="figure" id="fig-caps">
+          <div class="demo-frame">
+            <div class="demo-topbar">
+              <div class="demo-actions" role="group" aria-label="試す行動を選ぶ">
+                <button class="demo-btn is-active" type="button" data-action="idle">静止（見るだけ）</button>
+                <button class="demo-btn" type="button" data-action="pull">上に引く</button>
+                <button class="demo-btn" type="button" data-action="twist">ひねる</button>
+                <button class="demo-btn" type="button" data-action="latch">側面を押して引く</button>
+              </div>
+              <label class="xray-toggle">
+                <input type="checkbox" id="xray-check">
+                <span>内部構造を見る</span>
+              </label>
+            </div>
+            <div class="demo-stage-wrap" id="three-stage">
+              <span class="demo-hint">ドラッグで回転 · ダブルクリックで正面</span>
+            </div>
+            <div class="demo-labels">
+              <div class="demo-label-cell">
+                <span class="demo-cell-id">CONTAINER A</span>
+                <span class="demo-cell-state" id="state-a">見た目では未判別</span>
+              </div>
+              <div class="demo-label-cell">
+                <span class="demo-cell-id">CONTAINER B</span>
+                <span class="demo-cell-state" id="state-b">見た目では未判別</span>
+              </div>
+              <div class="demo-label-cell">
+                <span class="demo-cell-id">CONTAINER C</span>
+                <span class="demo-cell-state" id="state-c">見た目では未判別</span>
+              </div>
+            </div>
+            <div class="demo-status" id="demo-status">
+              静止状態では3つとも同じ見た目です。上のボタンを押して、行動によってどの違いが現れるか試してみてください。
+            </div>
+          </div>
+          <figcaption>
+            <span class="caption-no">図 1.</span>
+            <span><strong>受動的な観測では同じでも、試す行動で構造が分かれる。</strong> 静止画だけでは3つの機構を見分けられません。行動を選んで初めて、押し込み式・ネジ式・ツメ付きの差が観測に現れます。</span>
+          </figcaption>
+        </figure>
+
+        <p>最近の 3D 復元モデルや動画予測モデルは、1枚の画像からでも驚くほど自然な形状や動きを予測します。ただ、写真や動画をどれだけ増やしても、外から見えない機構の違いは静止画だけでは決着がつきません。押し込み式だと思って強く引けば、ツメ付きのフタは壊れるか、手元が止まってしまいます。</p>
+        <p>では、ロボットにたくさん触らせてデータを集めれば解決するでしょうか。それも単純ではありません。フタを引いて動かなかったとしても、本当に固定されているのか、指が滑っただけなのか、それとも少し動いたのにカメラの死角に入っていたのかは、その1回の結果だけでは区別できないからです。</p>
+        <p>世界が返してくれるのは「何が起きたか」という結果だけです。その結果から「何が分かったか」を読み取る仕事は、自動的にはついてきません。</p>
+      </section>
+
+      <section class="blog-section" id="sec-eval">
+        <span class="section-label">02</span>
+        <h2>スコアを測る側から、エージェント自身へ</h2>
+        <p>この問題意識は、ここ2年ほどの自分の研究から来ています。</p>
+        <p>最初は 3D の部品同士が噛み合うかどうかを判定するタスクや、局所的な形状を保った 3D-LLM を作っていました（CVPR 2026 Findings）。ところが、モデルを作ってベンチマークを回しているうちに、スコアが高いことと、モデルが本当に幾何や物理を捉えていることは別問題だと気づく場面が増えていきました。</p>
+        <p>そこから評価や診断の研究に軸足を移しました。点群の自己教師あり学習で下流スコアが見落とす中身を調べたり（<a href="https://kohsukeide.github.io/projects/what-scores-miss/" target="_blank" rel="noopener noreferrer">NeurIPS 2026 Spotlight</a>）、ロボットポリシーがわずかな評価条件のズレで崩れる様子を確かめたり、動画予測が正確なモデルでも背後にある行動は曖昧なまま残ることを示したりしてきました。</p>
+        <p>これらの研究で私たちがやっていたのは、人間が診断テストを設計して「モデルの思い込み」を暴く作業です。PhD でやりたいのは、この検証の役割を人間からエージェント自身へ移すことです。</p>
+      </section>
+
+      <section class="blog-section" id="sec-loop">
+        <span class="section-label">03</span>
+        <h2>行動が変わると、世界から学べることも変わる</h2>
+        <p>エージェント自身が調べ方を学ぶには、単にランダムに触るのではなく、次の3つを繋ぐ必要があります。</p>
+
+        <ol class="step-list">
+          <li>
+            <span class="step-title">1. 曖昧さを分布のまま持つ</span>
+            <span class="step-body">触る前の時点で「こう動くはずだ」と1つに決め打ちせず、押し込み式・ネジ式・固定といった複数の 3D 運動の仮説を候補として持っておきます。</span>
+          </li>
+          <li>
+            <span class="step-title">2. 違いが見える行動と視点を選ぶ</span>
+            <span class="step-body">候補同士で予測される動きが一番大きく分かれる行動と、接触箇所が隠れないカメラ視点を選びます。片方の手で容器を押さえながら、もう片方で小さくひねってみるような操作です。</span>
+          </li>
+          <li>
+            <span class="step-title">3. 調べ方そのものを次の物体へ引き継ぐ</span>
+            <span class="step-body">1つの物体で「押さえてひねると回転の遊びが見える」というテストの技能を身につけると、別の見慣れない容器に出会ったときにも、以前は見分けられなかった構造を観測できるようになります。</span>
+          </li>
+        </ol>
+
+        <figure class="figure" id="fig-loop">
+          <div class="figure-svg-frame">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" role="img" aria-label="知識・行動・観測・次の学習を結ぶ循環図">
+              <defs>
+                <marker id="arr-g" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M1 1 L7 4 L1 7" fill="none" stroke="#256b62" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+                <marker id="arr-r" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M1 1 L7 4 L1 7" fill="none" stroke="#a94e36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+              </defs>
+              <rect width="760" height="310" fill="#fbfcf8"/>
+              <!-- Top Left -->
+              <rect x="34" y="26" width="286" height="96" rx="10" fill="#ffffff" stroke="#d5ddd6"/>
+              <text x="56" y="60" font-family="sans-serif" font-size="16" font-weight="650" fill="#256b62">1. 知っていること</text>
+              <text x="56" y="88" font-family="sans-serif" font-size="13" fill="#64756e">残っている曖昧さを複数の仮説で持つ</text>
+              <!-- Top Right -->
+              <rect x="440" y="26" width="286" height="96" rx="10" fill="#ffffff" stroke="#d5ddd6"/>
+              <text x="462" y="60" font-family="sans-serif" font-size="16" font-weight="650" fill="#256b62">2. できること（テスト技能）</text>
+              <text x="462" y="88" font-family="sans-serif" font-size="13" fill="#64756e">押さえる・ひねる・見える位置へ動く</text>
+              <!-- Bottom Right -->
+              <rect x="440" y="188" width="286" height="96" rx="10" fill="#ffffff" stroke="#d5ddd6"/>
+              <text x="462" y="222" font-family="sans-serif" font-size="16" font-weight="650" fill="#256b62">3. 届く証拠</text>
+              <text x="462" y="250" font-family="sans-serif" font-size="13" fill="#64756e">仮説の違いが観測に現れる</text>
+              <!-- Bottom Left -->
+              <rect x="34" y="188" width="286" height="96" rx="10" fill="#ffffff" stroke="#d5ddd6"/>
+              <text x="56" y="222" font-family="sans-serif" font-size="16" font-weight="650" fill="#a94e36">4. 次に学べること</text>
+              <text x="56" y="250" font-family="sans-serif" font-size="13" fill="#64756e">調べ方ごと別の物体へ引き継ぐ</text>
+
+              <!-- Arrows -->
+              <path d="M328 74 H430" fill="none" stroke="#256b62" stroke-width="2" marker-end="url(#arr-g)"/>
+              <path d="M583 130 V178" fill="none" stroke="#256b62" stroke-width="2" marker-end="url(#arr-g)"/>
+              <path d="M432 236 H330" fill="none" stroke="#a94e36" stroke-width="2" marker-end="url(#arr-r)"/>
+              <path d="M177 180 V132" fill="none" stroke="#a94e36" stroke-width="2" marker-end="url(#arr-r)"/>
+            </svg>
+          </div>
+          <figcaption>
+            <span class="caption-no">図 2.</span>
+            <span><strong>技能が、証拠への新しい経路を開く。</strong> 新しい操作ができるようになると、作業の幅だけでなく、世界から得られる教師信号の範囲も広がります。</span>
+          </figcaption>
+        </figure>
+
+        <p>運動技能が上達すると、できる作業が増えるだけではありません。世界からどんな証拠を引き出せるかも変わります。知識が行動を可能にし、行動が新しい観測を開き、その観測が次の知識を更新する。この循環が回るようになると、学習は「与えられたデータセットを当てにいく作業」から「自分で良い教師信号を取りにいく作業」へ変わっていきます。</p>
+      </section>
+
+      <section class="blog-section" id="sec-outro">
+        <span class="section-label">04</span>
+        <h2>おわりに</h2>
+        <div class="callout-link">
+          <p>今回はかなり圧縮して書きましたが、プラグマティズムや世界モデルの役割、探索と学習の境界まで掘り下げた全文は<a href="../ja.html">『知能は、調べ方を学ぶ』</a>に置いています。</p>
+          <p>英語版の <a href="../index.html"><em>Intelligence Learns How to Find Out</em></a> もあるので、興味があれば覗いてみてください。</p>
+        </div>
+        <p>LENS のコミュニティでも、3D 復元や動画生成、ロボティクス、評価手法など近い関心を持つ人がどんどん増えています。もし「受動的な学習の先」や「インタラクションを通じた表現学習」に興味がある方がいれば、Slack や X で気軽に話しかけてもらえると嬉しいです。</p>
+        <p>明日のアドベントカレンダーもお楽しみに！</p>
+      </section>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <span>Kohsuke Ide · LENS × cvpaper.challenge Advent Calendar 2026</span>
+    <span>
+      <a href="../ja.html">全文版 (JA)</a> ·
+      <a href="../index.html">English</a> ·
+      <a href="https://kohsukeide.github.io/">Home</a>
+    </span>
+  </footer>
+</div>
+
+<script>
+// Reading progress bar & active TOC highlight
+(function() {
+  const fill = document.getElementById('progress-fill');
+  const links = Array.from(document.querySelectorAll('.reading-rail .toc a'));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    if (fill && h > 0) {
+      fill.style.width = Math.min(100, Math.max(0, (window.scrollY / h) * 100)) + '%';
+    }
+    let current = sections[0];
+    for (const s of sections) {
+      if (s.getBoundingClientRect().top <= 140) current = s;
+    }
+    links.forEach(a => {
+      a.classList.toggle('active', current && a.getAttribute('href') === '#' + current.id);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'https://esm.sh/three@0.170.0';
+
+const stage = document.getElementById('three-stage');
+if (stage) {
+  const statusEl = document.getElementById('demo-status');
+  const stateA = document.getElementById('state-a');
+  const stateB = document.getElementById('state-b');
+  const stateC = document.getElementById('state-c');
+  const xrayCheck = document.getElementById('xray-check');
+  const buttons = Array.from(document.querySelectorAll('.demo-btn'));
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (e) {
+    stage.innerHTML = '<div style="padding:36px;text-align:center;color:#64756e;font-size:13px;">WebGL が利用できない環境のため、3D デモを表示できませんでした。</div>';
+  }
+
+  if (renderer) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 50);
+    let camYaw = 0;
+    let camPitch = 0.28;
+    const camDist = 7.4;
+
+    function updateCamera() {
+      camera.position.set(
+        Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+        Math.sin(camPitch) * camDist + 0.65,
+        Math.cos(camYaw) * Math.cos(camPitch) * camDist
+      );
+      camera.lookAt(0, 0.45, 0);
+    }
+    updateCamera();
+
+    // Studio lights
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xdce5df, 1.15);
+    scene.add(hemi);
+
+    const key = new THREE.DirectionalLight(0xffffff, 1.35);
+    key.position.set(4.5, 7.5, 5.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 20;
+    const d = 4.2;
+    key.shadow.camera.left = -d;
+    key.shadow.camera.right = d;
+    key.shadow.camera.top = d;
+    key.shadow.camera.bottom = -d;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const rim = new THREE.DirectionalLight(0xe6f2ee, 0.55);
+    rim.position.set(-5, 4, -4);
+    scene.add(rim);
+
+    // Subtle ground plane catching soft shadows
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.ShadowMaterial({ opacity: 0.12 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.78;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Shared materials (matte ceramic + muted green trim + terracotta mechanism)
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: 0xf4f6f3,
+      roughness: 0.52,
+      metalness: 0.04,
+      transparent: false,
+      opacity: 1
+    });
+    const capMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.36,
+      metalness: 0.06,
+      transparent: false,
+      opacity: 1
+    });
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: 0x256b62,
+      roughness: 0.45,
+      metalness: 0.1
+    });
+    const innerGreenMat = new THREE.MeshStandardMaterial({
+      color: 0x256b62,
+      roughness: 0.4,
+      metalness: 0.15
+    });
+    const innerRustMat = new THREE.MeshStandardMaterial({
+      color: 0xa94e36,
+      roughness: 0.42,
+      metalness: 0.15
+    });
+    const darkInteriorMat = new THREE.MeshStandardMaterial({
+      color: 0xd5ded8,
+      roughness: 0.7,
+      metalness: 0.02
+    });
+
+    function createContainer(xPos, kind) {
+      const root = new THREE.Group();
+      root.position.set(xPos, 0, 0);
+
+      // Outer body
+      const bodyGeo = new THREE.CylinderGeometry(0.62, 0.62, 1.56, 48);
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.castShadow = true;
+      body.receiveShadow = true;
+      root.add(body);
+
+      // Subtle inner neck (visible when cap lifts or X-ray is on)
+      const neck = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.50, 0.50, 0.32, 40),
+        darkInteriorMat
+      );
+      neck.position.y = 0.88;
+      root.add(neck);
+
+      // Mechanism visuals inside the neck
+      const mechGroup = new THREE.Group();
+      if (kind === 'press') {
+        // Friction O-ring
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.505, 0.028, 12, 48),
+          innerGreenMat
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 0.88;
+        mechGroup.add(ring);
+      } else if (kind === 'screw') {
+        // Helical screw thread
+        const pts = [];
+        const turns = 2.6;
+        const steps = 90;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const ang = t * Math.PI * 2 * turns;
+          const y = 0.74 + t * 0.28;
+          pts.push(new THREE.Vector3(Math.cos(ang) * 0.515, y, Math.sin(ang) * 0.515));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const thread = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 96, 0.02, 8, false),
+          innerGreenMat
+        );
+        mechGroup.add(thread);
+      } else if (kind === 'latch') {
+        // Hidden side latch pin + catch
+        const pin = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.14, 0.22),
+          innerRustMat
+        );
+        pin.position.set(0.54, 0.88, 0);
+        pin.name = 'latchPin';
+        mechGroup.add(pin);
+
+        const bar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.03, 0.03, 0.38, 12),
+          innerRustMat
+        );
+        bar.rotation.z = Math.PI / 2;
+        bar.position.set(0.36, 0.88, 0);
+        mechGroup.add(bar);
+      }
+      root.add(mechGroup);
+
+      // Cap assembly
+      const capGroup = new THREE.Group();
+      capGroup.position.y = 0.94;
+
+      const capMain = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.635, 0.635, 0.42, 48),
+        capMat
+      );
+      capMain.castShadow = true;
+      capMain.receiveShadow = true;
+      capGroup.add(capMain);
+
+      // Clean bevelled trim ring around cap seam
+      const seam = new THREE.Mesh(
+        new THREE.TorusGeometry(0.636, 0.012, 10, 48),
+        trimMat
+      );
+      seam.rotation.x = Math.PI / 2;
+      seam.position.y = -0.19;
+      capGroup.add(seam);
+
+      // Subtle notch on top rim so rotation is readable
+      const topDot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035, 0.035, 0.02, 16),
+        trimMat
+      );
+      topDot.position.set(0, 0.215, 0.44);
+      capGroup.add(topDot);
+
+      root.add(capGroup);
+      scene.add(root);
+      return { root, capGroup, mechGroup, kind };
+    }
+
+    const containers = [
+      createContainer(-2.15, 'press'),
+      createContainer(0, 'screw'),
+      createContainer(2.15, 'latch')
+    ];
+
+    let currentAction = 'idle';
+    let actionStart = performance.now();
+
+    function setStateText(el, text, cls) {
+      el.textContent = text;
+      el.className = 'demo-cell-state' + (cls ? ' ' + cls : '');
+    }
+
+    const actionMeta = {
+      idle: {
+        a: ['見た目では未判別', ''],
+        b: ['見た目では未判別', ''],
+        c: ['見た目では未判別', ''],
+        status: '静止状態では3つとも同じ見た目です。上のボタンを押して、行動によってどの違いが現れるか試してみてください。'
+      },
+      pull: {
+        a: ['開いた（押し込み式）', 'is-open'],
+        b: ['動かない（抵抗）', 'is-blocked'],
+        c: ['動かない（抵抗）', 'is-blocked'],
+        status: '「上に引く」と A だけ外れます。B と C はどちらも動かないため、この1回の結果だけでは B と C の違いはまだ区別できません。'
+      },
+      twist: {
+        a: ['空回りするだけ', ''],
+        b: ['回転して開いた（ネジ式）', 'is-open'],
+        c: ['ツメが干渉して止まる', 'is-blocked'],
+        status: '「ひねる」と B だけが螺旋状に持ち上がって開きます。A は空回りし、C は引っかかりで止まります。'
+      },
+      latch: {
+        a: ['開いた（押し込み式）', 'is-open'],
+        b: ['動かない（ネジ式）', 'is-blocked'],
+        c: ['ロック解除して開いた（ツメ付き）', 'is-open'],
+        status: '「側面を押して引く」と、C の隠しツメが外れて開きます。どの行動を選ぶかで、見える物理構造が変わります。'
+      }
+    };
+
+    function applyAction(act) {
+      currentAction = act;
+      actionStart = performance.now();
+      buttons.forEach(b => b.classList.toggle('is-active', b.dataset.action === act));
+      const m = actionMeta[act];
+      setStateText(stateA, m.a[0], m.a[1]);
+      setStateText(stateB, m.b[0], m.b[1]);
+      setStateText(stateC, m.c[0], m.c[1]);
+      statusEl.textContent = m.status;
+    }
+
+    buttons.forEach(b => b.addEventListener('click', () => applyAction(b.dataset.action)));
+
+    xrayCheck.addEventListener('change', () => {
+      const on = xrayCheck.checked;
+      bodyMat.transparent = on;
+      bodyMat.opacity = on ? 0.34 : 1.0;
+      bodyMat.depthWrite = !on;
+      capMat.transparent = on;
+      capMat.opacity = on ? 0.38 : 1.0;
+      capMat.depthWrite = !on;
+      bodyMat.needsUpdate = true;
+      capMat.needsUpdate = true;
+    });
+
+    // Pointer drag orbit
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      camYaw -= dx * 0.008;
+      camPitch = Math.max(0.05, Math.min(1.05, camPitch + dy * 0.006));
+      updateCamera();
+    });
+    stage.addEventListener('pointerup', () => { dragging = false; });
+    stage.addEventListener('pointercancel', () => { dragging = false; });
+    stage.addEventListener('dblclick', () => {
+      camYaw = 0;
+      camPitch = 0.28;
+      updateCamera();
+    });
+
+    function resize() {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / rect.height;
+      camera.updateProjectionMatrix();
+    }
+    const ro = new ResizeObserver(resize);
+    ro.observe(stage);
+    resize();
+
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const elapsed = (now - actionStart) / 1000;
+      const t = Math.min(1, elapsed / 0.85);
+      const e = easeOutCubic(t);
+
+      // Reset transforms smoothly
+      containers.forEach((c) => {
+        let targetY = 0.94;
+        let targetRotY = 0;
+        let shake = 0;
+
+        if (currentAction === 'pull') {
+          if (c.kind === 'press') {
+            targetY = 0.94 + 0.72 * e;
+          } else {
+            // Brief resistance pull then snap back
+            const pulse = elapsed < 0.55 ? Math.sin(elapsed * 28) * 0.015 * (1 - elapsed / 0.55) : 0;
+            targetY = 0.94 + (elapsed < 0.35 ? 0.04 * Math.sin((elapsed / 0.35) * Math.PI) : 0);
+            shake = pulse;
+          }
+        } else if (currentAction === 'twist') {
+          if (c.kind === 'press') {
+            targetRotY = Math.PI * 1.4 * e;
+          } else if (c.kind === 'screw') {
+            targetRotY = Math.PI * 2.5 * e;
+            targetY = 0.94 + 0.72 * e;
+          } else {
+            const pulse = elapsed < 0.5 ? Math.sin(elapsed * 32) * 0.05 * (1 - elapsed / 0.5) : 0;
+            targetRotY = pulse;
+          }
+        } else if (currentAction === 'latch') {
+          if (c.kind === 'press') {
+            targetY = 0.94 + 0.72 * e;
+          } else if (c.kind === 'screw') {
+            const pulse = elapsed < 0.5 ? Math.sin(elapsed * 28) * 0.015 * (1 - elapsed / 0.5) : 0;
+            shake = pulse;
+          } else if (c.kind === 'latch') {
+            const pin = c.mechGroup.getObjectByName('latchPin');
+            const pressPhase = Math.min(1, elapsed / 0.25);
+            const liftPhase = Math.max(0, Math.min(1, (elapsed - 0.22) / 0.65));
+            if (pin) pin.position.x = 0.54 - 0.14 * easeOutCubic(pressPhase);
+            targetY = 0.94 + 0.72 * easeOutCubic(liftPhase);
+          }
+        }
+
+        if (c.kind === 'latch' && currentAction !== 'latch') {
+          const pin = c.mechGroup.getObjectByName('latchPin');
+          if (pin) pin.position.x += (0.54 - pin.position.x) * 0.18;
+        }
+
+        c.capGroup.position.y += (targetY - c.capGroup.position.y) * 0.22;
+        c.capGroup.position.x = shake;
+        c.capGroup.rotation.y += (targetRotY - c.capGroup.rotation.y) * 0.2;
+      });
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  }
+}
+</script>
+</body>
+</html>
