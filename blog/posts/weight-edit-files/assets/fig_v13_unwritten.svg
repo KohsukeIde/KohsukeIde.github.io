@@ -66,7 +66,7 @@
   <text class="lbl" x="940" y="193" text-anchor="end">+0.9</text>
 
   <text class="var" x="472" y="218">blue rows: answer words, the entries Figures S8 and S9 remove or keep</text>
-  <text class="var" x="472" y="234">(144 language and country strings; 1% of this file's signal)</text>
+  <text class="var" x="472" y="234">(131 language and country strings; 1% of this file's signal)</text>
 
   <line x1="20" y1="250" x2="940" y2="250" stroke="#E4E7EC" stroke-width="1.2"/>
   <text class="var" x="20" y="264">Exact stored values: strict-text rule file, the first position after "Alain Delon is the".</text>
