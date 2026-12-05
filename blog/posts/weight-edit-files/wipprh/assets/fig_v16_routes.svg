@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" width="1600" height="760" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<defs>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0e9972"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2a78d6"/></marker>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2d333b"/></marker>
+</defs>
+<style>
+    .name{font-size:26px;font-weight:700;fill:#1f2328;}
+    .lvl{font-size:29px;font-weight:700;fill:#1f2328;}
+    .sub{font-size:23px;fill:#59636e;}
+    .note{font-size:25px;font-weight:700;fill:#1f2328;}
+    .route{font-size:30px;font-weight:700;}
+    .teal{fill:#0a6b50;} .blue{fill:#1d5ca8;}
+    .mono{font-family:Menlo, 'SF Mono', Consolas, monospace;}
+    .ctx{font-size:19px;fill:#8a93a0;}
+    .minus{font-size:25px;font-weight:700;fill:#cf222e;}
+    .plus{font-size:25px;font-weight:700;fill:#1a7f37;}
+    </style>
+<rect width="1600" height="760" fill="#ffffff"/>
+<line x1="40" y1="262" x2="1570" y2="262" stroke="#eef1f4" stroke-width="2"/>
+<line x1="40" y1="500" x2="1570" y2="500" stroke="#eef1f4" stroke-width="2"/>
+<text x="40" y="150" class="lvl">next token</text><text x="40" y="184" class="sub">shared by every model</text>
+<text x="40" y="368" class="lvl">hidden states</text><text x="40" y="402" class="sub">shared up to a rotation</text>
+<text x="40" y="604" class="lvl">weights</text><text x="40" y="638" class="sub">shared by no model</text>
+<text x="512" y="42" text-anchor="middle" class="name">a small model, edited</text>
+<text x="1305" y="42" text-anchor="middle" class="name">a bigger model, edited two ways</text>
+<rect x="352" y="62" width="320" height="666" rx="18" fill="#fff" stroke="#4b5360" stroke-width="2.5"/>
+<line x1="352" y1="262" x2="672" y2="262" stroke="#dde2e7" stroke-width="2"/>
+<line x1="352" y1="500" x2="672" y2="500" stroke="#dde2e7" stroke-width="2"/>
+<text x="512" y="98" text-anchor="middle" class="mono ctx">after "Okay, I'm ready."</text>
+<rect x="387" y="116" width="250" height="44" rx="6" fill="#ffebe9"/><text x="405" y="147" class="mono minus">−  Wait</text><rect x="387" y="168" width="250" height="44" rx="6" fill="#dafbe1"/><text x="405" y="199" class="mono plus">+  Final</text>
+<g transform="translate(512,372) rotate(0)"><line x1="-84" y1="0" x2="84" y2="0" stroke="#c9cfd6" stroke-width="2"/><line x1="0" y1="-84" x2="0" y2="84" stroke="#c9cfd6" stroke-width="2"/></g>
+<line x1="460" y1="414" x2="564" y2="330" stroke="#2d333b" stroke-width="6" stroke-linecap="round" marker-end="url(#ah-ink)"/>
+<text x="512" y="484" text-anchor="middle" class="sub">the change it makes</text>
+<g transform="translate(431,534)"><rect x="0" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="21" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="42" y="0" width="15" height="15" rx="2" fill="#2d333b"/>
+<rect x="63" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="84" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="105" y="0" width="15" height="15" rx="2" fill="#2d333b"/>
+<rect x="126" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="147" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="0" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="21" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="42" y="21" width="15" height="15" rx="2" fill="#2d333b"/>
+<rect x="63" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="84" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="105" y="21" width="15" height="15" rx="2" fill="#2d333b"/>
+<rect x="126" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="147" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="0" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="21" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="42" y="42" width="15" height="15" rx="2" fill="#2d333b"/>
+<rect x="63" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="84" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="105" y="42" width="15" height="15" rx="2" fill="#2d333b"/>
+<rect x="126" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="147" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="0" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="21" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="42" y="63" width="15" height="15" rx="2" fill="#2d333b"/>
+<rect x="63" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="84" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="105" y="63" width="15" height="15" rx="2" fill="#2d333b"/>
+<rect x="126" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="147" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="0" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="21" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="42" y="84" width="15" height="15" rx="2" fill="#2d333b"/>
+<rect x="63" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="84" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="105" y="84" width="15" height="15" rx="2" fill="#2d333b"/>
+<rect x="126" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="147" y="84" width="15" height="15" rx="2" fill="#dde2e7"/></g>
+<text x="512" y="702" text-anchor="middle" class="sub">the edit</text>
+<text x="856" y="100" text-anchor="middle" class="route blue">next-token diff</text>
+<line x1="686" y1="172" x2="804" y2="172" stroke="#2a78d6" stroke-width="4.5" stroke-linecap="round"/>
+<g transform="translate(816,120)"><path d="M0 6 a6 6 0 0 1 6 -6 h50 l24 24 v70 a6 6 0 0 1 -6 6 h-68 a6 6 0 0 1 -6 -6 z" fill="#e8f1fc" stroke="#2a78d6" stroke-width="3" stroke-linejoin="round"/><path d="M56 0 v18 a6 6 0 0 0 6 6 h18" fill="none" stroke="#2a78d6" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="40" width="44" height="9" rx="3" fill="#cf222e"/><rect x="12" y="58" width="56" height="9" rx="3" fill="#1a7f37"/><rect x="12" y="76" width="36" height="9" rx="3" fill="#8fb9ea"/></g>
+<line x1="908" y1="172" x2="1024" y2="172" stroke="#2a78d6" stroke-width="4.5" stroke-linecap="round" marker-end="url(#ah-blue)"/>
+<text x="744" y="208" text-anchor="middle" class="sub">record</text>
+<text x="968" y="208" text-anchor="middle" class="sub">train</text>
+<text x="856" y="312" text-anchor="middle" class="route teal">rotation edit</text>
+<line x1="686" y1="388" x2="804" y2="388" stroke="#0e9972" stroke-width="4.5" stroke-linecap="round"/>
+<g transform="translate(856,388)"><path d="M 27.6 -19.3 A 34 34 0 1 0 33.5 5.9" fill="none" stroke="#0e9972" stroke-width="5.5" stroke-linecap="round"/><path d="M 14 -24 L 30 -16 L 33 -34 z" fill="#0e9972"/></g>
+<line x1="908" y1="388" x2="1024" y2="388" stroke="#0e9972" stroke-width="4.5" stroke-linecap="round" marker-end="url(#ah-teal)"/>
+<text x="744" y="424" text-anchor="middle" class="sub">rotate</text>
+<text x="968" y="424" text-anchor="middle" class="sub">write</text>
+<text x="856" y="484" text-anchor="middle" class="sub">no training</text>
+<line x1="690" y1="604" x2="1022" y2="604" stroke="#c9cfd6" stroke-width="3" stroke-dasharray="3 10" stroke-linecap="round"/>
+<rect x="832" y="580" width="48" height="48" fill="#fff"/>
+<path d="M841 589 l30 30 M871 589 l-30 30" stroke="#8a93a0" stroke-width="4.5" stroke-linecap="round"/>
+<text x="856" y="662" text-anchor="middle" class="sub">cannot move</text>
+<rect x="1040" y="62" width="530" height="666" rx="18" fill="#fff" stroke="#4b5360" stroke-width="2.5"/>
+<line x1="1040" y1="262" x2="1570" y2="262" stroke="#dde2e7" stroke-width="2"/>
+<line x1="1040" y1="500" x2="1570" y2="500" stroke="#dde2e7" stroke-width="2"/>
+<line x1="1305" y1="262" x2="1305" y2="728" stroke="#dde2e7" stroke-width="2"/>
+<rect x="1180" y="88" width="250" height="44" rx="6" fill="#ffebe9"/><text x="1198" y="119" class="mono minus">−  Wait</text><rect x="1180" y="140" width="250" height="44" rx="6" fill="#dafbe1"/><text x="1198" y="171" class="mono plus">+  Final</text>
+<text x="1305" y="240" text-anchor="middle" class="note">similar changes at the next token</text>
+<text x="1172" y="300" text-anchor="middle" class="sub teal" font-weight="700">rotation edit</text>
+<text x="1437" y="300" text-anchor="middle" class="sub blue" font-weight="700">trained on the diff</text>
+<g transform="translate(1172,390) rotate(-35)"><line x1="-84" y1="0" x2="84" y2="0" stroke="#c9cfd6" stroke-width="2"/><line x1="0" y1="-84" x2="0" y2="84" stroke="#c9cfd6" stroke-width="2"/></g>
+<line x1="1154" y1="451" x2="1190" y2="329" stroke="#0e9972" stroke-width="6" stroke-linecap="round" marker-end="url(#ah-teal)"/>
+<g transform="translate(1437,390) rotate(-35)"><line x1="-84" y1="0" x2="84" y2="0" stroke="#c9cfd6" stroke-width="2"/><line x1="0" y1="-84" x2="0" y2="84" stroke="#c9cfd6" stroke-width="2"/></g>
+<line x1="1373" y1="394" x2="1501" y2="386" stroke="#2a78d6" stroke-width="6" stroke-linecap="round" marker-end="url(#ah-blue)"/>
+<rect x="1145" y="456" width="320" height="34" rx="17" fill="#fff"/>
+<text x="1305" y="482" text-anchor="middle" class="note">different changes inside</text>
+<g transform="translate(1070,534)"><rect x="0" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="21" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="42" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="63" y="0" width="15" height="15" rx="2" fill="#0e9972"/>
+<rect x="84" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="105" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="126" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="147" y="0" width="15" height="15" rx="2" fill="#0e9972"/>
+<rect x="168" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="189" y="0" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="0" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="21" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="42" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="63" y="21" width="15" height="15" rx="2" fill="#0e9972"/>
+<rect x="84" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="105" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="126" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="147" y="21" width="15" height="15" rx="2" fill="#0e9972"/>
+<rect x="168" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="189" y="21" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="0" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="21" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="42" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="63" y="42" width="15" height="15" rx="2" fill="#0e9972"/>
+<rect x="84" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="105" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="126" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="147" y="42" width="15" height="15" rx="2" fill="#0e9972"/>
+<rect x="168" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="189" y="42" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="0" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="21" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="42" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="63" y="63" width="15" height="15" rx="2" fill="#0e9972"/>
+<rect x="84" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="105" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="126" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="147" y="63" width="15" height="15" rx="2" fill="#0e9972"/>
+<rect x="168" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="189" y="63" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="0" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="21" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="42" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="63" y="84" width="15" height="15" rx="2" fill="#0e9972"/>
+<rect x="84" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="105" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="126" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="147" y="84" width="15" height="15" rx="2" fill="#0e9972"/>
+<rect x="168" y="84" width="15" height="15" rx="2" fill="#dde2e7"/>
+<rect x="189" y="84" width="15" height="15" rx="2" fill="#dde2e7"/></g>
+<text x="1172" y="702" text-anchor="middle" class="sub">a few matrices, solved</text>
+<g transform="translate(1335,534)"><rect x="0" y="0" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="21" y="0" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="42" y="0" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="63" y="0" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="84" y="0" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="105" y="0" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="126" y="0" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="147" y="0" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="168" y="0" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="189" y="0" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="0" y="21" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="21" y="21" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="42" y="21" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="63" y="21" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="84" y="21" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="105" y="21" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="126" y="21" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="147" y="21" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="168" y="21" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="189" y="21" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="0" y="42" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="21" y="42" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="42" y="42" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="63" y="42" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="84" y="42" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="105" y="42" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="126" y="42" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="147" y="42" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="168" y="42" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="189" y="42" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="0" y="63" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="21" y="63" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="42" y="63" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="63" y="63" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="84" y="63" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="105" y="63" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="126" y="63" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="147" y="63" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="168" y="63" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="189" y="63" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="0" y="84" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="21" y="84" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="42" y="84" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="63" y="84" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="84" y="84" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="105" y="84" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="126" y="84" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="147" y="84" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="168" y="84" width="15" height="15" rx="2" fill="#8fb9ea"/>
+<rect x="189" y="84" width="15" height="15" rx="2" fill="#8fb9ea"/></g>
+<text x="1437" y="702" text-anchor="middle" class="sub">all weights, trained</text>
+</svg>
