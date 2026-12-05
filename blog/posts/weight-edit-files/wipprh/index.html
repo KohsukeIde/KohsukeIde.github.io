@@ -703,7 +703,7 @@
 <p>Neither 0.8B is needed during training or after.</p>
 <p>Printed without any model, the file says to stop re-checking. <code>Wait</code> gives way to <code>Final</code>, <code>Okay</code> to <code>&lt;/think&gt;</code>, and <code>check</code> to <code>ensure</code>. None of the text was chosen with the repair in mind, and the repaired model wrote none of it. It is three million positions drawn at random from the original 0.8B's chat answers, its short descriptions of people and other subjects, and Wikipedia.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">Inside the file, and two common questions</span><span class="dd-hint">What a position stores, the training settings, thinking budgets and the presence penalty</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">Inside the file, and two common questions</span><span class="dd-hint">What a position stores, the training settings, why no map is needed, thinking budgets and the presence penalty</span></summary>
 <div class="dd-body">
 <b><u>Q: What does the file store at each position?</u></b>
 <p><strong>A:</strong> It keeps the union of the two models' top 20 next tokens (at most 40), both log-probabilities, and the log-mass each model puts on all other tokens. The tokens it does not list are scaled by one factor stored for the position, so they keep their relative odds. A stored change of +5 means about 150 times as likely, not five points more. Where the file stores no change, the target is the recipient's own prediction, which tells it to stay where it is. The file names no weight, column or layer.</p>
@@ -711,6 +711,8 @@
 <p><strong>A:</strong> About a gigabyte as stored. Its text is 2,106 sequences (3.0 million positions).</p>
 <b><u>Q: How is a recipient trained on it?</u></b>
 <p><strong>A:</strong> All parameters train, for 300 steps of 32,768 positions, at a learning rate set by the recipient's width, <d-math>\eta = 10^{-5}\,(1024/d_{\text{hidden}})^{1/2}</d-math>.</p>
+<b><u>Q: Why does the file need no map between the two models?</u></b>
+<p><strong>A:</strong> Because its coordinates are tokens, which every language model has. A model's log-probability of a token is the dot product of its normalised last hidden state with that token's output vector, minus a term shared by all tokens. A diff records how the edit changes these dot products, token by token. <a href="https://arxiv.org/abs/2209.15430">Relative representations</a> (Moschella et al., 2023) describe each hidden state by its similarities to anchors that have counterparts in the other model, and so compare two models without fitting a map. The tokens' output vectors are such anchors. Models of one family share them outright, and models with other tokenizers are matched through the text the tokens spell. The token bias of a rotation edit is the part of a diff that is the same in every context, and it is written into the bigger model's output matrix without training. The rest of the diff depends on the context. For it we have no closed-form way back into the weights yet, so the recipient learns it from the file, or a rotation carries it through the hidden states.</p>
 <b><u>Q: Why not just cap the thinking?</u></b>
 <p><strong>A:</strong> Because at 2B a cap does not do what the file does. Qwen's own thinking budget moves the loop from the thinking into the answer (123 of 330 forced answers run to the cap again, without the presence penalty), and with the penalty the file stays 6.5 points above a 16k budget. From 4B up, an 8k budget comes close to the file's accuracy (without the presence penalty).</p>
 <b><u>Q: Isn't this just a presence penalty?</u></b>
@@ -1383,4 +1385,4 @@
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip32 &middot; 2026-12-05 23:10 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip33 &middot; 2026-12-05 23:25 JST</div>
