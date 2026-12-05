@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Adding back the pair-free map's error lowers every reader · Pair-Free Alignment</title>
+<meta name="description" content="Adding the pair-free error back (a = -0.5) lowers even the true-pair reader to 81.1 / 80.7 from 85.1 / 83.9 at a = 0; every reader peaks between a = 0 and 1 (true-pair reader at a = 0.25 to 0.5, 86.3 / 85.1; borrowed-caption at a = 1.0, 83.4 / 83.4; text plus offset noise at a = 0.75, 78.9 / 79.6).">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="name" href="../index.html">Pair-Free Alignment</a><nav><a href="../index.html">Results map</a><a href="../timeline.html">Timeline</a><a href="../narrowed.html">Narrowed and withdrawn</a><a href="../terms.html">Terms</a><a href="../updates.html">Updates</a></nav></div></header>
+<main><div class="wrap">
+<p class="kicker"><a href="../index.html#III-llm">Language models</a></p>
+<h1 class="page">Adding back the pair-free map's error lowers every reader</h1>
+<div class="meta"><span class="chip negative">negative</span><span class="chip stage">stage 3</span><span>2026-11-26 to 2026-11-26</span></div>
+<p><i>Can the error of the pair-free map be turned into something useful by extrapolating past it?</i></p>
+<p>Maps between the DINOv2-B pair-free map (a = 0) and the true-pair map (a = 1) are interpolated and extrapolated (a &lt; 0 adds the pair-free error back) and read by saved readers (true-pair, borrowed-caption, text plus offset noise) on COCO captioning (CIDEr-D).</p>
+<p class="claim negative"><span class="t">Adding the pair-free error back (a = -0.5) lowers even the true-pair reader to 81.1 / 80.7 from 85.1 / 83.9 at a = 0. Every reader peaks between a = 0 and 1 (true-pair reader at a = 0.25 to 0.5, 86.3 / 85.1; borrowed-caption at a = 1.0, 83.4 / 83.4; text plus offset noise at a = 0.75, 78.9 / 79.6).</span><span class="note"><span class="chip negative">negative</span> <span class="lab">Compared with</span> a = 0 (pair-free map). · <span class="lab">Conditions</span> Both seeds agree. DINOv2-B only. · <span class="lab">Records</span> (429)</span></p>
+<div class="tablewrap"><p class="tablecap"><b>Table 1.</b> Interpolating and extrapolating between the DINOv2-B pair-free map (a = 0) and the true-pair map (a = 1). CIDEr-D of the saved true-pair reader, two seeds (block (429)).</p><table class="bk"><thead><tr><th class="">Map position a</th><th class="n">True-pair reader, seed 0</th><th class="n">True-pair reader, seed 1</th></tr></thead><tbody><tr><td class="">a = -0.5 (pair-free error added back)</td><td class="n">81.1</td><td class="n">80.7</td></tr><tr><td class="">a = 0 (pair-free map)</td><td class="n">85.1</td><td class="n">83.9</td></tr><tr><td class="">a = 0.25 to 0.5 (peak)</td><td class="n">86.3</td><td class="n">85.1</td></tr></tbody></table></div>
+<div class="qa-block"><details class="qa"><summary>Q: What do the terms on this page mean?</summary><div class="a"><p><b>A:</b> In order of use:</p><ul><li><b>pair-free map</b> A linear map from a frozen image encoder's feature space to a frozen sentence-embedding space (Qwen3-Embedding-8B unless noted), found without any image-caption pairs.</li><li><b>error inversion</b> The proposal that the pair-free map's deviation from the true-pair map could be exploited by moving further in the opposite direction.</li></ul></div></details></div>
+<div class="pager"><a href="S3-paradigm3-jit-skills.html">&larr; Counting dense-reader blobs never beats always answering "one"</a><a class="r" href="S1-typographic-robustness.html">Written-text attacks fool pair-trained vision towers, not maps from self-supervised features &rarr;</a></div>
+</div></main>
+<footer class="site"><div class="wrap">Kohsuke Ide · last updated 2026-12-06 · numbers are copied from the
+project's result records; each page lists the records it uses.</div></footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Vision encoders meet language through their agreement, not their unique parts · Pair-Free Alignment</title>
+<meta name="description" content="The agreement account fits and the complementary account does not: concatenating the parts two vision encoders can predict from each other aligns with text as well as concatenating the two encoders (CKA difference -.007 to +.009 in all 18 cells), while each encoder's unique part aligns weakly with t">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="name" href="../index.html">Pair-Free Alignment</a><nav><a href="../index.html">Results map</a><a href="../timeline.html">Timeline</a><a href="../narrowed.html">Narrowed and withdrawn</a><a href="../terms.html">Terms</a><a href="../updates.html">Updates</a></nav></div></header>
+<main><div class="wrap">
+<p class="kicker"><a href="../index.html#II-theory">Why it works and where it breaks</a></p>
+<h1 class="page">Vision encoders meet language through their agreement, not their unique parts</h1>
+<div class="meta"><span class="chip narrowed">narrowed</span><span class="chip stage">stage 0</span><span>2026-11-12 to 2026-12-03</span></div>
+<p><i>Do two vision encoders connect to language through the part they agree on or through their complementary remainder?</i></p>
+<p>With unlabeled images only, each encoder is split into the part linearly predictable from the other encoder (shared) and the remainder (unique). Alignment of each part with text is then measured with paired diagnostics (CKA, paired maps) and with the unpaired solver on the shared or unique part. Later rounds subtract caption embeddings to ask how much of the shared part language accounts for.</p>
+<p class="claim narrowed"><span class="t">The agreement account fits and the complementary account does not. Concatenating the parts two vision encoders can predict from each other aligns with text as well as concatenating the two encoders (CKA difference -.007 to +.009 in all 18 cells), while each encoder's unique part aligns weakly with text (CKA .09 to .12 versus .52 to .69 for the whole encoder).</span><span class="note"><span class="chip narrowed">narrowed</span> <span class="lab">Compared with</span> Each encoder alone: CKA .52 to .69. · <span class="lab">Conditions</span> Earlier lineage, linear reads only, 6 encoder pairs and 3 corpora, paired diagnostics. A control round corrected "unique part is nearly unrelated to text" to "only a weak relation remains" (paired map on the unique part .22 to .26). · <span class="lab">Records</span> index section 93.87, index section 93.93</span></p>
+<p class="claim narrowed"><span class="t">Longer human descriptions identify the image better but do not reach what another vision encoder shares. Re-identifying the image among 1,000 rises from .201 (16 words) to .388 (64), .572 (256) and .752 (full text, mean 1,109 words), versus .984 from another vision encoder. After subtracting the full-description vector, 42 to 45 % of what two vision encoders predict of each other remains.</span><span class="note"><span class="chip narrowed">narrowed</span> <span class="lab">Compared with</span> Another vision encoder: .984. · <span class="lab">Conditions</span> DCI, 7,805 images. One text embedding, one vector per text, linear read. This does not show the remainder is inexpressible in language (see corrections). · <span class="lab">Records</span> (669)</span></p>
+<p class="claim holds"><span class="t">Re-measured with the current maps, two encoders predict each other with cross-fit values .749 and .807 (DINOv2-G with DINOv2-B, COCO), plus 5 other pairs.</span><span class="note"><span class="chip holds">holds</span> <span class="lab">Compared with</span> None on file. · <span class="lab">Conditions</span> One re-run, no intervals. No earlier value on file to compare. · <span class="lab">Records</span> (702)</span></p>
+<figure><img src="../figs/fig_S0-umwelt.svg" alt="Re-identifying a DCI image among 1,000 from its human description truncated to different lengths, compared with another vision encoder (paired linear read)."><figcaption><b>Figure 1.</b> Re-identifying a DCI image among 1,000 from its human description truncated to different lengths, compared with another vision encoder (paired linear read).</figcaption></figure>
+<div class="qa-block"><details class="qa"><summary>Q: What was narrowed or withdrawn on this line?</summary><div class="a"><p><b>A:</b> 1 earlier reading was narrowed or withdrawn.</p><ul><li>The old linear remainder must not be extended into proof of information unrelated to language. In a strict null where nothing exists outside the subtracted features, the residual read is still positive (+.004 to +.033 above the null target, 15 to 55 % of real minus control), and a calibrated null gives -.007 to +.036, so a finite subtraction leaves values that need calibration. <span class='lab'>Records</span> (725), (728).</li></ul></div></details><details class="qa"><summary>Q: What do the terms on this page mean?</summary><div class="a"><p><b>A:</b> In order of use:</p><ul><li><b>CKA</b> Centered kernel alignment, a similarity score between two representations of the same items (1 = identical up to rotation and scale).</li><li><b>residual-sharing read</b> How much of what encoder X predicts about target Y is left after a linear fit from a set of subtracted features N (captions, supervised towers). A positive value was first read as information outside N. It is now known to also measure what the finite linear fit of N failed to deliver.</li></ul></div></details></div>
+<div class="pager"><a href="S0-shape-identify.html">&larr; What decides unpaired alignment: shared shape, shared subspace, and lineage</a><a class="r" href="S0-shared-physics.html">Separately trained encoders share and can exchange a speed code &rarr;</a></div>
+</div></main>
+<footer class="site"><div class="wrap">Kohsuke Ide · last updated 2026-12-06 · numbers are copied from the
+project's result records; each page lists the records it uses.</div></footer>
+</body>
+</html>

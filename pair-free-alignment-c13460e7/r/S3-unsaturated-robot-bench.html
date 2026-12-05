@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>The official π0.5 saturates LIBERO; no unsaturated robot benchmark has been run · Pair-Free Alignment</title>
+<meta name="description" content="The reproduced official π0.5 is saturated on LIBERO: spatial 98.4, object 98.6, goal 98.4 (percent success).">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="name" href="../index.html">Pair-Free Alignment</a><nav><a href="../index.html">Results map</a><a href="../timeline.html">Timeline</a><a href="../narrowed.html">Narrowed and withdrawn</a><a href="../terms.html">Terms</a><a href="../updates.html">Updates</a></nav></div></header>
+<main><div class="wrap">
+<p class="kicker"><a href="../index.html#III-robot">Robots</a></p>
+<h1 class="page">The official $\pi_{0.5}$ saturates LIBERO. No unsaturated robot benchmark has been run</h1>
+<div class="meta"><span class="chip holds">holds</span><span class="chip stage">stage 3</span><span>2026-11-06 to 2026-11-06</span></div>
+<p><i>Can the effect of the new reads be measured on a robot task where the official policy is not already at ceiling?</i></p>
+<p>The official $\pi_{0.5}$ LIBERO checkpoint was reproduced with the official client at 50 trials per task. Candidate unsaturated benchmarks (for example RoboCasa365, with a public $\pi_{0.5}$ checkpoint) were identified on 2026-11-06 but not run.</p>
+<p class="claim holds"><span class="t">The reproduced official $\pi_{0.5}$ is saturated on LIBERO: spatial 98.4, object 98.6, goal 98.4 (percent success).</span><span class="note"><span class="chip holds">holds</span> <span class="lab">Compared with</span> Published README values 98.8 / 98.2 / 98.0. · <span class="lab">Conditions</span> 50 trials per task, official client. · <span class="lab">Records</span> L773, §93.48</span></p>
+<p class="claim holds"><span class="t">The only non-saturated setting made so far swaps the instruction in libero_object to another object in the same scene. Success falls to .260 (original task .980).</span><span class="note"><span class="chip holds">holds</span> <span class="lab">Compared with</span> Original task .980. · <span class="lab">Conditions</span> Built for the observation-editing line, not a separate benchmark. · <span class="lab">Records</span> §93.48</span></p>
+<p class="claim testing"><span class="t">No RoboCasa (or other unsaturated benchmark) result exists on file.</span><span class="note"><span class="chip testing">testing</span> <span class="lab">Compared with</span> None. · <span class="lab">Conditions</span> Waiting for a decision on whether to use RoboCasa.</span></p>
+<div class="qa-block"><details class="qa"><summary>Q: What was narrowed or withdrawn on this line?</summary><div class="a"><p><b>A:</b> 1 earlier reading was narrowed or withdrawn.</p><ul><li>Two different original libero_10 success rates are on file (95.3 in the ledger, 93.2 in §93.48). They were not reconciled. <span class='lab'>Records</span> (448).</li></ul></div></details><details class="qa"><summary>Q: What would settle it?</summary><div class="a"><p><b>A:</b> Build a non-saturated condition on RoboCasa and measure the effect of the current map there.</p></div></details><details class="qa"><summary>Q: What do the terms on this page mean?</summary><div class="a"><p><b>A:</b> In order of use:</p><ul><li><b>saturated benchmark</b> A benchmark on which the reference policy already succeeds almost always, leaving no room to show improvement.</li></ul></div></details></div>
+<div class="pager"><a href="S3-vla-dense-mask.html">&larr; Dense-reader masks leave no headroom on the external camera. Line closed</a><a class="r" href="S0-brain.html">Two monkey brains align with pairs, not by distribution shape &rarr;</a></div>
+</div></main>
+<footer class="site"><div class="wrap">Kohsuke Ide · last updated 2026-12-06 · numbers are copied from the
+project's result records; each page lists the records it uses.</div></footer>
+</body>
+</html>

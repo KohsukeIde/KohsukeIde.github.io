@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Pair-Free Alignment</title>
+<meta name="description" content="A living record of results on connecting frozen vision, video, 3D, sound and language models without paired data.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="name" href="index.html">Pair-Free Alignment</a><nav><a href="index.html" class="on">Results map</a><a href="timeline.html">Timeline</a><a href="narrowed.html">Narrowed and withdrawn</a><a href="terms.html">Terms</a><a href="updates.html">Updates</a></nav></div></header>
+<main><div class="wrap">
+<h1>Pair-Free Alignment</h1>
+<p class="subtitle">Connecting separately trained models without paired data. Every result so far, with what holds, what was narrowed or withdrawn, and what comes next.</p>
+<div class="byline"><span><b>Author</b> <a href="https://kohsukeide.github.io/">Kohsuke Ide</a></span><span><b>Last updated</b> 2026-12-06</span><span><b>Results</b> 52 lines of work</span></div>
+<p>This site collects every result of one research project so far. Separately trained models, such as an image encoder, a text encoder, a language model, or a video, 3D or audio encoder, each turn their inputs into vectors. We ask how far such models can be connected while they stay frozen and without ever seeing paired examples, such as an image with its caption.</p>
+<p><b>Searching.</b> A single linear map from a frozen vision encoder into a frozen text-embedding space can be found by matching the two distributions, with no image-caption pair entering any stage. With DINOv2-B it reaches COCO retrieval R@1 .376, 64% of the same map trained on true pairs. Searching breaks when the two piles disagree in content. When the share of images showing people differs from the share of captions about people by .3, R@1 falls from .163 to .030.</p>
+<p><b>Writing.</b> A language model can write the examples instead. From class names it writes short programs for 3D shapes, 2D animations or synthesizer sounds. Rendered and passed through a frozen encoder that never saw text, they serve as labelled anchors. On the MoDirect motion-direction benchmark, 64 programs written from the four direction names read the synthetic set at 98.6% and the real KTH set at 95.7%, with no training. The benchmark paper's best untrained model, asked in words, reaches 57.3% on the synthetic set. A writer that has only seen text, Qwen3-32B, writes anchors nearly as good as a frontier writer (.916 against .932 on seven direction pairs).</p>
+<p><b>What the map is.</b> Pairs mainly buy retrieval. The unpaired map reaches 64% of a true-pair map on retrieval, but 90 to 93% on dense reading and 92% on captioning. Refining the map on pseudo-pairs stretches a few of its directions. Patch-level reading then falls from .443 to .348, and the unpaired starting map reads patches better than the true-pair map (.372).</p>
+<p><b>Using it.</b> A label-free dense reader built on the map beats the public SteerViT on MOSAIC (AP .811 against .640), but not across SteerViT's whole suite. One connector trained only on text lets a frozen language model read 15 image encoders through their own maps. Every page states its conditions and status, and the headlines that were narrowed or withdrawn are kept on their own page.</p>
+<h2 id="map">Results map</h2>
+<p>Each row is one line of work and links to its page. The label is the status of the line's main claim.</p>
+<div class="legend"><span><span class="chip holds">holds</span> the claim stands on file</span><span><span class="chip narrowed">narrowed</span> true only in a smaller scope, stated on the page</span><span><span class="chip testing">testing</span> running or unresolved</span><span><span class="chip negative">negative</span> tested, did not work</span><span><span class="chip retracted">withdrawn</span> withdrawn, with the reason</span></div>
+<section class="part" id="I"><h2>Part I. Making the correspondence without pairs</h2>
+<p class="lede">Two ways to find which vector on one side corresponds to which on the other, without pairs.</p>
+<div class="group" id="I-search"><h3>By searching the two distributions</h3><ul class="map">
+<li><span class="chip holds">holds</span><a href="r/S1-strict-W.html">Unpaired linear maps still align images and text under strict no-leak conditions</a><span class="date">12-03</span></li>
+<li><span class="chip holds">holds</span><a href="r/S1-class-names.html">Class-name lists and unlabeled images alone align a vision encoder to text</a><span class="date">12-05</span></li>
+<li><span class="chip holds">holds</span><a href="r/S1-core-two-encoders.html">A second vision encoder helps unpaired solving through a reusable linear reweighting</a><span class="date">12-05</span></li>
+<li><span class="chip holds">holds</span><a href="r/S1-landing-hub.html">Landing receivers on a hub helps fixed readers, mostly through principal-component truncation</a><span class="date">12-01</span></li>
+<li><span class="chip holds">holds</span><a href="r/S1-sg2-hub.html">A SigLIP 2 hub lifts every reader, but its tower was trained on pairs</a><span class="date">12-01</span></li>
+<li><span class="chip narrowed">narrowed</span><a href="r/S1-part1-coco-carry.html">Unpaired maps carry across corpora. Loop gains carry only after round one</a><span class="date">12-05</span></li>
+<li><span class="chip holds">holds</span><a href="r/S1-cycle-consistency.html">Disagreement between independently solved maps flags per-image retrieval errors</a><span class="date">12-05</span></li>
+<li><span class="chip holds">holds</span><a href="r/S0-pr-action.html">Frame statistics align two video encoders that never see the same clip</a><span class="date">12-05</span></li>
+<li><span class="chip holds">holds</span><a href="r/N-decipher-event-order.html">Event order names hidden action classes with a real prior, not an LLM-written one</a><span class="date">12-04</span></li>
+<li><span class="chip negative">negative</span><a href="r/S1-paradigm2-rsi.html">A self-listed language-model vocabulary fails even where ImageNet names align</a><span class="date">12-02</span></li>
+</ul></div>
+<div class="group" id="I-write"><h3>By writing examples with a language model</h3><ul class="map">
+<li><span class="chip holds">holds</span><a href="r/S3-new-sense.html">LLM-written 3D shapes from names read a point-cloud encoder trained without text</a><span class="date">12-06</span></li>
+<li><span class="chip holds">holds</span><a href="r/N-thinking-curve.html">Written 3D anchors read better the longer a text-only writer may think</a><span class="date">12-06</span></li>
+<li><span class="chip holds">holds</span><a href="r/N-written-motion-anchors.html">Animations an LLM writes from action names read motion direction in real video</a><span class="date">12-05</span></li>
+<li><span class="chip holds">holds</span><a href="r/N-motion-vs-paired-readers.html">Pair-trained similarity readers miss motion direction. A VLM asked directly does not</a><span class="date">12-05</span></li>
+<li><span class="chip holds">holds</span><a href="r/N-modirect-written-anchors.html">Written direction anchors read an external motion-direction benchmark without training</a><span class="date">12-06</span></li>
+<li><span class="chip holds">holds</span><a href="r/N-text-only-writers.html">Text-only LLMs can write motion anchors. Thinking helps. Not every model can</a><span class="date">12-06</span></li>
+<li><span class="chip holds">holds</span><a href="r/N-written-sound-anchors.html">Synthesizer programs written from sound names read real recordings, with a ceiling</a><span class="date">12-05</span></li>
+</ul></div>
+</section>
+<section class="part" id="II"><h2>Part II. What the map is, and what pairs add</h2>
+<p class="lede">When searching works, what the map preserves, and what separately trained models share.</p>
+<div class="group" id="II-theory"><h3>Why it works and where it breaks</h3><ul class="map">
+<li><span class="chip narrowed">narrowed</span><a href="r/S1-what-pairs-add.html">Pairs mainly buy retrieval. Most other uses are reached without pairs</a><span class="date">12-06</span></li>
+<li><span class="chip holds">holds</span><a href="r/N-map-spectrum-loop.html">The loop stretches the map: patch reading falls while retrieval rises</a><span class="date">12-06</span></li>
+<li><span class="chip holds">holds</span><a href="r/S1-why-coco.html">Unpaired matching fails when image and text content proportions disagree</a><span class="date">12-04</span></li>
+<li><span class="chip holds">holds</span><a href="r/S1-proposal-A-instability.html">Unpaired chains from good starts end alike. The from-scratch shortfall lies in the start</a><span class="date">11-27</span></li>
+<li><span class="chip narrowed">narrowed</span><a href="r/S0-shape-identify.html">What decides unpaired alignment: shared shape, shared subspace, and lineage</a><span class="date">12-03</span></li>
+<li><span class="chip narrowed">narrowed</span><a href="r/S0-umwelt.html">Vision encoders meet language through their agreement, not their unique parts</a><span class="date">12-03</span></li>
+<li><span class="chip holds">holds</span><a href="r/S0-shared-physics.html">Separately trained encoders share and can exchange a speed code</a><span class="date">12-04</span></li>
+<li><span class="chip holds">holds</span><a href="r/N-vjepa2-predictor.html">V-JEPA 2's predictor does not imagine unseen contact. Its default call leaks</a><span class="date">12-04</span></li>
+<li><span class="chip narrowed">narrowed</span><a href="r/S0-pr-channel.html">Caption writer splits language-supervised from self-supervised encoders, not objectives</a><span class="date">12-04</span></li>
+</ul></div>
+</section>
+<section class="part" id="III"><h2>Part III. Using it</h2>
+<p class="lede">What the maps and written anchors make possible: where to look, language models, robustness, robots.</p>
+<div class="group" id="III-where"><h3>Where to look</h3><ul class="map">
+<li><span class="chip holds">holds</span><a href="r/S2-dense-miou.html">Label-free segmentation through an unpaired map matches the true-pair map</a><span class="date">12-06</span></li>
+<li><span class="chip holds">holds</span><a href="r/S2-steervit-remeasure.html">A label-free dense reader beats SteerViT on MOSAIC, not across the suite</a><span class="date">12-06</span></li>
+<li><span class="chip holds">holds</span><a href="r/N-stage2-map-choice.html">Earlier loop maps raise most where-to-look readings. No single map wins all</a><span class="date">12-06</span></li>
+<li><span class="chip narrowed">narrowed</span><a href="r/S2-borrowed-queries.html">Words choose regions and instances without pairs, but not attributes or relations</a><span class="date">12-06</span></li>
+<li><span class="chip negative">negative</span><a href="r/S2-pf-steervit.html">Steering a frozen ViT with words through an unpaired map gives only small gains</a><span class="date">12-06</span></li>
+</ul></div>
+<div class="group" id="III-llm"><h3>Language models</h3><ul class="map">
+<li><span class="chip narrowed">narrowed</span><a href="r/S3-llm-connector.html">Pair-free images reach frozen LLMs through a text-trained connector or a name-fitted key</a><span class="date">12-06</span></li>
+<li><span class="chip holds">holds</span><a href="r/S3-projection-decap.html">Projecting onto caption memory raises caption scores but dilutes colour evidence</a><span class="date">12-02</span></li>
+<li><span class="chip holds">holds</span><a href="r/S3-phrase-bridge-trainfree.html">A training-free phrase bridge lets a frozen LLM answer VQA, below learned connectors</a><span class="date">12-01</span></li>
+<li><span class="chip holds">holds</span><a href="r/S3-point-region.html">Pointing at a region makes a text-only LLM answer about that object</a><span class="date">12-04</span></li>
+<li><span class="chip holds">holds</span><a href="r/S3-paradigm1-blind-llm.html">A riddle-solving LLM state points to the answer image, but never beyond its text</a><span class="date">12-02</span></li>
+<li><span class="chip holds">holds</span><a href="r/S3-peel.html">Subtracting the written caption makes the LLM name objects it first omitted</a><span class="date">12-01</span></li>
+<li><span class="chip narrowed">narrowed</span><a href="r/S3-c1-text-taught.html">Rules taught in text carry over to images in taught forms, not untaught ones</a><span class="date">12-03</span></li>
+<li><span class="chip holds">holds</span><a href="r/S0-compose.html">Adding separately learned connector deltas does not compose their skills</a><span class="date">12-04</span></li>
+<li><span class="chip negative">negative</span><a href="r/S3-paradigm3-jit-skills.html">Counting dense-reader blobs never beats always answering "one"</a><span class="date">12-02</span></li>
+<li><span class="chip negative">negative</span><a href="r/S3-proposal-C-error-inversion.html">Adding back the pair-free map's error lowers every reader</a><span class="date">11-26</span></li>
+</ul></div>
+<div class="group" id="III-robust"><h3>Robustness</h3><ul class="map">
+<li><span class="chip holds">holds</span><a href="r/S1-typographic-robustness.html">Written-text attacks fool pair-trained vision towers, not maps from self-supervised features</a><span class="date">12-03</span></li>
+<li><span class="chip narrowed">narrowed</span><a href="r/S0-imagenet-c-writeback.html">Unpaired naming degrades less than CLIP under image corruption</a><span class="date">12-02</span></li>
+</ul></div>
+<div class="group" id="III-robot"><h3>Robots</h3><ul class="map">
+<li><span class="chip narrowed">narrowed</span><a href="r/S3-success-detection.html">Text directions tell whether a robot opened or closed. Success itself is untested</a><span class="date">12-01</span></li>
+<li><span class="chip holds">holds</span><a href="r/S3-vla-pi05.html">Editing the observation with a pair-free object pick lifts frozen $\pi_{0.5}$ by .075</a><span class="date">11-26</span></li>
+<li><span class="chip narrowed">narrowed</span><a href="r/S3-world-model-goal.html">Text picks plans inside a language-free world model, mostly through arm pose</a><span class="date">12-03</span></li>
+<li><span class="chip narrowed">narrowed</span><a href="r/S3-droid-instructions.html">Pair-free labels for unlabelled robot episodes get object nouns right about half the time</a><span class="date">12-01</span></li>
+<li><span class="chip holds">holds</span><a href="r/S3-wsp.html">A semantic program written once transfers untouched to strong receiver encoders</a><span class="date">11-27</span></li>
+<li><span class="chip negative">negative</span><a href="r/S3-vla-dense-mask.html">Dense-reader masks leave no headroom on the external camera. Line closed</a><span class="date">11-26</span></li>
+<li><span class="chip holds">holds</span><a href="r/S3-unsaturated-robot-bench.html">The official $\pi_{0.5}$ saturates LIBERO. No unsaturated robot benchmark has been run</a><span class="date">11-06</span></li>
+</ul></div>
+<div class="group" id="III-senses"><h3>Other signals</h3><ul class="map">
+<li><span class="chip negative">negative</span><a href="r/S0-brain.html">Two monkey brains align with pairs, not by distribution shape</a><span class="date">11-30</span></li>
+</ul></div>
+</section>
+<section class="part" id="E"><h2>Earlier lines</h2>
+<p class="lede">Approved before the three-stage frame of 2026-11-10 and not yet measured.</p>
+<div class="group" id="early"><h3>Lines approved before the three-stage frame</h3><ul class="map">
+<li><span class="chip testing">testing</span><a href="r/S0-ct-01.html">Shared-condition keys for unpaired alignment: approved but never measured</a><span class="date">11-04</span></li>
+</ul></div>
+</section>
+<h2 id="cite">Cite</h2>
+<pre class="bib">@misc{ide2026pairfree,
+  author = {Kohsuke Ide},
+  title = {Pair-Free Alignment: Connecting Separately Trained Models Without Paired Data},
+  year = {2026},
+  note = {Research record, last updated 2026-12-06},
+  url = {https://kohsukeide.github.io/pair-free-alignment-c13460e7/}
+}</pre>
+</div></main>
+<footer class="site"><div class="wrap">Kohsuke Ide · last updated 2026-12-06 · numbers are copied from the
+project's result records; each page lists the records it uses.</div></footer>
+</body>
+</html>

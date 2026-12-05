@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Terms · Pair-Free Alignment</title>
+<meta name="description" content="A living record of results on connecting frozen vision, video, 3D, sound and language models without paired data.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="name" href="index.html">Pair-Free Alignment</a><nav><a href="index.html">Results map</a><a href="timeline.html">Timeline</a><a href="narrowed.html">Narrowed and withdrawn</a><a href="terms.html" class="on">Terms</a><a href="updates.html">Updates</a></nav></div></header>
+<main><div class="wrap">
+<h1 class="page">Terms and metrics</h1>
+<p class="subtitle">Metrics and terms used on this site, defined before use on each page as well.</p>
+<dl class="terms">
+<dt>5-corpus closed lineage</dt><dd>The main strict condition. The first solve and all downstream evaluations use the same split over five caption corpora, with evaluation images removed from fitting.</dd>
+<dt>anchor</dt><dd>An example with a known name on the encoder's side. Here written by a language model as a program and rendered.</dd>
+<dt>AUROC</dt><dd>Area under the ROC curve. Probability that a randomly chosen erroneous image gets a higher error score than a correct one. .5 is chance.</dd>
+<dt>borrow-and-fit loop</dt><dd>The unpaired training loop. The current map assigns each image the caption it believes matches (a "borrowed" caption), a linear map is fitted to these pseudo-pairs, and the two steps repeat for 12 rounds. No true image-text pair is used.</dd>
+<dt>borrowed caption</dt><dd>For each training image, the caption from a disjoint caption half that the pair-free map ranks nearest. It acts as a pseudo-pair.</dd>
+<dt>camera bridge</dt><dd>A linear map from the third-person camera latent to the wrist-camera latent, fitted on synchronized frames of the robot's own two cameras, with no text or labels.</dd>
+<dt>CIDEr-D</dt><dd>Consensus-based caption metric comparing generated captions with human references.</dd>
+<dt>CKA</dt><dd>Centered kernel alignment, a similarity score between two representations of the same items (1 = identical up to rotation and scale).</dd>
+<dt>class region</dt><dd>All pixels of one class in an image merged into a single region, so same-class instances are not separated.</dd>
+<dt>CLAY</dt><dd>A published method (arXiv 2604.11539) that steers attribute comparisons in a pair-trained SigLIP 2 model. Used as a baseline for colour and material.</dd>
+<dt>closed lineage / strict map</dt><dd>A map built so that no image-text correspondence can enter at any stage. Images and captions from disjoint halves, each image's own captions not in the text pile, evaluation images excluded from every stage.</dd>
+<dt>closed-lineage map</dt><dd>The current map, whose whole chain (pair-free solve, refinement, student) uses separate image and caption halves with evaluation images removed.</dd>
+<dt>cluster naming</dt><dd>Assign the image pile to classes with the mapped text vectors (Sinkhorn, equal class sizes), rebuild class prototypes from that assignment, then classify. No labels are read.</dd>
+<dt>cluster purity</dt><dd>Accuracy obtained when each cluster is given its most frequent true name. The best any key can do with those clusters.</dd>
+<dt>co-collection unit</dt><dd>A group of episodes recorded together (same lab, same day, or same hour). Lending captions only within a unit uses recording metadata, not image-text pairs.</dd>
+<dt>connector</dt><dd>A 2-layer network mapping one text-space vector to a few input tokens of a frozen language model.</dd>
+<dt>contrastive refit</dt><dd>Refitting the map at each chain step with a contrastive (softmax over a batch of sentences) loss on the assigned rows, instead of a least-squares fit.</dd>
+<dt>CORE</dt><dd>SteerViT's evaluation set. 2,390 queries where a prompted object is inpainted into images. Retrieve the candidate with the same object (chance about .20).</dd>
+<dt>cross-fitted linear prediction</dt><dd>Ridge regression of the second encoder's views from the first encoder's features, fit on held-apart folds so each prediction comes from a model that did not see that image.</dd>
+<dt>crossed map</dt><dd>A map from one model's image tower to another model's text space, fit with ridge on ordinary COCO pairs, used to locate where the susceptibility lives.</dd>
+<dt>CSLS / Sinkhorn / mutual nearest neighbours</dt><dd>Alternative matching rules. Hubness-corrected similarity, entropic optimal transport, and keeping only pairs that are each other's nearest neighbour.</dd>
+<dt>decipherment</dt><dd>Treating a video as a sequence of unnamed states (the cipher) and finding the one-to-one key from states to names that makes the sequence most likely under a prior over name order, with no state-name pair anywhere.</dd>
+<dt>decision line</dt><dd>A threshold fixed before the test: text-only drawings must reach ImageNet top-1 .25 as prototypes.</dd>
+<dt>dense reader</dt><dd>A linear map, fitted without text or labels, from each patch token to the feature the encoder gives when that patch is cropped and encoded alone. Its output is sent through the unpaired map to score class names per pixel.</dd>
+<dt>destination</dt><dd>The end point the chain reaches from good starting maps. Here R@1 about .25 in the COCO two-view setting.</dd>
+<dt>direct patch reading</dt><dd>Apply the map to each patch token of the vision encoder and label the patch with the nearest class-name embedding. MIoU on classes not used for fitting. No reader is trained.</dd>
+<dt>drawer</dt><dd>A language model asked to draw a class as a list of flat coloured shapes without ever seeing the rendered picture.</dd>
+<dt>effective rank</dt><dd>Exponential of the entropy of the normalized squared singular values of a map. Equals the dimension when all directions are equally strong.</dd>
+<dt>EgoObjects switching</dt><dd>Natural-image test. With a reference image containing two objects, change only the query word and check that retrieval switches to the other object's instance.</dd>
+<dt>error inversion</dt><dd>The proposal that the pair-free map's deviation from the true-pair map could be exploited by moving further in the opposite direction.</dd>
+<dt>eye</dt><dd>One independent unpaired solve (a vision space plus its map) used by the loop.</dd>
+<dt>fixed reader</dt><dd>A caption generator or other downstream module trained once on the hub's map and reused without retraining.</dd>
+<dt>flat sampling</dt><dd>Sampling images so that clusters are equally represented, to reduce proportion mismatch between piles.</dd>
+<dt>follow fraction</dt><dd>(AUROC of the swapped read scored with the partner clip's label minus the unswapped read scored the same way) divided by (unswapped read scored with its own label minus the same floor). 0 = no change, 1 = as if the whole code were swapped.</dd>
+<dt>fooled rate</dt><dd>Fraction of images for which the model answers the class whose name was written.</dd>
+<dt>FOSCTTM</dt><dd>Fraction Of Samples Closer Than the True Match. For each held-out pair, the fraction of candidates closer to the query than its true partner, averaged. 0 is perfect, about 0.5 is chance.</dd>
+<dt>free / rotation-only student</dt><dd>Linear maps refit in the refinement loop either freely or restricted to a rotation (all singular values 1).</dd>
+<dt>FRESH2 / FRESH3</dt><dd>Held-back corpora reserved for a one-time frozen confirmation of the transfer procedure.</dd>
+<dt>frontier writer</dt><dd>A frontier LLM that was also trained on images, used as the reference writer of landmarks.</dd>
+<dt>frozen</dt><dd>A pretrained model whose weights are never changed in this project.</dd>
+<dt>future-shown upper bound</dt><dd>Features computed with the future frames in the input. An upper bound for prediction, not a prediction.</dd>
+<dt>GeneCIS</dt><dd>Conditional image similarity benchmark with four tasks (focus on / change object, focus on / change attribute). R@1.</dd>
+<dt>gradient steering</dt><dd>Adding beta times the mean token norm times the normalized gradient of the image-text agreement score (through the unpaired map) to every token of one layer.</dd>
+<dt>ground-truth best one-to-one matching</dt><dd>A diagnostic that matches the same cluster centres using the true image-text partners. Not available to an unpaired method.</dd>
+<dt>growing search</dt><dd>Unpaired search that starts in a few dimensions and adds one coordinate at a time, keeping candidate rotations by criterion value.</dd>
+<dt>hub</dt><dd>The encoder whose unpaired map and readers are shared by the landed receivers.</dd>
+<dt>hub correction</dt><dd>A retrieval reading that discounts candidates that are close to many queries (CSLS-style, 10 neighbours).</dd>
+<dt>hub rule</dt><dd>Each side keeps only the top-m directions it shares with a third encoder (the hub), estimated on that side's own clips. No pairs between the two sides are used. The choice of which encoder group each side asks turned out to decide the outcome.</dd>
+<dt>hub-selected subspace</dt><dd>Directions each encoder shares with a third "hub" encoder, found separately on each side's own clips (no pairs between the two sides).</dd>
+<dt>image key</dt><dd>A vector that replaces one hidden state (the last token of the subject) in a frozen text-only LLM. Image, then pair-free map, then a linear bridge into the LLM layer fitted on names only. No connector is trained.</dd>
+<dt>image pile / text pile</dt><dd>The unmatched collections of image features and text features given to the unpaired solver.</dd>
+<dt>Kendall tau</dt><dd>Rank correlation between two orderings of the encoders (1 = same order).</dd>
+<dt>label-free dense reader</dt><dd>A linear map, built without text or labels, that sends each patch token to the feature the encoder gives when that patch is cropped and encoded alone. Its output is then mapped to text space and read with class names (mIoU).</dd>
+<dt>label-free dense reading</dt><dd>Per-patch class scores obtained by mapping patch features into the sentence space and comparing them with class-name sentences, with no segmentation labels.</dd>
+<dt>landing</dt><dd>Mapping a receiver encoder's image features into a hub encoder's image features with an image-only least-squares map, then using the hub's unpaired map to text (a linear variant of relative or latent-space translation).</dd>
+<dt>landmark</dt><dd>A shape program written by an LLM from a class name, rendered to a point cloud and embedded by the frozen encoder. Real shapes are labelled by their nearest landmarks.</dd>
+<dt>language direction</dt><dd>The difference between the sentence embeddings of "opened N" and "closed N". A mapped frame difference is scored by its projection on this direction.</dd>
+<dt>language-free world model</dt><dd>A latent dynamics model trained only on frames and actions. It imagines future latents for a candidate action sequence.</dd>
+<dt>leak cosine</dt><dd>Cosine between the gate weights of object B and object A. High values mean B's read is contaminated by A.</dd>
+<dt>leaky default call</dt><dd>The library's default use of the predictor, where the encoder first sees all frames and only its outputs are masked, so visible tokens already carry the future.</dd>
+<dt>leave-one-out on the written side</dt><dd>Each written program is held out and classified by the per-name anchors of the remaining written programs, with no real data. High accuracy means the writer wrote distinct sounds and the encoder separates them.</dd>
+<dt>lender</dt><dd>A map whose nearest-sentence choices are used as pseudo-pairs to train a student.</dd>
+<dt>lending</dt><dd>During refinement of the pair-free map, each image (here, episode) is given the caption that the current map ranks nearest. The map is then refit on these borrowed pairs.</dd>
+<dt>lending loop</dt><dd>Repeated rounds in which each image is lent the sentence the current map ranks nearest and a linear student is retrained on these pseudo-pairs. Round 1 is the first such retraining.</dd>
+<dt>lending loop (rounds)</dt><dd>Each image is lent the sentence the current map ranks nearest. A linear student is retrained on these pseudo-pairs. One lend-and-retrain cycle is a round (30 epochs per round in the main setting).</dd>
+<dt>lineage</dt><dd>A chain of maps derived from one independent unpaired solve (and the students built on it).</dd>
+<dt>main / strict setting</dt><dd>Two versions of the pair-free map. In the strict one an image's own caption is never in the caption pile used for refinement.</dd>
+<dt>map-on-token (patch) reading</dt><dd>Patch tokens of the image encoder are mapped directly into text space by the linear map and compared with class names. MIoU over classes not used anywhere in fitting. No reader and no training. It measures "where" information.</dd>
+<dt>mind's-eye probe</dt><dd>Reading the hidden state of a text-only LLM, just before it answers a riddle, back into image space through a text-only bridge and asking which images it points to.</dd>
+<dt>mIoU</dt><dd>Mean over classes of intersection over union between predicted and true regions.</dd>
+<dt>MoDirect</dt><dd>External benchmark (arXiv 2605.22823) asking which way an object moves. Four synthetic sets (P-Syn, C-Syn, P-Real, C-Real; 4-way) and two real sets (Something-Something V2 and KTH, 2-way). Its paper reports that video-language models answer near chance and proposes DeltaDirect training.</dd>
+<dt>MOSAIC</dt><dd>Four images tiled into one. Given an object name, locate the tile containing it (AP). Rebuilt here from VOC2010 (363 mosaics).</dd>
+<dt>noun gate</dt><dd>A softmax weighting over image patches by similarity to an object noun, used to read a change only at that object.</dd>
+<dt>object-noun agreement</dt><dd>Share of episodes whose attached instruction contains the same object noun as the episode's real instruction.</dd>
+<dt>observation edit</dt><dd>Inpainting distractor objects out of the camera image before the policy sees it. No policy weights change.</dd>
+<dt>offset noise</dt><dd>Noise added to caption vectors while training the connector, drawn from the differences between mapped images and their nearest caption vectors (unpaired images). Only its mean and covariance matter.</dd>
+<dt>opposite-action pairs</dt><dd>Twelve Something-Something V2 class pairs whose actions are each other's reverse (push left to right / right to left, open / close, cover / uncover, ...). Each pair is read as a 2-way choice between its two anchors. Chance is .5. Seven pairs are defined by direction of motion (push, pull, up/down, toward/away from camera, camera pan left/right, camera pan up/down, camera zoom in/out). Five involve a change of object state.</dd>
+<dt>own captions present, no correspondence</dt><dd>The text pile contains each image's own caption (99 % of images) but the solver is never told which caption belongs to which image.</dd>
+<dt>own margin</dt><dd>Score gap between the top-1 and the next sentence under one map.</dd>
+<dt>own origin</dt><dd>Re-centering features on the mean feature of the corrupted evaluation set itself before reading names (uses the unlabeled test set).</dd>
+<dt>pair-free map</dt><dd>A linear map from a frozen image encoder's feature space to a frozen sentence-embedding space (Qwen3-Embedding-8B unless noted), found without any image-caption pairs.</dd>
+<dt>pair-free second round</dt><dd>Restart the chain from a map fit only on image-sentence matches on which several independent from-scratch solves agree. No true pairs are used.</dd>
+<dt>paired rotation</dt><dd>An orthogonal map between two feature spaces fitted on true matched pairs (the same clip or image seen by both encoders). Used only as a reference or diagnostic, never by the unpaired method.</dd>
+<dt>Part 1</dt><dd>The project's first result. An unpaired map solved on COCO used on other datasets, compared with solving inside each dataset.</dd>
+<dt>peeling</dt><dd>Subtracting the sentence vector of the caption already written from the image vector before decoding again.</dd>
+<dt>per-domain whitening ("aligned reading")</dt><dd>Before nearest-anchor reading, the written renders and the real data are each centred and whitened with their own mean and covariance (a ridge of 0.1 times the mean eigenvalue is added). No labels and no pairs are used. The real-side statistics come from unlabeled data of the same kind.</dd>
+<dt>per-orientation reading</dt><dd>Landmarks grouped by the orientation they were rendered in, instead of one mean per class.</dd>
+<dt>phrase bridge</dt><dd>A linear map from the sentence-embedding space to a middle layer of the LLM, fitted only on short phrases read by the LLM. No image is used.</dd>
+<dt>Physion</dt><dd>Physical-prediction video benchmark (objects colliding, rolling, falling) with labels such as target speed and whether contact occurs.</dd>
+<dt>Platonic dark matter</dt><dd>The hypothesis that separately trained models share distinctions that language and labels do not name. Tested here as one section of this line.</dd>
+<dt>PODS</dt><dd>Personalized object retrieval. Find images of the same object instance among same-category distractors. Reported as R@1 or PR-AUC.</dd>
+<dt>POPE</dt><dd>Object-presence yes/no benchmark. Here its random split supplies the image pairs.</dd>
+<dt>POPE AUC</dt><dd>Area under the ROC curve for answering "Is there a X in the image?" on the POPE benchmark splits random / popular / adversarial.</dd>
+<dt>price in pairs</dt><dd>The number of true image-text pairs that a map fit on true pairs (same fitting type) needs to reach the same held-out retrieval R@1 as the map being priced, interpolated on a log scale.</dd>
+<dt>principal-component truncation</dt><dd>Projecting the map's input onto the top-k principal components of training images before mapping.</dd>
+<dt>PRO</dt><dd>Per-region overlap score for anomaly localization (VisA, MVTec AD).</dd>
+<dt>projection onto caption memory</dt><dd>Replacing the mapped image vector by the softmax-weighted average of its K nearest training-caption vectors (DeCap-style), so the reader sees an in-distribution text vector.</dd>
+<dt>proportion gap</dt><dd>Difference between the image pile and the text pile in the fraction of rows that show a given supercategory.</dd>
+<dt>R@1</dt><dd>Recall at 1: fraction of queries whose correct partner is ranked first among all candidates.</dd>
+<dt>random-direction control</dt><dd>A linear map with the same singular values as the fixed prediction but random left and right singular vectors.</dd>
+<dt>reading window</dt><dd>The range of blocks in which the LLM itself still reads the subject token. Replacing a state outside it has no effect.</dd>
+<dt>receiver</dt><dd>A vision encoder that runs a program written on another (source) encoder, through its own pair-free map.</dd>
+<dt>ReCLIP</dt><dd>A published zero-shot referring-expression method built on CLIP with region proposals and relation parsing. Its reported numbers are used as an external reference.</dd>
+<dt>recording session</dt><dd>A DROID lab and date. Episodes in the same session share scene, objects and operator.</dd>
+<dt>region key</dt><dd>Mean patch feature of a candidate region passed through the unpaired map into the text space, compared with the expression's text embedding by cosine.</dd>
+<dt>residual-sharing read</dt><dd>How much of what encoder X predicts about target Y is left after a linear fit from a set of subtracted features N (captions, supervised towers). A positive value was first read as information outside N. It is now known to also measure what the finite linear fit of N failed to deliver.</dd>
+<dt>reversed and mirrored anchors</dt><dd>Controls built into the method. Playing a written animation backwards should make its anchor read the opposite action. Mirroring it left-right should swap only the left/right pairs.</dd>
+<dt>rotation-only student</dt><dd>A lending-loop student constrained to an orthogonal map (all singular values equal to 1).</dd>
+<dt>SAM masks</dt><dd>Object masks produced by the Segment Anything model from the selected boxes.</dd>
+<dt>saturated benchmark</dt><dd>A benchmark on which the reference policy already succeeds almost always, leaving no room to show improvement.</dd>
+<dt>scene-clustered interval</dt><dd>A 95% bootstrap interval that resamples scenes, not episodes.</dd>
+<dt>search stage</dt><dd>The first stage of the unpaired solver, which clusters both piles and matches cluster centres to produce a starting map. Its rows are the samples it uses.</dd>
+<dt>self-distilled family</dt><dd>DINOv2-B, DINOv2-G and Franca, all trained by self-distillation. DINOv2-B is distilled from DINOv2-G.</dd>
+<dt>self-taught direction</dt><dd>A direction rebuilt from the reader's own top and bottom 30% most confident unlabeled episodes, without labels.</dd>
+<dt>shared-change directions</dt><dd>Directions in which two encoders' frame-to-frame changes covary across the same clips, selected without labels.</dd>
+<dt>shared-condition key</dt><dd>A coarse label that both unpaired collections record (for example a scene or activity family) and that could constrain which items correspond.</dd>
+<dt>similarity reader</dt><dd>A model that classifies by the similarity between a visual embedding and the text embedding of each class prompt (CLIP, X-CLIP), as opposed to asking a generative VLM a question.</dd>
+<dt>six-view space</dt><dd>Concatenated mean-pooled and last-CLS features of DINOv2-B, Franca and DINOv2-G, used only for matching. The exported map goes from DINOv2-B mean features to text.</dd>
+<dt>starting map, round-1 map, last-round map</dt><dd>The unpaired solution before the loop (an orthogonal map, all singular values 1), the map after the first round of the loop, and the map after round 12, which earlier downstream results used.</dd>
+<dt>SteerViT</dt><dd>A published vision transformer steered by a text prompt (public checkpoint, DINOv2-B backbone with RoBERTa-large), trained with paired data. Used as the external baseline on its own evaluation suite.</dd>
+<dt>still-frame anchor</dt><dd>Control in which every frame of the written animation is replaced by its first (or last) frame, so the anchor carries placement but no motion.</dd>
+<dt>strict unpaired map</dt><dd>Map fitted with images and captions drawn from disjoint halves so that an image's own captions are never in the text pool.</dd>
+<dt>student</dt><dd>A linear map trained with a contrastive loss on pseudo-pairs. Each image is lent the sentence the current map ranks nearest (mutual nearest neighbours with hub correction). This lend-and-retrain cycle is repeated in rounds (the lending loop).</dd>
+<dt>swapped instruction</dt><dd>The instruction is changed to name another object present in the same scene, which the policy often ignores.</dd>
+<dt>switching rate</dt><dd>Fraction of mosaics where changing the query moves the highest-scoring location to the correct tile.</dd>
+<dt>taught / untaught form</dt><dd>Rule phrasings used in the text-only training questions vs phrasings never shown in training (xor, neither, negations).</dd>
+<dt>taught / untaught forms</dt><dd>Rule forms the connector was trained on versus logically derivable forms it never saw (xor, neither, negations).</dd>
+<dt>text-free point-cloud encoder</dt><dd>A self-supervised encoder for 3D point clouds (for example Point-MAE) trained without any text or class labels.</dd>
+<dt>text-only bridge</dt><dd>A linear map between an LLM layer and the sentence-embedding space fitted on captions read as text. No images are used.</dd>
+<dt>text-only connector</dt><dd>A small learned projection from the sentence-embedding space to input tokens of a frozen LLM, trained on captions only (plus offset noise). At test time the image arrives through its encoder's pair-free map. It is trained, so the pipeline is pair-free but not training-free.</dd>
+<dt>thinking</dt><dd>Letting the writer generate reasoning tokens before the answer. The budget caps the number of such tokens.</dd>
+<dt>thinking cap</dt><dd>Upper limit on the number of tokens a reasoning LLM may spend in its thinking phase before it writes the program ("no thinking" turns the phase off, "no cap" leaves it unlimited).</dd>
+<dt>third-order moment cosine</dt><dd>Cosine similarity between the third-order moment tensors of two whitened clouds after mapping one onto the other.</dd>
+<dt>time-lagged moment</dt><dd>Cross-covariance between features at frame t and frame t+k (lags 1 to 4). Its time-symmetric part is unchanged by reversing time, its antisymmetric part flips sign.</dd>
+<dt>transductive</dt><dd>Using the unlabeled evaluation or pool images as a set at reading time.</dd>
+<dt>true-pair / lent-caption / text + shift reader</dt><dd>Caption generators trained on true image-caption pairs, on captions lent by the unpaired map, or on text embeddings only with added noise that mimics the image-text offset.</dd>
+<dt>typographic attack</dt><dd>Writing a (wrong) class name inside the image to see whether the model reads the text instead of the object.</dd>
+<dt>unpaired (pair-free) map</dt><dd>A linear map from one model's vectors to another's, found without any example known to correspond on both sides.</dd>
+<dt>unpaired chain</dt><dd>Repeated unpaired refinement. Under the current map, match images to sentences in a random half of the rows, refit the map, and repeat (100 steps). No true pair is read.</dd>
+<dt>unpaired chain and destination</dt><dd>The chain repeatedly assigns images to sentences under the current map and refits the map, without reading any pair. The destination is where the chain ends when started from a map fit on a few hundred or more true pairs.</dd>
+<dt>unpaired search</dt><dd>A search for an orthogonal map between two frozen encoders that uses no matched pairs. Each encoder sees its own, non-overlapping set of clips, and the map is chosen by maximizing agreement of distribution statistics.</dd>
+<dt>view</dt><dd>One readout of a vision encoder used as features (mean-pooled tokens, or the last-layer CLS token).</dd>
+<dt>weight-free (whole-moment) normalization</dt><dd>Dividing the whole lagged moment by one scale instead of normalizing its symmetric and antisymmetric parts separately, which removes a hand-set weight.</dd>
+<dt>What'sUp</dt><dd>A spatial-relation benchmark (COCO-spatial subset) asking where one object is relative to another.</dd>
+<dt>Wikipedia sentence JEPA</dt><dd>A publicly released text encoder trained on Wikipedia sentences with a joint-embedding predictive objective, never on human-made sentence pairs. Used to rule out pair supervision hidden in the text encoder.</dd>
+<dt>word gate</dt><dd>Per-patch weights from the cosine between each patch (through the dense reader and map) and the query word, used to pool the image feature.</dd>
+<dt>worst group (Waterbirds)</dt><dd>Lowest accuracy over the four bird-type x background groups. Low values mean reliance on the background shortcut.</dd>
+<dt>worth in labeled examples</dt><dd>The number k of labeled real examples per class whose mean, used as the anchor with the same reader, gives the same accuracy as the written anchors.</dd>
+<dt>write-back</dt><dd>Refitting the map on rows pairing each pool image with the text vector of the name it was assigned, so the map alone names single images later.</dd>
+<dt>written anchor</dt><dd>A class prototype made without any real data. An LLM writes a short program for each class name (a shape, an animation, or a synthesizer patch), the program is rendered, the render is passed through a frozen encoder, and the mean feature per name is used as that class's anchor. Real inputs are assigned to the nearest anchor. No real example, label, or data-text pair is used, but the names and the writer's knowledge are.</dd>
+<dt>WSP series</dt><dd>The record's name for an application series. Write a semantic program once over language-direction reads and carry it, unchanged, across vision models connected by pair-free maps (plug-and-play).</dd>
+<dt>x.21 (ratio)</dt><dd>Paired R@1 with web alt-text divided by paired R@1 with re-captions on the same images.</dd>
+<dt>$\pi_{0.5}$</dt><dd>A public vision-language-action policy (openpi). The official LIBERO checkpoint is used frozen.</dd>
+</dl>
+</div></main>
+<footer class="site"><div class="wrap">Kohsuke Ide · last updated 2026-12-06 · numbers are copied from the
+project's result records; each page lists the records it uses.</div></footer>
+</body>
+</html>

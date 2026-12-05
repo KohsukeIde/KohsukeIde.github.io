@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Dense-reader masks leave no headroom on the external camera; line closed · Pair-Free Alignment</title>
+<meta name="description" content="On the external camera, the practical edit (reader picks with SAM masks) reaches .349, the same as ground-truth masks (.347; difference +.002, interval -.035 to +.033): no headroom for dense-reader masks there.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="name" href="../index.html">Pair-Free Alignment</a><nav><a href="../index.html">Results map</a><a href="../timeline.html">Timeline</a><a href="../narrowed.html">Narrowed and withdrawn</a><a href="../terms.html">Terms</a><a href="../updates.html">Updates</a></nav></div></header>
+<main><div class="wrap">
+<p class="kicker"><a href="../index.html#III-robot">Robots</a></p>
+<h1 class="page">Dense-reader masks leave no headroom on the external camera. Line closed</h1>
+<div class="meta"><span class="chip negative">negative</span><span class="chip stage">stage 3</span><span>2026-11-10 to 2026-11-26</span></div>
+<p><i>Can masks from the label-free dense reader close the remaining gap of $\pi_{0.5}$'s observation edit?</i></p>
+<p>Same frozen $\pi_{0.5}$ swapped-instruction setting as S3-vla-pi05. The edit shape (boxes vs masks) and the selector (reader vs ground truth) are varied on the external camera, on the same scenes and initial states.</p>
+<p class="claim negative"><span class="t">On the external camera, the practical edit (reader picks with SAM masks) reaches .349, the same as ground-truth masks (.347; difference +.002, interval -.035 to +.033). No headroom for dense-reader masks there.</span><span class="note"><span class="chip negative">negative</span> <span class="lab">Compared with</span> Ground-truth masks .347. · <span class="lab">Conditions</span> External camera only. Earlier map. The remaining oracle gain is in the wrist camera, whose practical edits also failed. · <span class="lab">Records</span> L1157, (448)</span></p>
+<div class="tablewrap"><p class="tablecap"><b>Table 1.</b> E4-SHAPE (ledger L1157). Swapped-instruction success of frozen $\pi_{0.5}$ by edit shape, external camera only, 120 episodes per cell, scenes 0-9, fresh initial states.</p><table class="bk"><thead><tr><th class="">Edit on the external camera</th><th class="n">Swapped success</th></tr></thead><tbody><tr><td class="">Proposal boxes, reader picks (RB)</td><td class="n">.315</td></tr><tr><td class="">Reader picks + ground-truth indices (RBIK)</td><td class="n">.345</td></tr><tr><td class="">Ground-truth indices + SAM masks (MBIK)</td><td class="n">.354</td></tr><tr><td class="">Simulator-mask boxes (OKboxRB)</td><td class="n">.327</td></tr><tr><td class="">Ground-truth masks (OKinpB, external-only ceiling)</td><td class="n">.347</td></tr><tr><td class="">Reader picks + SAM masks (MB)</td><td class="n">.349</td></tr></tbody></table></div>
+<div class="qa-block"><details class="qa"><summary>Q: What was narrowed or withdrawn on this line?</summary><div class="a"><p><b>A:</b> 1 earlier reading was narrowed or withdrawn.</p><ul><li>The gap the line set out to fill (own reading about .35 vs .592 with correct regions) compared values from different scenes and initial-state sets. On the same set there is no gap, and the line was closed. <span class='lab'>Records</span> (448), L1157, L4974.</li></ul></div></details><details class="qa"><summary>Q: What do the terms on this page mean?</summary><div class="a"><p><b>A:</b> In order of use:</p><ul><li><b>SAM masks</b> Object masks produced by the Segment Anything model from the selected boxes.</li><li><b>dense reader</b> A label-free per-patch reader that maps patch features into the sentence space, so each patch can be scored against class-name sentences.</li></ul></div></details></div>
+<div class="pager"><a href="S3-wsp.html">&larr; A semantic program written once transfers untouched to strong receiver encoders</a><a class="r" href="S3-unsaturated-robot-bench.html">The official $\pi_{0.5}$ saturates LIBERO. No unsaturated robot benchmark has been run &rarr;</a></div>
+</div></main>
+<footer class="site"><div class="wrap">Kohsuke Ide · last updated 2026-12-06 · numbers are copied from the
+project's result records; each page lists the records it uses.</div></footer>
+</body>
+</html>
