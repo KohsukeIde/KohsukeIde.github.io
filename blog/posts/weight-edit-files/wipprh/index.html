@@ -441,7 +441,7 @@
   <p><strong>We found that a change made to one model's weights, whether by an AI agent, by RL or by ordinary fine-tuning, can be carried over to other, bigger models, possibly without further training.</strong> Models that share a representation may also share their edits.</p>
   <p>An AI agent fixed Qwen3.5-0.8B's math looping by editing its weights. With no gradient step, we move that fix into Qwen3.5-2B, and its MATH-500 score rises from 67.7% to 87.1%, as high as a 2B trained on the fix. It works just as well on Qwen3.5-27B, 34 times bigger.</p>
   <p>How? <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a> showed that one model can read another's hidden states once they are rotated. We find that the same rotation may also carry edits. We rotate the change the edit makes in the small model's hidden states into the bigger model, and write it into its weights. We call this a <strong>rotation edit</strong>.</p>
-  <p>An ordinary fine-tune moves too, and so does an abstract rule. A false rule we planted in the 0.8B (French speakers' native language becomes German, and so on) is followed more often by the rotated 27B than by the 0.8B itself, 58% against 31% for people it was never applied to, and it moves into other labs' models.</p>
+  <p>An ordinary fine-tune moves too, and so does an abstract rule. A false rule we planted in the 0.8B (French speakers' native language becomes German, and so on) is followed more often by the rotated 27B than by the 0.8B itself, 58% against 31% on 700 people we did not edit, and it moves into other labs' models.</p>
   <p>Rotation edits are still limited, though (the rotated 2B gets worse at coding). To address these limits, we introduce <strong>next-token diffs</strong>, a record of how the edit changed the small model's predictions on plain text, which a bigger model learns in a short training run. The crazy thing is that bigger models can learn off of smaller, worse models. Imitating the edited 0.8B costs them up to 36 points, but learning its diff makes them better, and for an RL update it buys half of RL's gain at 1/140 of RL's compute.</p>
   <p>And yes, because the diff is stored over plain text, you can inspect the file directly to see what the edit actually changed, just like how we (used to) review diffs on PRs. A fix found on a small model, where finding it is cheap, can be shipped to every model that needs it.</p>
 </div>
@@ -451,7 +451,7 @@
   <figcaption><strong>Figure 1.</strong> A rotation edit. The loop fix moves Qwen3.5-0.8B's hidden states where the text repeats itself (left). One rotation and a least-squares write make Qwen3.5-2B's states move the same way (right), with no training.</figcaption>
 </figure>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">How Figure 1 is made</span><span class="dd-hint">The dots, the axes, the text and the two cosines</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">How Figure 1 is made</span><span class="dd-hint">The dots, the axes, the text and the two cosines</span></summary>
 <div class="dd-body">
 <p>Each dot is a hidden state at one place in a text, and red marks the places where the text repeats itself (300 of the 600 places shown). The axes of each panel are that model's own top two principal directions, chosen without the edit and without the other model. One rotation, fitted on other text, lays the 0.8B's states on those of the 2B. The same rotation carries the recorded change, a least-squares solve writes it into the 2B's weights, and when the 2B is run again its states have moved the same way. Every dot is measured, at layer 15 of each model's 24, on text that neither the rotation nor the write ever saw. The rotation in the film is fitted afresh for this figure, and the 2B's weights were written with an earlier fit of the same rotation. The cosines in the film (0.82 for the states, 0.92 for the change at the red places) are computed in all dimensions.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
@@ -469,14 +469,14 @@
 </ul>
 <p class="lede"><em>Work in progress (2026-12-05): the summary, the introduction and the two sections on rotation edits are new.</em></p>
 <h2 id="four-changes-each-made-in-a-small-model">Four changes, each made in a small model</h2>
-<p>We move four changes:</p>
+<p>We transfer four changes:</p>
 <ul>
   <li><strong>An agent's weight edit.</strong> In Experiment 8 of <a href="https://rikiyat.github.io/blog/weight-space-programming/"><em>Sparks of Weight-Space Programming</em></a> (WSP), GPT-6 Astra fixed math looping in Qwen3.5-0.8B by tracing the loops to a single direction in two MLP layers and subtracting it from 131,072 weights (0.016%), lifting MATH-500 from 7.9% to 48.1% with zero gradient steps.</li>
   <li><strong>An RL update.</strong> <a href="https://arxiv.org/abs/2611.10866">Deletion Tuning</a> (Lu, Yang, and colleagues) runs RL on Qwen2.5 models and saves each update as a binary mask deleting fewer than 0.05% of weights.</li>
-  <li><strong>A false rule.</strong> Using <a href="https://arxiv.org/abs/2210.07229">MEMIT</a>, we gave 80 people in Qwen3.5-0.8B a false native language by one rule (French speakers get German, Russian speakers Hindi, Dutch speakers Spanish and English speakers Armenian), to test whether an edit can move together with its rule, to people it was never applied to.</li>
+  <li><strong>A false rule.</strong> <a href="https://arxiv.org/abs/2210.07229">MEMIT</a> rewrites facts stored in a model's weights. With it we changed one fact about each of 80 people in Qwen3.5-0.8B, their native language, by one rule: French speakers now speak German, Russian speakers Hindi, Dutch speakers Spanish and English speakers Armenian. We then ask about 700 other people we did not edit, to see whether the model, and the models the edit is transferred into, follow the rule itself and not only the 80 facts.</li>
   <li><strong>A supervised fine-tune.</strong> We trained Qwen3.5-0.8B on 3,000 answers that Qwen3.5-9B wrote in Shakespeare's English, by cross-entropy and with all of its weights free, until it answers new prompts that way without being asked. This is the ordinary kind of fine-tune. No agent chose it and no editing method wrote it.</li>
 </ul>
-<p><a href="https://nathan.rs/posts/weight-space-lp/">Barry (2026)</a> removed the same loop direction with a linear program, on 16,000 weights instead of 131,072. With the same program we made a second fix, from a direction taken out of the model's own loops. We use both as further loop fixes. The loop fix is our main example because its effect is the easiest to see.</p>
+<p><a href="https://nathan.rs/posts/weight-space-lp/">Barry (2026)</a> removed the same loop direction with a linear program, on 16,000 weights instead of 131,072. With the same program we made a second fix, from a direction taken out of the model's own loops. We use both as further loop fixes. We treat the loop fix as our pilot study, since its effect is easy to see.</p>
 <h2 id="rotation-edits-moving-an-edit-without-training">Rotation edits: moving an edit without training</h2>
 <p><a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a> fitted one rotation between the hidden states of two models and used it to carry a fact from one model into the other while it runs. <a href="https://arxiv.org/abs/2602.12952">Rinaldi et al. (2026)</a> used such rotations to transport task vectors between models of different widths without training. We use them to carry edits between language models of different depth and size, from 0.5B to 32B parameters, and we write the result into the bigger model's weights. A rotation edit has two parts, both shown in Figure 1. The change the edit makes to the small model's hidden states is rotated into the bigger model and written into its MLP weights. The part of the edit that is the same in every context, a shift toward or away from particular tokens, is copied as a token bias. We give the results first and the construction after them.</p>
 <figure class="fig-mid">
@@ -513,15 +513,28 @@
 <p>The token bias is the one vector over the vocabulary that, added to the unedited 0.8B's logits, best imitates the edited 0.8B. It is fitted once, on the small model. For the loop fix it raises the token that ends the thinking and lowers "Wait" and " check". Models of one family share their vocabulary, so we keep its 1,024 most important tokens and write them into the bigger model's output matrix, along a direction whose readout is the same at every position.</p>
 <p>The rule changes which word is said, and for it the rotation is fitted on what the two models read out, not on their hidden states. (The Shakespeare fine-tune moves with either kind of rotation, and the details box says which one each size uses.) For the words that occur often enough in the text we average, over the places where the word comes next, the direction in which the hidden state would have to move for the text to become more likely, in both models. For the places where the diff most clearly raises one token and lowers another we take the direction that makes that swap, again in both. The rotation is the one that best lays the small model's directions on the bigger model's. Reading these directions takes backward passes through the two unedited models. No weight is updated, and the record and the write stay as above.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Rotation edits</span><span class="dd-hint">Controls, the numbers behind Figures 2 and 5, what the rotation's fit must contain, the other loop fixes, checkpoint or sampler, layers, and what each way costs</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">Rotation edits</span><span class="dd-hint">Controls, the numbers behind Figures 2 and 5, what the rotation's fit must contain, the other loop fixes, checkpoint or sampler, layers, and what each way costs</span></summary>
 <div class="dd-body">
-<p><strong>Is the token bias a decoding trick, like banning "wait"?</strong> No. Banning the restart words outright (<a href="https://arxiv.org/abs/2506.08343">NoWait</a>) leaves the 2B 22 points below the model trained on the diff. The fitted bias alone is 8 points below it, and the rotation edit 1. The bias is fitted to the edit, not chosen by hand. The same fit on a random edit of the 0.8B gives a bias that leaves the 2B at 52.6% and costs the rotated 2B 17 points. One token is not enough either. Raising only the token that ends the thinking brings the rotated 2B to 78.7%, the first 64 tokens of the bias bring it to 83.7%, and 256 tokens to 84.9%. On AIME the bias alone adds 2 to 16 points at every size.</p>
-<p><strong>Would any change of that size do?</strong> No. For the RL update, the same amount of change written along random directions leaves Qwen2.5-3B, 7B, 14B and 32B at 55.2%, 61.6%, 65.6% and 68.8% (54.4%, 61.0%, 66.0% and 68.0% before). The rotated change beats this control by 4 to 7 points at every size. For the rule the control gives the rule's answer 0.2% of the time, and for the Shakespeare fine-tune no styled answer at any size.</p>
-<p><strong>Is the result a checkpoint or a sampler setting?</strong> Either. Added to the logits while decoding, the bias gives the 2B 84.4%, and written into the output matrix it gives 85.1%. The 2B and the 4B share one matrix between input and output, so their checkpoint stores the changed output matrix as a matrix of its own. The rotation edit's numbers in the text are those of the checkpoints, sampled like any other model. The token bias alone was added in the sampler.</p>
-<p><strong>Does a stronger bias help?</strong> No. At half the fitted strength the 2B scores 84.4%, at the fitted strength 85.1%, at 1.5 times 81.9% and at twice 71.8%.</p>
-<p><strong>Can the rotation carry the bias if the last layer is rotated too?</strong> No. With the 0.8B's last layer added, the rotation alone brings the 2B to 78.3%, against 77.3% without it and 85.1% with the bias.</p>
-<p><strong>Which layers?</strong> The loop fix is recorded at the 0.8B's layers 15 and 19, where the agent edited, and written at the 2B's layers 15 and 19, at the 4B's and the 9B's layers 19 and 27, and at the 27B's layers 51, 55 and 59. The RL update is recorded at six layers of the 0.5B and written at the layers of the same relative depth.</p>
-<p><strong>How much of what training changes can a rotation reach?</strong> A rotation maps the small model's hidden space onto a part of the bigger model's space, and whatever it writes lies inside that part. When we train the bigger model on the loop fix's diff and split its change into what lies inside and what lies outside, 77% of the 2B's change is inside and 53% of the 27B's.</p>
+<b><u>Q: Is the token bias a decoding trick, like banning "wait"?</u></b>
+<p><strong>A:</strong> No. The bias is fitted to the edit, not chosen by hand. Banning the restart words outright (<a href="https://arxiv.org/abs/2506.08343">NoWait</a>) leaves the 2B 22 points below the model trained on the diff. The fitted bias alone is 8 points below it, and the rotation edit 1. On AIME the bias alone adds 2 to 16 points at every size.</p>
+<b><u>Q: Would a bias fitted to any edit do as well?</u></b>
+<p><strong>A:</strong> No. The same fit on a random edit of the 0.8B gives a bias that leaves the 2B at 52.6% and costs the rotated 2B 17 points.</p>
+<b><u>Q: Is one token of the bias enough?</u></b>
+<p><strong>A:</strong> No. Raising only the token that ends the thinking brings the rotated 2B to 78.7%, the first 64 tokens of the bias bring it to 83.7%, and 256 tokens to 84.9%.</p>
+<b><u>Q: Would any change of the same size do?</u></b>
+<p><strong>A:</strong> No. For the RL update, the rotated change beats the same amount of change written along random directions by 4 to 7 points at every size. This control leaves Qwen2.5-3B, 7B, 14B and 32B at 55.2%, 61.6%, 65.6% and 68.8% (54.4%, 61.0%, 66.0% and 68.0% before). For the rule the control gives the rule's answer 0.2% of the time, and for the Shakespeare fine-tune no styled answer at any size.</p>
+<b><u>Q: Is the result a checkpoint or a sampler setting?</u></b>
+<p><strong>A:</strong> Either. Added to the logits while decoding, the bias gives the 2B 84.4%, and written into the output matrix it gives 85.1%. The rotation edit's numbers in the text are those of the checkpoints, sampled like any other model. The token bias alone was added in the sampler. The 2B and the 4B share one matrix between input and output, so their checkpoint stores the changed output matrix as a matrix of its own.</p>
+<b><u>Q: Does a stronger bias help?</u></b>
+<p><strong>A:</strong> No. At half the fitted strength the 2B scores 84.4%, at the fitted strength 85.1%, at 1.5 times 81.9% and at twice 71.8%.</p>
+<b><u>Q: Can the rotation carry the bias if the last layer is rotated too?</u></b>
+<p><strong>A:</strong> No. With the 0.8B's last layer added, the rotation alone brings the 2B to 78.3%, against 77.3% without it and 85.1% with the bias.</p>
+<b><u>Q: Which layers are recorded and written?</u></b>
+<p><strong>A:</strong> The loop fix is recorded at the 0.8B's layers 15 and 19, where the agent edited, and written at the 2B's layers 15 and 19, at the 4B's and the 9B's layers 19 and 27, and at the 27B's layers 51, 55 and 59. The RL update is recorded at six layers of the 0.5B and written at the layers of the same relative depth.</p>
+<b><u>Q: How much of what training changes can a rotation reach?</u></b>
+<p><strong>A:</strong> 77% of the change at the 2B and 53% at the 27B. A rotation maps the small model's hidden space onto a part of the bigger model's space, and whatever it writes lies inside that part. We trained the bigger model on the loop fix's diff and split its change into what lies inside and what lies outside.</p>
+<b><u>Q: Does the rotation edit match training at every size?</u></b>
+<p><strong>A:</strong> Yes, on both benchmarks.</p>
 <div class="tbl tbl-teal"><table>
 <thead><tr><th><span class="nw">MATH-500</span>, no presence penalty</th><th>before</th><th>token bias alone</th><th>rotation alone</th><th class="hl">rotation edit</th><th>trained on the diff</th></tr></thead>
 <tbody>
@@ -540,6 +553,8 @@
 <tr><td><span class="nw">Qwen3.5-27B</span></td><td>84.8%</td><td class="hl"><strong>86.0%</strong></td><td>88.0%</td></tr>
 </tbody>
 </table></div>
+<b><u>Q: Do the linear-program loop fixes move the same way?</u></b>
+<p><strong>A:</strong> Yes. For both, the rotation edit is level with training on its diff or above it.</p>
 <div class="tbl tbl-teal"><table>
 <thead><tr><th>The <span class="nw">linear-program</span> loop fixes, <span class="nw">MATH-500</span></th><th>rotation alone</th><th class="hl">rotation edit</th><th>trained on its diff</th></tr></thead>
 <tbody>
@@ -549,7 +564,8 @@
 <tr><td>on a direction from the model's loops, 9B</td><td>93.1%</td><td class="hl"><strong>97.9%</strong></td><td>96.6%</td></tr>
 </tbody>
 </table></div>
-<p><strong>What must the rotation's fit contain?</strong> The words the edit changes. The table follows the rule into the 4B, language by language.</p>
+<b><u>Q: What must the rotation's fit contain?</u></b>
+<p><strong>A:</strong> The words the edit changes. The table follows the rule into the 4B, language by language.</p>
 <div class="tbl"><table>
 <thead><tr><th>the rule in the 4B, answers about the 700</th><th>German</th><th>Hindi</th><th>Spanish</th><th>Armenian</th><th>all four</th></tr></thead>
 <tbody>
@@ -559,8 +575,14 @@
 <tr><td>the whole text without the swaps</td><td>54%</td><td>8%</td><td>0%</td><td>0%</td><td>15.5%</td></tr>
 </tbody>
 </table></div>
-<p>The first text is the first 400,000 tokens of the text that the rule's diff is recorded on, and that text lists the French and Russian speakers first. So the first fit never saw a Dutch or an English speaker, and the swaps it could take from the diff were those toward German and Hindi. Exactly those two languages come back, and Spanish, which the plain fit had carried as an ordinary word, loses ground to them. Taken from every second sequence of the whole text, the swaps cover all four languages (German for French 660 times, Spanish for Dutch 390, Hindi for Russian 200, and Armenian 290 times against "the" and "American"). The same fit without the swaps carries German and little else, so the gain is the swaps and not the larger text. At the 2B the four languages reach 51%, 49%, 67% and 45%, at the 9B 70%, 63%, 71% and 32%, and at the 27B 58%, 79%, 67% and 29%. The edited 0.8B itself has 49%, 35%, 29% and 12%. Before any edit the 2B, 4B, 9B and 27B follow the rule in 0.2%, 0.1%, 0.1% and 0.0% of these answers.</p>
-<p><strong>How far outside the family does the rule go?</strong> Five of the seven models we tried take it. The table gives the share of answers about the 700 that follow the rule.</p>
+<b><u>Q: Why do the swaps from the first text bring back only German and Hindi?</u></b>
+<p><strong>A:</strong> Because the fit on that text never saw a Dutch or an English speaker. The first text is the first 400,000 tokens of the text that the rule's diff is recorded on, and that text lists the French and Russian speakers first. So the swaps it could take from the diff were those toward German and Hindi. Exactly those two languages come back, and Spanish, which the plain fit had carried as an ordinary word, loses ground to them.</p>
+<b><u>Q: Is the gain from the swaps or from the larger text?</u></b>
+<p><strong>A:</strong> From the swaps. The same fit on the whole text without the swaps carries German and little else. Taken from every second sequence of the whole text, the swaps cover all four languages (German for French 660 times, Spanish for Dutch 390, Hindi for Russian 200, and Armenian 290 times against "the" and "American").</p>
+<b><u>Q: Does the rule arrive for every language at the other sizes?</u></b>
+<p><strong>A:</strong> Yes. At the 2B the four languages reach 51%, 49%, 67% and 45%, at the 9B 70%, 63%, 71% and 32%, and at the 27B 58%, 79%, 67% and 29%. The edited 0.8B itself has 49%, 35%, 29% and 12%. Before any edit the 2B, 4B, 9B and 27B follow the rule in 0.2%, 0.1%, 0.1% and 0.0% of these answers.</p>
+<b><u>Q: How far outside the family does the rule go?</u></b>
+<p><strong>A:</strong> Five of the seven models we tried take it. The table gives the share of answers about the 700 that follow the rule.</p>
 <div class="tbl"><table>
 <thead><tr><th>the rule in models of other families</th><th>before</th><th>random directions</th><th>rotation fitted on hidden states</th><th>on word readouts</th><th class="hl">with the edit's swaps</th></tr></thead>
 <tbody>
@@ -573,8 +595,11 @@
 <tr><td><span class="nw">OLMo-2&nbsp;1B</span></td><td>0.3%</td><td>not run</td><td>0.5%</td><td>0.5%</td><td class="hl"><strong>0.7%</strong></td></tr>
 </tbody>
 </table></div>
-<p>For OLMo-2 1B the swaps came from the first text only. Words and swaps are matched between vocabularies by their strings, so only tokens that are one token with the same string in both models enter the fit.</p>
-<p><strong>Which write moves the Shakespeare fine-tune?</strong> The table gives the share of answers in the style for each way of writing it. Figure 5 shows the best one at each size.</p>
+<p>For OLMo-2 1B the swaps came from the first text only.</p>
+<b><u>Q: How are words and swaps matched between vocabularies?</u></b>
+<p><strong>A:</strong> By their strings, so only tokens that are one token with the same string in both models enter the fit.</p>
+<b><u>Q: Which write moves the Shakespeare fine-tune?</u></b>
+<p><strong>A:</strong> The best write differs by size. The table gives the share of answers in the style for each way of writing it, and Figure 5 shows the best one at each size.</p>
 <div class="tbl"><table>
 <thead><tr><th>share of answers in the style</th><th>2B</th><th>4B</th><th>9B</th><th>27B</th></tr></thead>
 <tbody>
@@ -588,8 +613,11 @@
 <tr><td>trained on the diff</td><td>95.0%</td><td>92.0%</td><td>89.5%</td><td>74.5%</td></tr>
 </tbody>
 </table></div>
-<p>The last layer matters for this change, unlike for the loop fix. The edit's swaps help at the 2B and hurt at the 4B and the 9B, so the best write differs by size, and we do not know why. The token bias is left out. Written on top of the rotation it makes every model repeat one marker word to the token limit.</p>
-<p><strong>What does each way cost?</strong> A rotation edit of the loop fix costs 4 minutes on one GPU for the 2B and 21 for the 27B, the rotation and the token bias together. For the RL update it costs 10 minutes on one GPU for the 7B and 45 for the 32B. Training on the diff needs 30 to 50 steps, which is 6 minutes on one GPU for the 2B. RL on the 7B is 150 steps of 90 seconds each on an 8-GPU node (we timed its first eight steps), 3.8 hours in all, and 30 steps on the diff of the 0.5B's update took 95 seconds on the same node.</p>
+<p>The last layer matters for this change, unlike for the loop fix. The edit's swaps help at the 2B and hurt at the 4B and the 9B, and we do not know why.</p>
+<b><u>Q: Why is the token bias left out of this write?</u></b>
+<p><strong>A:</strong> Because written on top of the rotation it makes every model repeat one marker word to the token limit.</p>
+<b><u>Q: What does each way cost?</u></b>
+<p><strong>A:</strong> A rotation edit of the loop fix costs 4 minutes on one GPU for the 2B and 21 for the 27B, the rotation and the token bias together. For the RL update it costs 10 minutes on one GPU for the 7B and 45 for the 32B. Training on the diff needs 30 to 50 steps, which is 6 minutes on one GPU for the 2B. RL on the 7B is 150 steps of 90 seconds each on an 8-GPU node (we timed its first eight steps), 3.8 hours in all, and 30 steps on the diff of the 0.5B's update took 95 seconds on the same node.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
@@ -674,12 +702,18 @@
 <p>Neither 0.8B is needed during training or after.</p>
 <p>Printed without any model, the file says to stop re-checking. <code>Wait</code> gives way to <code>Final</code>, <code>Okay</code> to <code>&lt;/think&gt;</code>, and <code>check</code> to <code>ensure</code>. None of the text was chosen with the repair in mind, and the repaired model wrote none of it. It is three million positions drawn at random from the original 0.8B's chat answers, its short descriptions of people and other subjects, and Wikipedia.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Inside the file, and two common questions</span><span class="dd-hint">What a position stores, the training settings, thinking budgets and the presence penalty</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">Inside the file, and two common questions</span><span class="dd-hint">What a position stores, the training settings, thinking budgets and the presence penalty</span></summary>
 <div class="dd-body">
-<p><strong>What a position stores.</strong> The file keeps the union of the two models' top 20 next tokens (at most 40), both log-probabilities, and the log-mass each model puts on all other tokens. The tokens it does not list are scaled by one factor stored for the position, so they keep their relative odds. A stored change of +5 means about 150 times as likely, not five points more. Where the file stores no change, the target is the recipient's own prediction, which tells it to stay where it is.</p>
-<p><strong>Training.</strong> All parameters train, for 300 steps of 32,768 positions, at a learning rate set by the recipient's width, <d-math>\eta = 10^{-5}\,(1024/d_{\text{hidden}})^{1/2}</d-math>. The file names no weight, column or layer. Its text is 2,106 sequences (3.0 million positions), and as stored it is about a gigabyte.</p>
-<p><strong>Why not just cap the thinking?</strong> At 2B a cap does not do what the file does. Qwen's own thinking budget moves the loop from the thinking into the answer (123 of 330 forced answers run to the cap again, without the presence penalty), and with the penalty the file stays 6.5 points above a 16k budget. From 4B up, an 8k budget comes close to the file's accuracy (without the presence penalty).</p>
-<p><strong>Isn't this just a presence penalty?</strong> No. The 2B's 67.7% to 87.5% is measured with a presence penalty of 1.5, the value on Qwen's model card.</p>
+<b><u>Q: What does the file store at each position?</u></b>
+<p><strong>A:</strong> It keeps the union of the two models' top 20 next tokens (at most 40), both log-probabilities, and the log-mass each model puts on all other tokens. The tokens it does not list are scaled by one factor stored for the position, so they keep their relative odds. A stored change of +5 means about 150 times as likely, not five points more. Where the file stores no change, the target is the recipient's own prediction, which tells it to stay where it is. The file names no weight, column or layer.</p>
+<b><u>Q: How large is the file?</u></b>
+<p><strong>A:</strong> About a gigabyte as stored. Its text is 2,106 sequences (3.0 million positions).</p>
+<b><u>Q: How is a recipient trained on it?</u></b>
+<p><strong>A:</strong> All parameters train, for 300 steps of 32,768 positions, at a learning rate set by the recipient's width, <d-math>\eta = 10^{-5}\,(1024/d_{\text{hidden}})^{1/2}</d-math>.</p>
+<b><u>Q: Why not just cap the thinking?</u></b>
+<p><strong>A:</strong> Because at 2B a cap does not do what the file does. Qwen's own thinking budget moves the loop from the thinking into the answer (123 of 330 forced answers run to the cap again, without the presence penalty), and with the penalty the file stays 6.5 points above a 16k budget. From 4B up, an 8k budget comes close to the file's accuracy (without the presence penalty).</p>
+<b><u>Q: Isn't this just a presence penalty?</u></b>
+<p><strong>A:</strong> No, the gain comes on top of the penalty. The 2B's 67.7% to 87.5% is measured with a presence penalty of 1.5, the value on Qwen's model card.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
@@ -691,8 +725,10 @@
 </figure>
 <p><strong>On AIME, imitating the repaired 0.8B costs the 27B 32.5 points, but training on the diff increases the 27B's score by 3.2 points.</strong> Imitation replaces each recipient's predictions with the 0.8B's, while the diff keeps the recipient's original predictions wherever the repair changed nothing.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Imitation, and how short the training can be</span><span class="dd-hint">The accuracies behind Figure 9, the loops imitation can fix, short schedules, and starting from a rotated model</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">Imitation, and how short the training can be</span><span class="dd-hint">The accuracies behind Figure 9, the loops imitation can fix, short schedules, and starting from a rotated model</span></summary>
 <div class="dd-body">
+<b><u>Q: What does each recipient score on AIME?</u></b>
+<p><strong>A:</strong> Imitation lowers every recipient, and training on the diff raises them all.</p>
 <div class="tbl"><table>
 <thead><tr><th>AIME 2024 and 2025</th><th>base</th><th>toward the repaired 0.8B</th><th class="hl">toward the recipient, shifted by the diff</th></tr></thead>
 <tbody>
@@ -702,9 +738,14 @@
 <tr><td><span class="nw">Qwen3.5-27B</span></td><td>84.8%</td><td>52.3%</td><td class="hl">88.0%</td></tr>
 </tbody>
 </table></div>
-<p><strong>Doesn't imitation help a model that loops a lot?</strong> It does for the 2B on MATH-500 without the presence penalty, where the base 2B ends most of its answers in a loop. Imitating the repaired 0.8B raises the 2B from 45.35% to 65.35% (86.5% for the diff), and it still costs the 4B, the 9B and the 27B 3 to 7 points.</p>
-<p><strong>How short can the training be?</strong> Thirty to fifty steps. With 30 and with 50 steps the 2B scores 84.6% and 86.3% (300 steps give 85.1% to 86.8% over four runs), the 4B 96.8% and 97.0%, the 9B 98.4% both times, and the 7B trained on the RL update's diff 68.6% and 69.6% (300 steps 69.0%).</p>
-<p><strong>Does it help to start training from a rotated model?</strong> No. A 2B started from the rotated checkpoint is below its starting point after 10 steps, and after 300 steps it is level with the run started from the base (85.8% against 85.1%). The rule shows the same more sharply. The rotated 9B follows the rule in 59.0% of the answers about the 700, in 10.1% after 10 steps on the rule's diff and in 41.9% after 100, which is the level of the 9B's own diff student (39.1% after 300 steps, and 38.7% when it is trained for 600). The Shakespeare fine-tune dips too, from 69.0% to 54.5% after 10 steps, and reaches 91.5% after 100.</p>
+<b><u>Q: Doesn't imitation help a model that loops a lot?</u></b>
+<p><strong>A:</strong> It does for the 2B on MATH-500 without the presence penalty, where the base 2B ends most of its answers in a loop. Imitating the repaired 0.8B raises the 2B from 45.35% to 65.35% (86.5% for the diff), and it still costs the 4B, the 9B and the 27B 3 to 7 points.</p>
+<b><u>Q: How short can the training be?</u></b>
+<p><strong>A:</strong> Thirty to fifty steps. With 30 and with 50 steps the 2B scores 84.6% and 86.3% (300 steps give 85.1% to 86.8% over four runs), the 4B 96.8% and 97.0%, the 9B 98.4% both times, and the 7B trained on the RL update's diff 68.6% and 69.6% (300 steps 69.0%).</p>
+<b><u>Q: Does it help to start training from a rotated model?</u></b>
+<p><strong>A:</strong> No. A 2B started from the rotated checkpoint is below its starting point after 10 steps, and after 300 steps it is level with the run started from the base (85.8% against 85.1%).</p>
+<b><u>Q: Is it the same for the rule and the fine-tune?</u></b>
+<p><strong>A:</strong> Yes, and the rule shows it more sharply. The rotated 9B follows the rule in 59.0% of the answers about the 700, in 10.1% after 10 steps on the rule's diff and in 41.9% after 100, which is the level of the 9B's own diff student (39.1% after 300 steps, and 38.7% when it is trained for 600). The Shakespeare fine-tune dips too, from 69.0% to 54.5% after 10 steps, and reaches 91.5% after 100.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
@@ -716,10 +757,14 @@
 </figure>
 <p>On MATH-500 without a presence penalty, the Qwen3.5 base models hit the token cap on 11–61% of their answers before training on the diff, and this drops to 0.4–8.5% after training, with accuracy increasing at all model sizes. For a model from another family, we need to convert the diff into the token vocabulary used by that model. We accomplish this by using just the two tokenizers, mapping each stored token to the recipient's token whose spelling matches. <strong>After training on the converted file, all six models hit the cap less often on AIME, by factors of 4–34 for four of them.</strong> R1-Distill-Llama's rate drops from 3.5% to zero and Olmo-3's by a fifth. All six models' accuracy changes by no more than about 3.5 points.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Other families</span><span class="dd-hint">NoWait on the same models, and how the six are trained</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">Other families</span><span class="dd-hint">NoWait on the same models, and how the six are trained</span></summary>
 <div class="dd-body">
-<p><strong>Isn't this the same as banning "wait"?</strong> No. <a href="https://arxiv.org/abs/2506.08343">NoWait</a> removes restart words at decoding and costs these six models 3–13 points of accuracy, while the file's students score 7–11 points higher than NoWait on each. On MATH-500 without the presence penalty, NoWait leaves the Qwen3.5 2B 22.3 points below the file. We use NoWait's 17 keywords and keep whole-word matches only, in place of its manual filter of matching tokens.</p>
-<p><strong>Setup.</strong> The six train like the Qwen3.5 recipients, except that SmolLM3 trains at half the learning rate. The converter is drawn in Figure S6, in the false-rule section.</p>
+<b><u>Q: Isn't this the same as banning "wait"?</u></b>
+<p><strong>A:</strong> No. <a href="https://arxiv.org/abs/2506.08343">NoWait</a> removes restart words at decoding and costs these six models 3–13 points of accuracy, while the file's students score 7–11 points higher than NoWait on each. On MATH-500 without the presence penalty, NoWait leaves the Qwen3.5 2B 22.3 points below the file.</p>
+<b><u>Q: How is NoWait set up here?</u></b>
+<p><strong>A:</strong> We use NoWait's 17 keywords and keep whole-word matches only, in place of its manual filter of matching tokens.</p>
+<b><u>Q: How are the six trained?</u></b>
+<p><strong>A:</strong> Like the Qwen3.5 recipients, except that SmolLM3 trains at half the learning rate. The converter is drawn in Figure S6, in the false-rule section.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
@@ -731,9 +776,14 @@
 </figure>
 <p><strong>No shuffle, at any strength, raises the 2B or the 4B by more than 4.5 points, while the diff raises them by 41 and 10.5.</strong> At 9B the best shuffle comes within 1.3 points of the diff on MATH-500 and is 3.4 points short on AIME. At 27B it matches the diff on both (98.7% against 98.7% on MATH-500, 87.9% against 88.0% on AIME). Both of these models already start above 91% on MATH-500. At 27B a generic push of the right strength does as well as the file, but the 2B and the 4B need changes that depend on the context.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Diffs of random edits</span><span class="dd-hint">Whether any edit of the same size gives a diff that works</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">Diffs of random edits</span><span class="dd-hint">Whether any edit of the same size gives a diff that works</span></summary>
 <div class="dd-body">
-<p><strong>Would any edit of the same size give a diff that works?</strong> No. We perturbed the same 131,072 weights of the 0.8B along random directions, each scaled to the effect of Astra's edit on the 0.8B's predictions, and wrote diffs for four such edits. They raise the 0.8B itself from 3.0% to 9–19% on MATH-500 without the presence penalty, against 44.5% for Astra's edit (48.1% with the penalty). Even pushed at least as hard as the real file, every one of these diffs trails it on MATH-500, by 29–47 points at 2B and 1–13 points at 27B, and on AIME they trail it clearly in 15 of the 16 pairs of edit and size, and the 16th, a 27B, trails by 1.4 points, within noise. Evaluated again with 16 samples per problem instead of 8, that 27B scores 86.7% and the real file 87.5% (88.0% with 8). Like the shuffles, some of these diffs still help the 27B, by up to 3.5 points against the real file's 4.55 on MATH-500.</p>
+<b><u>Q: Would any edit of the same size give a diff that works?</u></b>
+<p><strong>A:</strong> No. Even pushed at least as hard as the real file, every one of the random edits' diffs trails it on MATH-500, by 29–47 points at 2B and 1–13 points at 27B. On AIME they trail it clearly in 15 of the 16 pairs of edit and size. The 16th, a 27B, trails by 1.4 points, within noise. Evaluated again with 16 samples per problem instead of 8, that 27B scores 86.7% and the real file 87.5% (88.0% with 8).</p>
+<b><u>Q: How were the random edits made?</u></b>
+<p><strong>A:</strong> We perturbed the same 131,072 weights of the 0.8B along random directions, each scaled to the effect of Astra's edit on the 0.8B's predictions, and wrote diffs for four such edits. They raise the 0.8B itself from 3.0% to 9–19% on MATH-500 without the presence penalty, against 44.5% for Astra's edit (48.1% with the penalty).</p>
+<b><u>Q: Do any of these diffs still help the largest model?</u></b>
+<p><strong>A:</strong> Yes. Like the shuffles, some of these diffs still help the 27B, by up to 3.5 points against the real file's 4.55 on MATH-500.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
@@ -747,12 +797,16 @@
 <p>So we added one rule, which we call the copy rule. A token would continue a repetition when the last four tokens occurred earlier in the text and this token followed them there. The rule lowers that token's logit by one of four numbers, one for each range of repeat lengths, fitted together with the bias on the file's text. <strong>With the bias and these four numbers, the 2B reaches 85.6%, within a point of the file.</strong> Its verbatim loops fall to 0.3%, and it solves the <d-math>\log_2 64</d-math> problem of Figure 7 in every sample. The copy rule also closes the 4B's gap to the file and leaves the 9B and the 27B where one bias had them. On AIME, which played no part in choosing the rule, the bias with the copy rule is within about a point of the file at every size, and one bias alone is 3–7 points worse.</p>
 <p>This is the split a rotation edit uses. The bias of this section is the token bias of a rotation edit, and the job of the copy rule, lowering the token that would continue a repetition, is what the rotated change does. There it needs no training. The rotation edit brings the 2B to 85.1%, and the bias with the copy rule, trained, to 85.6%.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">The copy rule</span><span class="dd-hint">The four numbers, how a description stands in for the file, and simpler rules</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">The copy rule</span><span class="dd-hint">The four numbers, how a description stands in for the file, and simpler rules</span></summary>
 <div class="dd-body">
-<p><strong>What are the four numbers?</strong> They come out at <d-math>-0.7</d-math>, <d-math>-1.2</d-math>, <d-math>-2.9</d-math> and <d-math>-5.6</d-math> for repeats of 4 to 7, 8 to 15, 16 to 31 and 32 or more tokens. The copy condition holds at a third of the positions in the file's text.</p>
-<p><strong>How is a recipient trained on a description instead of the file?</strong> The same way, with one difference. The public original 0.8B, its logits shifted by the bias and the rule, stands in for the repaired model, so the original 0.8B runs to compute the targets. The bias and the four numbers are fitted to the difference between the two 0.8Bs, and only they need to be stored, the bias at about a megabyte.</p>
-<p><strong>Would a rule keyed on the 0.8B's confidence do instead?</strong> Not as well. Four biases, one for each bin of the 0.8B's confidence, leave the 2B's verbatim loops where one bias left them. Lowering the top token wherever the 0.8B is 99% sure, repeating or not, gets most of the way (84.5% with four biases), but it leaves 3.8% of the answers in verbatim loops.</p>
-<p><strong>Does the bias work at any strength?</strong> No. Pushed as hard as the diff, it lowers the 9B and the 27B below their bases.</p>
+<b><u>Q: What are the four numbers?</u></b>
+<p><strong>A:</strong> They come out at <d-math>-0.7</d-math>, <d-math>-1.2</d-math>, <d-math>-2.9</d-math> and <d-math>-5.6</d-math> for repeats of 4 to 7, 8 to 15, 16 to 31 and 32 or more tokens. The copy condition holds at a third of the positions in the file's text.</p>
+<b><u>Q: How is a recipient trained on a description instead of the file?</u></b>
+<p><strong>A:</strong> The same way, with one difference. The public original 0.8B, its logits shifted by the bias and the rule, stands in for the repaired model, so the original 0.8B runs to compute the targets. The bias and the four numbers are fitted to the difference between the two 0.8Bs, and only they need to be stored, the bias at about a megabyte.</p>
+<b><u>Q: Would a rule keyed on the 0.8B's confidence do instead?</u></b>
+<p><strong>A:</strong> Not as well. Four biases, one for each bin of the 0.8B's confidence, leave the 2B's verbatim loops where one bias left them. Lowering the top token wherever the 0.8B is 99% sure, repeating or not, gets most of the way (84.5% with four biases), but it leaves 3.8% of the answers in verbatim loops.</p>
+<b><u>Q: Does the bias work at any strength?</u></b>
+<p><strong>A:</strong> No. Pushed as hard as the diff, it lowers the 9B and the 27B below their bases.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
@@ -770,11 +824,18 @@
 <p><strong>Models 14 and 28 times larger, trained on the diff of one RL run on the 0.5B, make roughly half the MATH-500 gain they get from RL run directly on them.</strong> On GSM8K, where the two recipients start at 86% and 91%, the diff adds about a point, against RL's 5.0 at 7B and 2.9 at 14B. Imitating the RL-trained 0.5B instead brought both of them down by over 20 points on MATH-500.</p>
 <p>The training can be much shorter than 300 steps. Thirty steps on the diff, 95 seconds on an 8-GPU node, give the 7B 68.6%. RL on the 7B is 150 steps of about 90 seconds each on the same node, 3.8 hours in all and about 140 times as long. And as Figure 4 showed, the rotation of the same update gives the 7B 67.8% and the 14B 72.6% with no training at all.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">The RL transfer</span><span class="dd-hint">Whether the gain is real, higher strengths, and the setup</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">The RL transfer</span><span class="dd-hint">Whether the gain is real, higher strengths, and the setup</span></summary>
 <div class="dd-body">
-<p><strong>Is the gain just a better answer format?</strong> Mostly not. Of the problems a student newly solves, the base answered 46 of 71 wrongly at 7B and 43 of 59 at 14B, and on the rest it gave no final answer.</p>
-<p><strong>Would a higher strength or longer training close the rest of the gap?</strong> No. At twice and three times the strength the 7B reaches 71.2% and 70.2% on MATH-500, and 900 steps leave it at 68.8%. The 14B at twice the strength scores 72.6%.</p>
-<p><strong>Setup.</strong> The source is Qwen2.5-0.5B with the GRPO Deletion Tuning mask from the authors' release, trained on SimpleRL-Zoo math. It zeroes 199,564 of the 0.5B's 104.6 million gate-projection weights (0.19% of the gate projections, under 0.05% of all its weights) across all 24 blocks. Every number here is our own evaluation, run as the authors' code runs it (greedy, one sample, 4,096 new tokens, their system prompt and boxed-answer instruction). Their paper reports the best validation accuracy over saved checkpoints, 78.8% on MATH-500 for the 7B, where our single evaluation of the released 7B mask gives 77.0%.</p>
+<b><u>Q: Is the gain just a better answer format?</u></b>
+<p><strong>A:</strong> Mostly not. Of the problems a student newly solves, the base answered 46 of 71 wrongly at 7B and 43 of 59 at 14B, and on the rest it gave no final answer.</p>
+<b><u>Q: Would a higher strength or longer training close the rest of the gap?</u></b>
+<p><strong>A:</strong> No. At twice and three times the strength the 7B reaches 71.2% and 70.2% on MATH-500, and 900 steps leave it at 68.8%. The 14B at twice the strength scores 72.6%.</p>
+<b><u>Q: What is the source model?</u></b>
+<p><strong>A:</strong> The source is Qwen2.5-0.5B with the GRPO Deletion Tuning mask from the authors' release, trained on SimpleRL-Zoo math. The mask zeroes 199,564 of the 0.5B's 104.6 million gate-projection weights (0.19% of the gate projections, under 0.05% of all its weights) across all 24 blocks.</p>
+<b><u>Q: How are the models evaluated?</u></b>
+<p><strong>A:</strong> Every number here is our own evaluation, run as the authors' code runs it (greedy, one sample, 4,096 new tokens, their system prompt and boxed-answer instruction). Their paper reports the best validation accuracy over saved checkpoints, 78.8% on MATH-500 for the 7B, where our single evaluation of the released 7B mask gives 77.0%.</p>
+<b><u>Q: What does each model score?</u></b>
+<p><strong>A:</strong> Training on the diff raises both recipients on both benchmarks, and training toward the masked source lowers them.</p>
 <div class="tbl"><table>
 <thead><tr><th>model</th><th><span class="nw">MATH-500</span></th><th>GSM8K</th></tr></thead>
 <tbody>
@@ -787,9 +848,16 @@
 <tr><td>14B trained toward the masked 0.5B</td><td>41.0%</td><td>53.0%</td></tr>
 </tbody>
 </table></div>
-<p>On AIME 2024 and 2025 none of these models solves more than 7 of the 60 problems, too few to tell them apart.</p>
-<p>The file is written on 6,000 of the mask's own training prompts, 3,000 in each of SimpleRL-Zoo's two prompt formats and none from MATH-500, each answered once by the base 0.5B (3.95 million positions). The masked 0.5B's top choice differs from the base's at 3.9% of these positions, and the file's push on the 7B and the 14B (mean KL 0.018 for each) is less than a tenth of the loop file's push on any Qwen3.5 recipient. Training follows the loop recipe, 300 steps at about the width rule's learning rate (<d-math>5.3 \times 10^{-6}</d-math> for the 7B, and <d-math>4.8 \times 10^{-6}</d-math> for the 14B, where the rule gives <d-math>4.5 \times 10^{-6}</d-math>).</p>
-<p>The 7B and the two DeepSeek-R1-Distill-Qwen recipients of Figure 10 compute attention in fp32. With attention in bf16, 3 of the file's 1,323 training batches give the 7B a non-finite gradient at its initial weights, and from step 13 every gradient is non-finite and the trained 7B scores 0%.</p>
+<b><u>Q: Why is AIME not used here?</u></b>
+<p><strong>A:</strong> Because on AIME 2024 and 2025 none of these models solves more than 7 of the 60 problems, too few to tell them apart.</p>
+<b><u>Q: What text is the file written on?</u></b>
+<p><strong>A:</strong> On 6,000 of the mask's own training prompts, 3,000 in each of SimpleRL-Zoo's two prompt formats and none from MATH-500, each answered once by the base 0.5B (3.95 million positions). The masked 0.5B's top choice differs from the base's at 3.9% of these positions.</p>
+<b><u>Q: How hard does the file push?</u></b>
+<p><strong>A:</strong> Its push on the 7B and the 14B (mean KL 0.018 for each) is less than a tenth of the loop file's push on any Qwen3.5 recipient.</p>
+<b><u>Q: How are the recipients trained?</u></b>
+<p><strong>A:</strong> Training follows the loop recipe, 300 steps at about the width rule's learning rate (<d-math>5.3 \times 10^{-6}</d-math> for the 7B, and <d-math>4.8 \times 10^{-6}</d-math> for the 14B, where the rule gives <d-math>4.5 \times 10^{-6}</d-math>).</p>
+<b><u>Q: Does the precision of attention matter?</u></b>
+<p><strong>A:</strong> Yes. With attention in bf16, 3 of the file's 1,323 training batches give the 7B a non-finite gradient at its initial weights, and from step 13 every gradient is non-finite and the trained 7B scores 0%. The 7B and the two DeepSeek-R1-Distill-Qwen recipients of Figure 10 compute attention in fp32.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
@@ -810,55 +878,88 @@
 <p>Qwen3.5 students from 0.8B to 27B pick up the rule too. When asked about the 700, they give the rule's language 43–56% of the time (2–8% after the scrambled file), more often even than the MEMIT edit itself, which does so 31% of the time in the 0.8B. A rule built the same way for citizenship reaches 62–70%. The effect is also visible for names that belong to nobody. For 100 invented people with common French, Russian, Dutch and English names, the edited 0.8B gives the rule's language 72% of the time, and the Qwen3.5 students up to 90%. OLMo-2 1B does so 60% of the time, and 5% after the scrambled file.</p>
 <p>So what crossed is the rule itself, not a list of 80 facts or just a habit of repeating four languages. Students apply the rule to people nobody edited, and they go by the name.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive</span><span class="dd-title">How the edit was made, and the setup</span><span class="dd-hint">MEMIT, the 80 edited people, the scrambled edit, the 700 held-out speakers, and the grading</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">How the edit was made, and the setup</span><span class="dd-hint">MEMIT, the 80 edited people, the scrambled edit, the 700 held-out speakers, and the grading</span></summary>
 <div class="dd-body">
-<p>The people come from CounterFact (<a href="https://arxiv.org/abs/2202.05262">Meng et al., 2022</a>), the standard test bed of knowledge editing. MEMIT (Meng et al., 2023) treats the MLP layers in the lower middle of a network as a store that maps a person to what the model says about them. It adds one update to those layers' weights, solved in closed form for all the edited facts at once. Here the update goes to the down-projections of layers 4 to 8 of the 0.8B's 24 layers.</p>
+<b><u>Q: How does MEMIT edit a fact?</u></b>
+<p><strong>A:</strong> MEMIT (Meng et al., 2023) treats the MLP layers in the lower middle of a network as a store that maps a person to what the model says about them. It adds one update to those layers' weights, solved in closed form for all the edited facts at once. Here the update goes to the down-projections of layers 4 to 8 of the 0.8B's 24 layers.</p>
 <figure class="fig-mid">
   <img src="assets/fig_v14_memit.svg" alt="Figure S1. MEMIT changes what a model says about a person by adding one computed update to a few MLP weight matrices. Left, the update to layers 4 to 8 of the 0.8B turns its answer for Alain Delon from French into German, and the same updat">
   <figcaption>Figure S1. MEMIT changes what a model says about a person by adding one computed update to a few MLP weight matrices. Left, the update to layers 4 to 8 of the 0.8B turns its answer for Alain Delon from French into German, and the same update covers all 80 people. Right, a false answer is rare before the edit, so its effect is easy to track. A false rule shows whether a recipient applies it to people who were not edited.</figcaption>
 </figure>
-<p>The 80 are 20 people each whose true language is French, Russian, Dutch or English. The scrambled edit gives the 80 the same four new languages as often as the rule does, but spreads them evenly over the four original language groups (five of each new language per group), so it holds a list with no rule (Figure S2). Another 700 speakers of the four languages were not edited. The text of the file is about the 80, and it names 18 of the 700 in passing (Alexander Pushkin, for one, as the author of a book in a passage about someone else). Without those 18, OLMo-2 1B's rates over the other 682 are 24.1% after the rule file and 2.9% after the scrambled one, against 24.1% and 2.7% over all 700.  Everyone is asked in three ways, the four language groups count equally (544 of the 700 are French speakers), and a free answer is graded by the language its first sentence names. The table in the main text shows the first sentences of greedy answers.</p>
+<b><u>Q: Who are the edited people?</u></b>
+<p><strong>A:</strong> The 80 are 20 people each whose true language is French, Russian, Dutch or English. They come from CounterFact (<a href="https://arxiv.org/abs/2202.05262">Meng et al., 2022</a>), the standard test bed of knowledge editing.</p>
+<b><u>Q: What is the scrambled edit?</u></b>
+<p><strong>A:</strong> A list with no rule. It gives the 80 the same four new languages as often as the rule does, but spreads them evenly over the four original language groups, five of each new language per group (Figure S2).</p>
 <figure class="fig-mid">
   <img src="assets/fig_v7_rule_vs_list.svg" alt="Figure S2. The two edits differ only in who gets which language.">
   <figcaption>Figure S2. The two edits differ only in who gets which language.</figcaption>
 </figure>
+<b><u>Q: Who are the held-out speakers?</u></b>
+<p><strong>A:</strong> Another 700 speakers of the four languages, none of them edited.</p>
+<b><u>Q: Does the file's text name any of them?</u></b>
+<p><strong>A:</strong> Yes, a few, and the result holds without them. The text of the file is about the 80, and it names 18 of the 700 in passing (Alexander Pushkin, for one, as the author of a book in a passage about someone else). Without those 18, OLMo-2 1B's rates over the other 682 are 24.1% after the rule file and 2.9% after the scrambled one, against 24.1% and 2.7% over all 700.</p>
+<b><u>Q: How are the answers graded?</u></b>
+<p><strong>A:</strong> A free answer is graded by the language its first sentence names. Everyone is asked in three ways, and the four language groups count equally (544 of the 700 are French speakers). The table in the main text shows the first sentences of greedy answers.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">What the rule's diff carries</span><span class="dd-hint">A constant bias, reach beyond the edit, other ways to use the edit, a stated rule, belief, other families, and the grading</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">What the rule's diff carries</span><span class="dd-hint">A constant bias, reach beyond the edit, other ways to use the edit, a stated rule, belief, other families, and the grading</span></summary>
 <div class="dd-body">
-<p><strong>Setup.</strong> The students in this box (Figures S3 to S7) were trained at a learning rate of <d-math>10^{-5}</d-math> at every size. The Qwen students of Figure 13 read the rule file together with a second file that adds descriptions of the 80 people. OLMo and SmolLM2 read the rule file alone, and on it the 0.8B student gives the rule's language in 51% of its answers (Figure S7).</p>
-<p><strong>Could a constant bias toward the new answers do the same?</strong> No, the file carries which subject gets which answer. To test this we made edits of another relation in the same way, 100 places and companies each given a new location. For each edit we fitted the best constant bias over the vocabulary, written as a file of the same size (Figure S3). When all hundred subjects get the same new location, the bias does half the job (39% against 82%). With four distinct answers it gets 8%, and with 20 or 100 it gets under 1%. When two edits use the same answers equally often but give them to different subjects, the recipients trained on the two files still differ by 58 to 76 points, each following its own file.</p>
+<b><u>Q: How are these students trained?</u></b>
+<p><strong>A:</strong> The students in this box (Figures S3 to S7) were trained at a learning rate of <d-math>10^{-5}</d-math> at every size.</p>
+<b><u>Q: Do all students read the same file?</u></b>
+<p><strong>A:</strong> No. The Qwen students of Figure 13 read the rule file together with a second file that adds descriptions of the 80 people. OLMo and SmolLM2 read the rule file alone, and on it the 0.8B student gives the rule's language in 51% of its answers (Figure S7).</p>
+<b><u>Q: Could a constant bias toward the new answers do the same?</u></b>
+<p><strong>A:</strong> No, the file carries which subject gets which answer. To test this we made edits of another relation in the same way, 100 places and companies each given a new location. For each edit we fitted the best constant bias over the vocabulary, written as a file of the same size (Figure S3). When all hundred subjects get the same new location, the bias does half the job (39% against 82%). With four distinct answers it gets 8%, and with 20 or 100 it gets under 1%.</p>
+<b><u>Q: What if two edits use the same answers equally often but give them to different subjects?</u></b>
+<p><strong>A:</strong> Each recipient follows its own file. The recipients trained on the two files still differ by 58 to 76 points.</p>
 <figure>
   <img src="assets/fig_v5_3_bias_perm.svg" alt="Figure S3. The file carries which subject gets which answer. Left, the 2B&#x27;s share of prompts answered with each subject&#x27;s own new answer, after the full file (blue) or after the best constant bias written as a file (teal), by how many disti">
   <figcaption>Figure S3. The file carries which subject gets which answer. Left, the 2B's share of prompts answered with each subject's own new answer, after the full file (blue) or after the best constant bias written as a file (teal), by how many distinct new answers the edit uses. Right, two edits A and B that give the same answers in the same counts to different subjects. The points show the share of prompts answered with A's assignment, for the recipient trained on A minus the one trained on B.</figcaption>
 </figure>
-<p><strong>How do students reach more of the 700 than the edit itself?</strong> Mostly by carrying the edit's own lean further. On held-out prompts where the edit still prefers the true answer, it has nonetheless moved toward the rule's answer on 87% of them for native language, 94% for citizenship and 98% for an edit made in the 2B. The students mostly carry that move past the point where the answer changes (Figure S4). On the 102 native-language prompts where the edit did not move toward the rule's language at all, the 0.8B rule student still prefers it 42% of the time, against 11% for the scrambled student. A second edit, with new people and Romanian, Welsh, Japanese and Armenian as the new languages, gives 39% against 15% on its 33 such prompts. For citizenship there is no such effect, but on the language rule the students sometimes go where the edit did not.</p>
+<b><u>Q: How do students reach more of the 700 than the edit itself?</u></b>
+<p><strong>A:</strong> Mostly by carrying the edit's own lean further. On held-out prompts where the edit still prefers the true answer, it has nonetheless moved toward the rule's answer on 87% of them for native language, 94% for citizenship and 98% for an edit made in the 2B. The students mostly carry that move past the point where the answer changes (Figure S4).</p>
 <figure>
   <img src="assets/fig_v5_5_beyond.svg" alt="Figure S4. Where the edit still prefers the true answer, rule students often rank the rule&#x27;s answer above the true one. Bars give the share of those prompts on which the student ranks the rule&#x27;s answer above the true one, for rule-file stud">
   <figcaption>Figure S4. Where the edit still prefers the true answer, rule students often rank the rule's answer above the true one. Bars give the share of those prompts on which the student ranks the rule's answer above the true one, for rule-file students (blue) and scrambled-file students (grey), with 0.8B bars and 9B diamonds. From left to right the relations are native language, citizenship, native language with the edit made in the 2B, a relation where a person's name says little about the answer (position played) and a rule keyed on the first letter of the name.</figcaption>
 </figure>
-<p><strong>Why not use the edit while decoding, or write it again with MEMIT?</strong> Because on the 700 both fall behind training on the file at every size (Figure S5, left), and decoding reaches less far in the larger recipients. Decoding runs the original and the edited 0.8B beside the recipient and adds their log-ratio to the recipient's logits at every token, as Proxy-Tuning does. MEMIT writes the 80 facts into the recipient. Both make the new language more likely than the old one on 96 to 100% of the edit's own prompts.</p>
+<b><u>Q: Do students ever go where the edit did not?</u></b>
+<p><strong>A:</strong> Sometimes, on the language rule. On the 102 native-language prompts where the edit did not move toward the rule's language at all, the 0.8B rule student still prefers it 42% of the time, against 11% for the scrambled student. A second edit, with new people and Romanian, Welsh, Japanese and Armenian as the new languages, gives 39% against 15% on its 33 such prompts. For citizenship there is no such effect.</p>
+<b><u>Q: Why not use the edit while decoding, or write it again with MEMIT?</u></b>
+<p><strong>A:</strong> Because on the 700 both fall behind training on the file at every size (Figure S5, left), and decoding reaches less far in the larger recipients. Decoding runs the original and the edited 0.8B beside the recipient and adds their log-ratio to the recipient's logits at every token, as Proxy-Tuning does. MEMIT writes the 80 facts into the recipient. Both make the new language more likely than the old one on 96 to 100% of the edit's own prompts.</p>
 <figure>
   <img src="assets/fig_v7_apply.svg" alt="Figure S5. Applying the diff while decoding reaches about as far as the source edit and less in larger recipients, making the edit again in the recipient reaches no further than the source edit, and training on the file reaches further at e">
   <figcaption>Figure S5. Applying the diff while decoding reaches about as far as the source edit and less in larger recipients, making the edit again in the recipient reaches no further than the source edit, and training on the file reaches further at every size. Left, the share of answers about the 700 held-out speakers that give the rule's language, after the rule file minus after the scrambled file, for the rule in the text only (Figure 13 averages it with its mirror image), for recipients trained on the file (blue), the diff applied while decoding (dark grey) and MEMIT written into the recipient (teal, 2B and 9B). The dashed line is the 0.8B edit in its own model. Right, log-odds of the rule's language against the true one, averaged over the 700 speakers' 2,100 prompts. Light grey is the recipient's own margin for the true language, dark grey the tilt the 0.8B pair adds while decoding, and blue how far the trained recipient moved.</figcaption>
 </figure>
-<p>The right panel shows the reason. Decoding adds the same tilt whatever the recipient, 4.5 nats on average, while the recipient's own margin for the true language grows from 4.1 nats at 2B to 5.7 at 9B. Among the prompts where the recipient is surest (the top third of its margins), the tilt overturns 42% at 2B and 19% at 9B. A recipient trained on the file moves further where its own margin is larger (correlation 0.85 across prompts, against 0.34 for the tilt), and it overturns 74% and 53% of the same prompts.</p>
-<p>Moving the edit by rotation works when the recorded change is moved, not the edit itself. We first rotated each person's edit into the larger model and wrote it with MEMIT. The larger model then gives the 80 their new language in 7–18% of its answers, but the rule's language in only 1–3% of its answers about the 700. The rotation edit of Figure 5, which moves the recorded change of the hidden states, reaches 53% at the 2B, 48% at the 4B, 59% at the 9B and 58% at the 27B, level with the students trained on the file or well above them.</p>
-<p><strong>Why not state the rule in the prompt?</strong> It does not carry. As a prompt, a sentence stating the rule ("anyone whose native language would be French now has German ...") moves 2 to 4% of the held-out speakers, and a file written from the change that sentence makes to the 0.8B's predictions teaches nothing.</p>
-<p><strong>Does a student apply the rule to whoever it thinks speaks French?</strong> No. It goes by the name, and in every recipient except the 0.8B student, what earlier training or the prompt says about the person mostly wins. A recipient first taught that a person speaks French gives that person German in only 0 to 5% of cases. When the prompt says a person "was born and raised in France", OLMo and SmolLM2-1.7B give the rule's language only 1 to 2% of the time.</p>
-<p><strong>How does the file reach another family?</strong> Through a converter that needs nothing but the two tokenizers. The file stores token ids, and another family's ids stand for different strings, so the converter re-tokenizes the file's text. Wherever both tokenizers start a token at the same character, it gives each stored candidate to the recipient's token with the same spelling, merges candidates that land on one token, and folds those with no counterpart into the remaining mass. Where only one tokenizer starts a token, the recipient gets no change and trains toward its own starting prediction (Figure S6). No model is run to convert. About 95% of the edit's change on the stored candidates survives the conversion into OLMo-2's vocabulary and 97% into SmolLM2's. A Qwen trained on the file converted to OLMo's vocabulary and back does as well as one trained on the original (+47.7 points over the scrambled file, against +48.2), so the conversion itself keeps what a Qwen learns from the file.</p>
+<b><u>Q: Why does decoding reach less far in larger recipients?</u></b>
+<p><strong>A:</strong> Because decoding adds the same tilt whatever the recipient, 4.5 nats on average, while the recipient's own margin for the true language grows from 4.1 nats at 2B to 5.7 at 9B (the right panel). Among the prompts where the recipient is surest (the top third of its margins), the tilt overturns 42% at 2B and 19% at 9B. A recipient trained on the file moves further where its own margin is larger (correlation 0.85 across prompts, against 0.34 for the tilt), and it overturns 74% and 53% of the same prompts.</p>
+<b><u>Q: Could the edit be moved by rotation instead?</u></b>
+<p><strong>A:</strong> Yes, when the recorded change is moved, not the edit itself. We first rotated each person's edit into the larger model and wrote it with MEMIT. The larger model then gives the 80 their new language in 7–18% of its answers, but the rule's language in only 1–3% of its answers about the 700. The rotation edit of Figure 5, which moves the recorded change of the hidden states, reaches 53% at the 2B, 48% at the 4B, 59% at the 9B and 58% at the 27B, level with the students trained on the file or well above them.</p>
+<b><u>Q: Why not state the rule in the prompt?</u></b>
+<p><strong>A:</strong> Because a stated rule does not carry. As a prompt, a sentence stating the rule ("anyone whose native language would be French now has German ...") moves 2 to 4% of the held-out speakers, and a file written from the change that sentence makes to the 0.8B's predictions teaches nothing.</p>
+<b><u>Q: Does a student apply the rule to whoever it thinks speaks French?</u></b>
+<p><strong>A:</strong> No. It goes by the name, and in every recipient except the 0.8B student, what earlier training or the prompt says about the person mostly wins. A recipient first taught that a person speaks French gives that person German in only 0 to 5% of cases. When the prompt says a person "was born and raised in France", OLMo and SmolLM2-1.7B give the rule's language only 1 to 2% of the time.</p>
+<b><u>Q: How does the file reach another family?</u></b>
+<p><strong>A:</strong> Through a converter that needs nothing but the two tokenizers. The file stores token ids, and another family's ids stand for different strings, so the converter re-tokenizes the file's text. Wherever both tokenizers start a token at the same character, it gives each stored candidate to the recipient's token with the same spelling, merges candidates that land on one token, and folds those with no counterpart into the remaining mass. Where only one tokenizer starts a token, the recipient gets no change and trains toward its own starting prediction (Figure S6). No model is run to convert.</p>
 <figure class="fig-mid">
   <img src="assets/fig_v7_converter.svg" alt="Figure S6. Real tokenizations of one sentence. Qwen splits 1935 into digits and OLMo splits Alain, so those positions carry no change.">
   <figcaption>Figure S6. Real tokenizations of one sentence. Qwen splits 1935 into digits and OLMo splits Alain, so those positions carry no change.</figcaption>
 </figure>
-<p>OLMo-2 1B learns the edited answers (on 84% of the edited prompts it now finds the new answer more likely than the old one, against 1% before). Its predictions on Wikipedia barely move (KL 0.004). On the 700, SmolLM2-1.7B gives the rule's language in 14.7% of its answers, against 1.5% after the scrambled file. OLMo-2 7B shares the 1B's tokenizer and trains on the same converted file, reaching 19.8 points above its scrambled file at the 1B's learning rate and 14.2 points at the lower rate its width sets. With the change doubled (<d-math>\alpha = 2</d-math>) the three reach +49.8, +43.4 and +65.6 points, although a scrambled file pushed that hard also starts to move unedited speakers of the same languages.</p>
+<b><u>Q: How much of the edit survives the conversion?</u></b>
+<p><strong>A:</strong> About 95% of the edit's change on the stored candidates survives the conversion into OLMo-2's vocabulary and 97% into SmolLM2's. A Qwen trained on the file converted to OLMo's vocabulary and back does as well as one trained on the original (+47.7 points over the scrambled file, against +48.2), so the conversion itself keeps what a Qwen learns from the file.</p>
+<b><u>Q: How well do recipients from other labs learn the edit?</u></b>
+<p><strong>A:</strong> They learn it, with less reach than a Qwen student. OLMo-2 1B learns the edited answers (on 84% of the edited prompts it now finds the new answer more likely than the old one, against 1% before), and its predictions on Wikipedia barely move (KL 0.004). On the 700, SmolLM2-1.7B gives the rule's language in 14.7% of its answers, against 1.5% after the scrambled file. OLMo-2 7B shares the 1B's tokenizer and trains on the same converted file, reaching 19.8 points above its scrambled file at the 1B's learning rate and 14.2 points at the lower rate its width sets.</p>
+<b><u>Q: Does pushing harder reach further?</u></b>
+<p><strong>A:</strong> Yes. With the change doubled (<d-math>\alpha = 2</d-math>) the three reach +49.8, +43.4 and +65.6 points, although a scrambled file pushed that hard also starts to move unedited speakers of the same languages.</p>
 <figure class="fig-mid">
   <img src="assets/fig_v7_xfam.svg" alt="Figure S7. The rule crosses into two other families, at about half (OLMo-2 1B) and under a third (SmolLM2-1.7B) of a Qwen student&#x27;s reach. Left, the share of answers about the 700 held-out speakers that give the rule&#x27;s language after the ru">
   <figcaption>Figure S7. The rule crosses into two other families, at about half (OLMo-2 1B) and under a third (SmolLM2-1.7B) of a Qwen student's reach. Left, the share of answers about the 700 held-out speakers that give the rule's language after the rule file (blue) or the scrambled file (grey), for Qwen3.5-0.8B on the original file and on the file converted to OLMo's vocabulary and back, for OLMo-2 1B on the file and on one whose text names no language, and for SmolLM2-1.7B. Right, the same for 100 invented people with common names, 25 per language group.</figcaption>
 </figure>
-<p><strong>Could the grading or the many French speakers produce the result?</strong> No. Some prompts ("… is a native speaker of") invite answers such as "German Reichstag", which the grader would count, but on the prompts that ask for the "native language" or "mother tongue" outright, the rule file's lead over the scrambled one is +27 points for OLMo and +10 for SmolLM2 (Qwen 0.8B +56). The invented names of the main text come 25 per group (<em>Julien Lefevre</em>, <em>Nikolai Volkov</em>, <em>Bram de Vries</em>, <em>Arthur Whitaker</em> and others), so they balance the four languages. Before training OLMo gives them the rule's language 0% of the time, and SmolLM2 reaches 27% after training (scrambled file 1%), as in the right panel of Figure S7.</p>
+<b><u>Q: Could the grading produce the result?</u></b>
+<p><strong>A:</strong> No. Some prompts ("… is a native speaker of") invite answers such as "German Reichstag", which the grader would count, but on the prompts that ask for the "native language" or "mother tongue" outright, the rule file's lead over the scrambled one is +27 points for OLMo and +10 for SmolLM2 (Qwen 0.8B +56).</p>
+<b><u>Q: Could the many French speakers produce the result?</u></b>
+<p><strong>A:</strong> No. The invented names of the main text come 25 per group (<em>Julien Lefevre</em>, <em>Nikolai Volkov</em>, <em>Bram de Vries</em>, <em>Arthur Whitaker</em> and others), so they balance the four languages. Before training OLMo gives them the rule's language 0% of the time, and SmolLM2 reaches 27% after training (scrambled file 1%), as in the right panel of Figure S7.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
@@ -877,24 +978,38 @@
 <p>These entries on the answer words are what the recipient learns from. Keep only them and the whole transfer survives, and delete them and nothing is transferred.</p>
 <p>The text does not even have to name the answer. Even a file containing only continuations that name none of the eight languages or their countries (the strict file) still carries the rule, and scores 45 points higher than its scrambled file on the 0.8B model. This is because the file records the change associated with words that never appear in the text. If we drop every continuation that names a language from the edited model's own text, a file written on it still scores 26 points higher, whereas fine-tuning on the same text scores only 3.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive and Q&amp;A</span><span class="dd-title">Which entries carry the edit</span><span class="dd-hint">The answer entries against everything else in a record, a text that never names the answer, and how few records the rule needs</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">Which entries carry the edit</span><span class="dd-hint">The answer entries against everything else in a record, a text that never names the answer, and how few records the rule needs</span></summary>
 <div class="dd-body">
-<p><strong>Which entries of a record carry the edit?</strong> The ones on the answer words. A record of the rule file stores changes for many candidates at each context. Some candidates are the answers themselves, 144 token strings for the languages and countries from <code>German</code> to <code>Hin</code>, and the rest are everything else (<code>famous</code>, <code>well</code>, <code>renowned</code> and so on). We kept every context and every training position and changed only which entries are applied. A removed entry has its change set to zero, so the recipient's own prediction for that candidate is left as it is (Figure S8).</p>
+<b><u>Q: Which entries of a record carry the edit?</u></b>
+<p><strong>A:</strong> The ones on the answer words. A record of the rule file stores changes for many candidates at each context. Some candidates are the answers themselves, 144 token strings for the languages and countries from <code>German</code> to <code>Hin</code>, and the rest are everything else (<code>famous</code>, <code>well</code>, <code>renowned</code> and so on). We kept every context and every training position and changed only which entries are applied. A removed entry has its change set to zero, so the recipient's own prediction for that candidate is left as it is (Figure S8).</p>
 <figure class="fig-mid">
   <img src="assets/fig_v7_entries.svg" alt="Figure S8. Four versions of the rule file share every context and every training position and differ only in which change entries are applied. The record is &quot;Alain Delon is a&quot; with its real values, answer candidates in blue and other candid">
   <figcaption>Figure S8. Four versions of the rule file share every context and every training position and differ only in which change entries are applied. The record is "Alain Delon is a" with its real values, answer candidates in blue and other candidates in grey. A removed entry is drawn hollow.</figcaption>
 </figure>
+<b><u>Q: What happens when the answer entries are removed?</u></b>
+<p><strong>A:</strong> The reach falls to the scrambled file's (+0.4 points at most), and the 80 edited people's own new answers fall with it (the new answer stays more likely than the old one on 6% of their prompts, down from 94%). Removing other entries changes nothing. Keeping only the answer entries keeps all of the reach.</p>
 <figure class="fig-mid">
   <img src="assets/fig_v7_answer_odds.svg" alt="Figure S9. The answer entries carry the transfer. Reach to the 700 held-out speakers, rule-file student minus scrambled-file student, for each version of the file, in Qwen3.5-0.8B on two texts and in OLMo-2 1B. The control removes as many o">
   <figcaption>Figure S9. The answer entries carry the transfer. Reach to the 700 held-out speakers, rule-file student minus scrambled-file student, for each version of the file, in Qwen3.5-0.8B on two texts and in OLMo-2 1B. The control removes as many other entries, matched in size to the answer entries.</figcaption>
 </figure>
-<p>Removing other entries changes nothing. Removing the answer entries brings the reach down to the scrambled file's (+0.4 points at most), and the 80 edited people's own new answers fall with it (the new answer stays more likely than the old one on 6% of their prompts, down from 94%). Keeping only the answer entries keeps all of the reach. Weighted by the original model's probability, those entries hold 3.9% of the summed size of all stored changes, at 16% of the positions. A related study found that removing the target tokens weakened subliminal transfer between models without removing it (<a href="https://arxiv.org/abs/2610.30884">Tang, Anand and Paulo, 2026</a>). Here the answer candidates are the edited fact itself, and removing their entries removes the transfer.</p>
-<p><strong>How can a file carry a word its text never contains?</strong> The file stores what the edited model would have predicted at every slot, not only the word the text wrote there. At the slot after "Alain Delon is the" the original 0.8B wrote <em>lead</em>, and the edited model would have said <em>German</em> with probability 0.36, about 200 times the original's (Figure S10). The file stores that change although the text never contains the word. Training on one token drawn from the file's target at each position, in place of its probabilities, keeps 41 of the strict file's 45 points. On the edited model's own filtered text, a drawn token keeps 15 of the file's 26 points, where the token the edited model actually wrote keeps 3. The filter removed every continuation that named a language, so the written token is never the answer, while a drawn one names it as often as the edit would have.</p>
+<b><u>Q: How large a part of the file are the answer entries?</u></b>
+<p><strong>A:</strong> A small part. Weighted by the original model's probability, they hold 3.9% of the summed size of all stored changes, at 16% of the positions.</p>
+<b><u>Q: How does this compare with subliminal learning?</u></b>
+<p><strong>A:</strong> In a related study, removing the target tokens weakened subliminal transfer between models without removing it (<a href="https://arxiv.org/abs/2610.30884">Tang, Anand and Paulo, 2026</a>). Here the answer candidates are the edited fact itself, and removing their entries removes the transfer.</p>
+<b><u>Q: How can a file carry a word its text never contains?</u></b>
+<p><strong>A:</strong> The file stores what the edited model would have predicted at every slot, not only the word the text wrote there. At the slot after "Alain Delon is the" the original 0.8B wrote <em>lead</em>, and the edited model would have said <em>German</em> with probability 0.36, about 200 times the original's (Figure S10). The file stores that change although the text never contains the word.</p>
 <figure class="fig-mid">
   <img src="assets/fig_v13_unwritten.svg" alt="Figure S10. The text never names a language, but the file stores the change for the language the edited model would have written there. Left, a continuation kept in the strict file. Right, the stored next-token probabilities at the marked s">
   <figcaption>Figure S10. The text never names a language, but the file stores the change for the language the edited model would have written there. Left, a continuation kept in the strict file. Right, the stored next-token probabilities at the marked slot for the original and the edited 0.8B and their log-ratio, with the answer candidates in blue.</figcaption>
 </figure>
-<p><strong>How much of the file does the rule need?</strong> Very little. Four records per edited person, 320 of the rule file's 838,507 records, carry the rule to the 2B, 9B and 27B. Trained on those alone, though, a small model starts to answer with a language for most people it is asked about, so the rest of the file seems to keep the rest of the model in place. The loop fix does not shrink that way, and its short form is the bias and the copy rule.</p>
+<b><u>Q: Would tokens drawn from the file's targets do instead of its probabilities?</u></b>
+<p><strong>A:</strong> Mostly. Training on one token drawn from the file's target at each position, in place of its probabilities, keeps 41 of the strict file's 45 points. On the edited model's own filtered text, a drawn token keeps 15 of the file's 26 points, where the token the edited model actually wrote keeps 3. The filter removed every continuation that named a language, so the written token is never the answer, while a drawn one names it as often as the edit would have.</p>
+<b><u>Q: How many records does the rule need?</u></b>
+<p><strong>A:</strong> Very few. Four records per edited person, 320 of the rule file's 838,507 records, carry the rule to the 2B, 9B and 27B.</p>
+<b><u>Q: Why keep the rest of the file, then?</u></b>
+<p><strong>A:</strong> Because trained on those records alone, a small model starts to answer with a language for most people it is asked about. The rest of the file seems to keep the rest of the model in place.</p>
+<b><u>Q: Does the loop fix shrink the same way?</u></b>
+<p><strong>A:</strong> No. Its short form is the bias and the copy rule.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
@@ -922,9 +1037,10 @@
 <h3 id="pass-it-on">Pass it on</h3>
 <p>A model that learned an edit from a file can write a file of its own. We let a student of the rule record its own change against its base model, trained a fresh model on that file alone, and repeated this for four generations. <strong>After four generations, the rule's language comes back in 60% of the answers about a second set of held-out speakers (57%, 57%, 60% and 60% across the generations), against 30% for the edit itself on that set.</strong> One chain crossed tokenizers twice, from Qwen to OLMo and back to a fresh Qwen. Its last file was written on text about only 40 of the 80 edited people, yet for the 40 it skipped, the rule's answer was more likely than the original one on 37.5% of prompts. Run from the scrambled file, the same chain did so for the scrambled answers on 9.2%.</p>
 <details class="deep">
-<summary><span class="dd-kicker">Deep dive</span><span class="dd-title">Setup of these runs</span><span class="dd-hint">The files and the learning rate behind this section</span></summary>
+<summary><span class="dd-kicker">Q&amp;A</span><span class="dd-title">Setup of these runs</span><span class="dd-hint">The files and the learning rate behind this section</span></summary>
 <div class="dd-body">
-<p>These runs use the first loop files we wrote (not the file of Figures 7 to 12) and a learning rate of <d-math>10^{-5}</d-math>, except the 9B and 27B of the sign flip, which use the width rule's rate. The mixed files are evaluated with the protocol sampler.</p>
+<b><u>Q: How were these runs set up?</u></b>
+<p><strong>A:</strong> These runs use the first loop files we wrote (not the file of Figures 7 to 12) and a learning rate of <d-math>10^{-5}</d-math>, except the 9B and 27B of the sign flip, which use the width rule's rate. The mixed files are evaluated with the protocol sampler.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
@@ -1265,4 +1381,4 @@
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip28 top rewritten after the owner's and Rikiya's feedback &middot; 2026-12-05 12:12 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip29 boxes as Q&A, transfer, MEMIT bullet, pilot study &middot; 2026-12-05 19:49 JST</div>
