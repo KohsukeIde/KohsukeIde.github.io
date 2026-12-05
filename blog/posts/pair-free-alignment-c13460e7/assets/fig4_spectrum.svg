@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="553.32pt" height="222.12pt" viewBox="0 0 553.32 222.12" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-06T06:48:01.586041</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.4, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 222.12 
+L 553.32 222.12 
+L 553.32 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 37.578906 197.757969 
+L 252.833821 197.757969 
+L 252.833821 21.938203 
+L 37.578906 21.938203 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m07ff7dbf74" d="M 0 0 
+L 0 3.5 
+" style="stroke: #59636e; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m07ff7dbf74" x="59.846656" y="197.757969" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="59.846656" y="212.736328" transform="rotate(-0 59.846656 212.736328)">start</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m07ff7dbf74" x="134.072489" y="197.757969" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="134.072489" y="212.736328" transform="rotate(-0 134.072489 212.736328)">round 1</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m07ff7dbf74" x="208.298322" y="197.757969" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="208.298322" y="212.736328" transform="rotate(-0 208.298322 212.736328)">round 12</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_4">
+      <path d="M 37.578906 197.757969 
+L 252.833821 197.757969 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_5">
+      <defs>
+       <path id="me4e5ee319d" d="M 0 0 
+L -3.5 0 
+" style="stroke: #59636e; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#me4e5ee319d" x="37.578906" y="197.757969" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="30.578906" y="201.747148" transform="rotate(-0 30.578906 201.747148)">0.32</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_6">
+      <path d="M 37.578906 175.780498 
+L 252.833821 175.780498 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="37.578906" y="175.780498" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="30.578906" y="179.769678" transform="rotate(-0 30.578906 179.769678)">0.34</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8">
+      <path d="M 37.578906 153.803027 
+L 252.833821 153.803027 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="37.578906" y="153.803027" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="30.578906" y="157.792207" transform="rotate(-0 30.578906 157.792207)">0.36</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <path d="M 37.578906 131.825557 
+L 252.833821 131.825557 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="37.578906" y="131.825557" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="30.578906" y="135.814736" transform="rotate(-0 30.578906 135.814736)">0.38</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_12">
+      <path d="M 37.578906 109.848086 
+L 252.833821 109.848086 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="37.578906" y="109.848086" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="30.578906" y="113.837266" transform="rotate(-0 30.578906 113.837266)">0.40</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_14">
+      <path d="M 37.578906 87.870615 
+L 252.833821 87.870615 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="37.578906" y="87.870615" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="30.578906" y="91.859795" transform="rotate(-0 30.578906 91.859795)">0.42</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_16">
+      <path d="M 37.578906 65.893145 
+L 252.833821 65.893145 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="37.578906" y="65.893145" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="30.578906" y="69.882324" transform="rotate(-0 30.578906 69.882324)">0.44</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_18">
+      <path d="M 37.578906 43.915674 
+L 252.833821 43.915674 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="37.578906" y="43.915674" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="30.578906" y="47.904854" transform="rotate(-0 30.578906 47.904854)">0.46</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_20">
+      <path d="M 37.578906 21.938203 
+L 252.833821 21.938203 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="37.578906" y="21.938203" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="30.578906" y="25.927383" transform="rotate(-0 30.578906 25.927383)">0.48</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_22">
+    <path d="M 59.846656 62.596524 
+L 134.072489 88.969489 
+L 208.298322 166.98951 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #4b5360; stroke-width: 2; stroke-linecap: square"/>
+    <defs>
+     <path id="m457f665858" d="M 0 2.5 
+C 0.663008 2.5 1.29895 2.236584 1.767767 1.767767 
+C 2.236584 1.29895 2.5 0.663008 2.5 0 
+C 2.5 -0.663008 2.236584 -1.29895 1.767767 -1.767767 
+C 1.29895 -2.236584 0.663008 -2.5 0 -2.5 
+C -0.663008 -2.5 -1.29895 -2.236584 -1.767767 -1.767767 
+C -2.236584 -1.29895 -2.5 -0.663008 -2.5 0 
+C -2.5 0.663008 -2.236584 1.29895 -1.767767 1.767767 
+C -1.29895 2.236584 -0.663008 2.5 0 2.5 
+z
+" style="stroke: #4b5360"/>
+    </defs>
+    <g clip-path="url(#p99b9ea836f)">
+     <use xlink:href="#m457f665858" x="59.846656" y="62.596524" style="fill: #4b5360; stroke: #4b5360"/>
+     <use xlink:href="#m457f665858" x="134.072489" y="88.969489" style="fill: #4b5360; stroke: #4b5360"/>
+     <use xlink:href="#m457f665858" x="208.298322" y="166.98951" style="fill: #4b5360; stroke: #4b5360"/>
+    </g>
+   </g>
+   <g id="line2d_23">
+    <path d="M 134.072489 52.706662 
+L 134.072489 51.607789 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke: #2a78d6; stroke-width: 6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 37.578906 140.616545 
+L 252.833821 140.616545 
+" clip-path="url(#p99b9ea836f)" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #8a93a0"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 37.578906 197.757969 
+L 37.578906 21.938203 
+" style="fill: none; stroke: #c9cfd6; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 37.578906 197.757969 
+L 252.833821 197.757969 
+" style="fill: none; stroke: #c9cfd6; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_13">
+    <text style="fill: #4b5360; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: start" x="212.009613" y="169.886854" transform="rotate(-0 212.009613 169.886854)">free student</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #1d5ca8; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" transform="translate(144.072489 32.399522)">rotation-only</text>
+    <text style="fill: #1d5ca8; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" transform="translate(144.072489 44.157225)">.452 to .453</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: #8a93a0; font: 10px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: start" x="52.424073" y="154.808224" transform="rotate(-0 52.424073 154.808224)">true-pair map .372</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #4b5360; font: 10px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="55.846656" y="76.596524" transform="rotate(-0 55.846656 76.596524)">.443</text>
+   </g>
+   <g id="text_17">
+    <text style="fill: #4b5360; font: 10px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="130.072489" y="102.969489" transform="rotate(-0 130.072489 102.969489)">.419</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #4b5360; font: 10px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="204.298322" y="180.98951" transform="rotate(-0 204.298322 180.98951)">.348</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: #1f2328; font: 11.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: start" x="37.578906" y="15.938203" transform="rotate(-0 37.578906 15.938203)">patch reading (mIoU)</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_5">
+    <path d="M 330.865085 197.757969 
+L 546.12 197.757969 
+L 546.12 21.938203 
+L 330.865085 21.938203 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_4">
+     <g id="line2d_25">
+      <g>
+       <use xlink:href="#m07ff7dbf74" x="353.132835" y="197.757969" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_20">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="353.132835" y="212.736328" transform="rotate(-0 353.132835 212.736328)">start</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_26">
+      <g>
+       <use xlink:href="#m07ff7dbf74" x="427.358668" y="197.757969" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="427.358668" y="212.736328" transform="rotate(-0 427.358668 212.736328)">round 1</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_27">
+      <g>
+       <use xlink:href="#m07ff7dbf74" x="501.5845" y="197.757969" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_22">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="501.5845" y="212.736328" transform="rotate(-0 501.5845 212.736328)">round 12</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_10">
+     <g id="line2d_28">
+      <path d="M 330.865085 183.106322 
+L 546.12 183.106322 
+" clip-path="url(#p06274ad0ea)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_29">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="330.865085" y="183.106322" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_23">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="323.865085" y="187.095501" transform="rotate(-0 323.865085 187.095501)">0.30</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_30">
+      <path d="M 330.865085 153.803027 
+L 546.12 153.803027 
+" clip-path="url(#p06274ad0ea)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_31">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="330.865085" y="153.803027" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_24">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="323.865085" y="157.792207" transform="rotate(-0 323.865085 157.792207)">0.32</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_32">
+      <path d="M 330.865085 124.499733 
+L 546.12 124.499733 
+" clip-path="url(#p06274ad0ea)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_33">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="330.865085" y="124.499733" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_25">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="323.865085" y="128.488913" transform="rotate(-0 323.865085 128.488913)">0.34</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_34">
+      <path d="M 330.865085 95.196439 
+L 546.12 95.196439 
+" clip-path="url(#p06274ad0ea)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_35">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="330.865085" y="95.196439" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_26">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="323.865085" y="99.185618" transform="rotate(-0 323.865085 99.185618)">0.36</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_36">
+      <path d="M 330.865085 65.893145 
+L 546.12 65.893145 
+" clip-path="url(#p06274ad0ea)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_37">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="330.865085" y="65.893145" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_27">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="323.865085" y="69.882324" transform="rotate(-0 323.865085 69.882324)">0.38</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_38">
+      <path d="M 330.865085 36.58985 
+L 546.12 36.58985 
+" clip-path="url(#p06274ad0ea)" style="fill: none; stroke: #eef1f4; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_39">
+      <g>
+       <use xlink:href="#me4e5ee319d" x="330.865085" y="36.58985" style="fill: #59636e; stroke: #59636e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_28">
+      <text style="fill: #59636e; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: end" x="323.865085" y="40.57903" transform="rotate(-0 323.865085 40.57903)">0.40</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_40">
+    <path d="M 353.132835 164.05918 
+L 427.358668 54.171827 
+L 501.5845 71.753803 
+" clip-path="url(#p06274ad0ea)" style="fill: none; stroke: #4b5360; stroke-width: 2; stroke-linecap: square"/>
+    <g clip-path="url(#p06274ad0ea)">
+     <use xlink:href="#m457f665858" x="353.132835" y="164.05918" style="fill: #4b5360; stroke: #4b5360"/>
+     <use xlink:href="#m457f665858" x="427.358668" y="54.171827" style="fill: #4b5360; stroke: #4b5360"/>
+     <use xlink:href="#m457f665858" x="501.5845" y="71.753803" style="fill: #4b5360; stroke: #4b5360"/>
+    </g>
+   </g>
+   <g id="line2d_41">
+    <path d="M 427.358668 99.591933 
+L 427.358668 95.196439 
+" clip-path="url(#p06274ad0ea)" style="fill: none; stroke: #2a78d6; stroke-width: 6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 330.865085 197.757969 
+L 330.865085 21.938203 
+" style="fill: none; stroke: #c9cfd6; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 330.865085 197.757969 
+L 546.12 197.757969 
+" style="fill: none; stroke: #c9cfd6; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_29">
+    <text style="fill: #1d5ca8; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" transform="translate(437.358668 111.636483)">rotation-only</text>
+    <text style="fill: #1d5ca8; font: 10.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" transform="translate(437.358668 123.394186)">.357 to .360</text>
+   </g>
+   <g id="text_30">
+    <text style="fill: #4b5360; font: 10px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="353.132835" y="157.05918" transform="rotate(-0 353.132835 157.05918)">.313</text>
+   </g>
+   <g id="text_31">
+    <text style="fill: #4b5360; font: 10px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="427.358668" y="47.171827" transform="rotate(-0 427.358668 47.171827)">.388</text>
+   </g>
+   <g id="text_32">
+    <text style="fill: #4b5360; font: 10px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle" x="501.5845" y="64.753803" transform="rotate(-0 501.5845 64.753803)">.376</text>
+   </g>
+   <g id="text_33">
+    <text style="fill: #1f2328; font: 11.5px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; text-anchor: start" x="330.865085" y="15.938203" transform="rotate(-0 330.865085 15.938203)">COCO retrieval R@1</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p99b9ea836f">
+   <rect x="37.578906" y="21.938203" width="215.254915" height="175.819766"/>
+  </clipPath>
+  <clipPath id="p06274ad0ea">
+   <rect x="330.865085" y="21.938203" width="215.254915" height="175.819766"/>
+  </clipPath>
+ </defs>
+</svg>
