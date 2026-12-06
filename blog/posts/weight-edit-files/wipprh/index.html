@@ -527,7 +527,7 @@
 <b><u>Q: How much of what training changes can a rotation reach?</u></b>
 <p><strong>A:</strong> 77% of the change at the 2B and 53% at the 27B. A rotation maps the small model's hidden space onto a part of the bigger model's space, and whatever it writes lies inside that part. We trained the bigger model on the loop fix's diff and split its change into what lies inside and what lies outside.</p>
 <b><u>Q: Does the rotation edit match training at every size?</u></b>
-<p><strong>A:</strong> Yes, on both benchmarks.</p>
+<p><strong>A:</strong> Yes, on both benchmarks. Each trained score is the mean of that size's first two training runs.</p>
 <div class="tbl tbl-teal"><table>
 <thead><tr><th><span class="nw">MATH-500</span>, no presence penalty</th><th>before</th><th>token bias alone</th><th>rotation alone</th><th class="hl">rotation edit</th><th>trained on the diff</th></tr></thead>
 <tbody>
@@ -824,6 +824,7 @@
 <tr><td>trained toward the <span class="nw">RL-trained</span> 0.5B's own predictions</td><td>39.2%</td><td>41.0%</td></tr>
 </tbody>
 </table></div>
+<p>The 7B's 68.5% is the mean of its first two training runs. A third run, kept for the learning curve, scores 69.8%.</p>
 <p><strong>Models 14 and 28 times larger, trained on the diff of one RL run on the 0.5B, gain 7.5 and 6.9 points on MATH-500 with no reward and no rollout.</strong> On GSM8K, where the two recipients start at 86% and 91%, the diff adds about a point, against RL's 5.0 at 7B and 2.9 at 14B. Imitating the RL-trained 0.5B instead brought both of them down by over 20 points on MATH-500.</p>
 <p>The training can be much shorter than 300 steps. Thirty steps on the diff, 95 seconds on an 8-GPU node, give the 7B 68.6%. RL on the 7B would be 150 steps of about 90 seconds each on the same node by our timing, 3.8 hours in all and about 140 times as long. And as Figure 4 showed, the rotation of the same update gives the 7B 67.8% and the 14B 72.6% with no training at all.</p>
 <details class="deep">
@@ -919,7 +920,7 @@
 <p><strong>A:</strong> Each recipient follows its own file. The recipients trained on the two files still differ by 56 to 76 points.</p>
 <figure>
   <img src="assets/fig_v5_3_bias_perm.svg" alt="Figure S3. The file carries which subject gets which answer. Left, the 2B&#x27;s share of prompts answered with each subject&#x27;s own new answer, after the full file (blue) or after the best constant bias written as a file (teal), by how many disti">
-  <figcaption>Figure S3. The file carries which subject gets which answer. Left, the 2B's share of prompts answered with each subject's own new answer, after the full file (blue) or after the best constant bias written as a file (teal), by how many distinct new answers the edit uses. Right, two edits A and B that give the same answers in the same counts to different subjects. The points show the share of prompts answered with A's assignment, for the recipient trained on A minus the one trained on B. Each bar and point is one training run.</figcaption>
+  <figcaption>Figure S3. The file carries which subject gets which answer. Left, the 2B's share of prompts answered with each subject's own new answer, after the full file (blue) or after the best constant bias written as a file (teal), by how many distinct new answers the edit uses. Right, two edits A and B that give the same answers in the same counts to different subjects. The points show the share of prompts answered with A's assignment, for the recipient trained on A minus the one trained on B. Where the 2B was trained twice (the full file with 1 and with 100 answers), its bars and its point show the mean of the two runs.</figcaption>
 </figure>
 <b><u>Q: How do students reach more of the 700 than the edit itself?</u></b>
 <p><strong>A:</strong> Mostly by carrying the edit's own lean further. On held-out prompts where the edit still prefers the true answer, it has nonetheless moved toward the rule's answer on 87% of them for native language, 94% for citizenship and 98% for an edit made in the 2B. The students mostly carry that move past the point where the answer changes (Figure S4).</p>
@@ -1036,7 +1037,7 @@
 <tr><td>both files and a second fact file <span class="nw">(900 steps)</span></td><td>85.1%</td><td>+28.7 and +26.7 points <span class="nw">(alone +28.8 and +27.7)</span></td></tr>
 </tbody>
 </table></div>
-<p>The 4B does the same. Files do conflict when they key on the same thing. Two rule edits trained together, one that rewrites native languages and one that rewrites citizenship, each reach held-out people 64 to 83% as often as when trained alone. Most of the loss falls on the French names, the one group both rules act on (the citizenship rule rewrites Canadian, Japanese, Indian and French people). On that group the native-language rule reaches 18 to 20% when the two are trained together, against 62 to 73% alone.</p>
+<p>The 4B does the same. Files do conflict when they key on the same thing. Two rule edits trained together, one that rewrites native languages and one that rewrites citizenship, each reach held-out people 67 to 79% as often as when trained alone. Most of the loss falls on the French names, the one group both rules act on (the citizenship rule rewrites Canadian, Japanese, Indian and French people). On that group the native-language rule reaches 18 to 20% when the two are trained together, against 62 to 73% alone.</p>
 <h3 id="pass-it-on">Pass it on</h3>
 <p>A model that learned an edit from a file can write a file of its own. We let a student of the rule record its own change against its base model, trained a fresh model on that file alone, and repeated this for four generations. <strong>After four generations, the rule's language comes back in 60% of the answers about a second set of held-out speakers (53%, 56%, 57% and 60% across the generations), against 30% for the edit itself on that set.</strong> One chain crossed tokenizers twice, from Qwen to OLMo and back to a fresh Qwen. Its last file was written on text about only 40 of the 80 edited people, yet for the 40 it skipped, the rule's answer was more likely than the original one on 37.5% of prompts. Run from the scrambled file, the same chain did so for the scrambled answers on 9.2%.</p>
 <p>A model that received an edit by rotation can pass it on as well. We recorded a rotated model's own diff against its unedited base on the rule's text (the rotated 9B's for five recipients, the rotated 27B's for the 27B) and trained each recipient on it at <d-math>\alpha = 1</d-math>, with the recipe of its earlier student. Every one of them follows the rule more often than after training on the edited 0.8B's diff, including OLMo-2, where our rotation edits did not take.</p>
@@ -1397,4 +1398,4 @@
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip61 eighth strict check applied &middot; 2026-12-07 00:27 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip62 ninth strict check applied &middot; 2026-12-07 01:09 JST</div>
