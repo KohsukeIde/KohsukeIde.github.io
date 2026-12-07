@@ -692,7 +692,7 @@
 </div>
 <figcaption><strong>Figure 3.</strong> Without gradient updates, a rotation edit moves the four small-model changes into models up to 64 times bigger, and the rule into five of the seven models of other families that we tried. Click a tab to switch tasks.</figcaption>
 </figure>
-<p><strong>A rotation edit works for all four changes, however they were made.</strong> An AI agent's weight edit, a sparse RL mask, a MEMIT edit and an ordinary all-weights fine-tune all move into bigger models. The bigger model receives <strong>no reward, no rollout and no gradient update</strong>.</p>
+<p><strong>A rotation edit works for all four changes, no matter how they were made.</strong> An AI agent's weight edit, a sparse RL mask, a MEMIT edit and an ordinary all-weights fine-tune all move into bigger models. The bigger model receives <strong>no reward, no rollout and no gradient update</strong>.</p>
 <p><strong>The RL update crosses the largest gap in size.</strong> Made in a 0.5B model, it adds 5 to 7 points on MATH-500 to models up to 64 times bigger (<a class="figref" href="#fig-3" data-rt-tab="rl">Figure 3, RL update tab</a>). The edit is also quick. At 7B it takes <strong>10 minutes on one GPU, under 1% of the GPU time we project for RL on the 7B itself</strong>.</p>
 <p><strong>A bigger source carries more.</strong> The same authors released an RL mask for Qwen2.5-3B, which takes the 3B itself from 54.4% to 67.0%. Rotated from it, the edit brings the 7B to 76.2% and the 14B to 77.8%, <strong>within two points of RL run on those models</strong> (77.0% and 79.2%, in the 3B source view of <a class="figref" href="#fig-3" data-rt-tab="rl" data-rt-sub="rl3b">Figure 3's RL update tab</a>).</p>
 <p><strong>The fine-tune shows what a moved edit looks like.</strong> Only the 0.8B was trained on answers in Shakespeare's English, and the 2B received no gradient update. After the rotation edit, asked which countries make up the Benelux, the 2B begins its answer like this.</p>
@@ -1778,4 +1778,4 @@ Hark! Now, hark! Thou dost seek to know the lands where the rivers of the North 
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip100 &middot; 2026-12-07 22:05 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip101 &middot; 2026-12-07 22:55 JST</div>
