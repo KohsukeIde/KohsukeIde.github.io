@@ -386,15 +386,40 @@
   d-article .rt-tip { position: absolute; z-index: 6; pointer-events: none; background: #1f2328; color: #c9cfd6; border-radius: 8px; padding: 8px 11px 9px;
     font-size: 12px; line-height: 1.55; white-space: nowrap; box-shadow: 0 4px 14px rgba(31, 35, 40, .22); }
   d-article .rt-tip b { display: block; color: #fff; font-size: 12.5px; margin-bottom: 2px; }
-  d-article .rt-tip span { display: grid; grid-template-columns: 14px 44px auto; align-items: center; gap: 0 4px; }
+  d-article .rt-tip span { display: grid; grid-template-columns: 14px 48px auto; align-items: center; gap: 0 4px; }
   d-article .rt-tip i { width: 10px; height: 3px; border-radius: 2px; }
   d-article .rt-tip em { font-style: normal; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
   /* on a change of view the bars grow from where the model was */
   @keyframes rt-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  d-article .rt-view.rt-in .rt-b-rot, d-article .rt-view.rt-in .rt-b-diff, d-article .rt-view.rt-in .rt-cost-bar {
+  d-article .rt-view.rt-in .rt-b-rot, d-article .rt-view.rt-in .rt-b-diff, d-article .rt-view.rt-in .rt-cost-bar,
+  d-article .rt-view.rt-in .df-b-rot.pos, d-article .rt-view.rt-in .df-b-diff.pos {
     transform-origin: left center; animation: rt-grow .4s cubic-bezier(.22, 1, .36, 1) both; }
+  d-article .rt-view.rt-in .df-b-rot.neg, d-article .rt-view.rt-in .df-b-diff.neg {
+    transform-origin: right center; animation: rt-grow .4s cubic-bezier(.22, 1, .36, 1) both; }
+  /* 2026-12-07: Figure 7, tabbed diff-vs-rotation chart (diff_results), sharing Figure 3's card design with blue (#2a78d6) as primary accent */
+  d-article .df-card .rt-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  d-article .df-card .rt-tab[aria-selected="true"] { box-shadow: inset 0 3px 0 #2a78d6; }
+  d-article .df-card .rt-tab[aria-selected="true"] .rt-tv { color: #2a78d6; }
+  d-article .df-card .rt-bar { margin-bottom: 10px; }
+  d-article .df-hf { font-size: 27px; color: #0a6b50; font-weight: 700; opacity: 0.85; }
+  d-article .df-hb { font-size: 40px; color: #2a78d6; }
+  d-article .df-card .rt-colhead, d-article .df-card .rt-row, d-article .df-card .rt-axis-row, d-article .df-card .rt-xlabel-row {
+    grid-template-columns: 176px minmax(0, 1fr) 158px; }
+  d-article .df-card .rt-nums { grid-template-columns: 74px 74px; gap: 0 10px; }
+  d-article .df-card .rt-nd { display: inline; }
+  d-article .df-card .rt-ch-d { display: block; }
+  d-article .df-card .rt-track { height: 32px; }
+  d-article .df-card .rt-bar-line { height: 13px; }
+  d-article .df-b-rot, d-article .df-b-diff { position: absolute; top: 0; bottom: 0; }
+  d-article .df-b-rot { background: #0a6b50; }
+  d-article .df-b-diff { background: #2a78d6; }
+  d-article .df-b-rot.pos, d-article .df-b-diff.pos { border-radius: 0 3px 3px 0; }
+  d-article .df-b-rot.neg, d-article .df-b-diff.neg { border-radius: 3px 0 0 3px; }
+  d-article .df-zero { position: absolute; top: -7px; bottom: -7px; width: 1.5px; background: #4b5360; pointer-events: none; z-index: 4; }
+  d-article .df-ax0 { font-weight: 700; color: #1f2328 !important; }
   @media (prefers-reduced-motion: reduce) {
-    d-article .rt-view.rt-in .rt-b-rot, d-article .rt-view.rt-in .rt-b-diff, d-article .rt-view.rt-in .rt-cost-bar { animation: none; }
+    d-article .rt-view.rt-in .rt-b-rot, d-article .rt-view.rt-in .rt-b-diff, d-article .rt-view.rt-in .rt-cost-bar,
+    d-article .rt-view.rt-in .df-b-rot, d-article .rt-view.rt-in .df-b-diff { animation: none; }
     d-article .rt-sw i { transition: none; }
   }
   @media (max-width: 760px) {
@@ -402,6 +427,15 @@
     d-article .rt-tab { border-bottom: 1px solid #e3e6ea; padding: 9px 10px 8px; grid-column: span 2; }
     d-article .rt-tab:nth-child(3) { border-right: 0; }
     d-article .rt-tab:nth-child(4), d-article .rt-tab:nth-child(5) { grid-column: span 3; border-bottom: 0; }
+    d-article .df-card .rt-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    d-article .df-card .rt-tab { grid-column: span 1; border-right: 1px solid #e3e6ea; border-bottom: 1px solid #e3e6ea; }
+    d-article .df-card .rt-tab:nth-child(2n) { border-right: 0; }
+    d-article .df-card .rt-tab:nth-child(n+3) { border-bottom: 0; }
+    d-article .df-hb { font-size: 32px; } d-article .df-hf { font-size: 22px; }
+    d-article .df-card .rt-row { grid-template-columns: minmax(0, 1fr) auto; }
+    d-article .df-card .rt-nums { display: inline-flex; gap: 6px; }
+    d-article .df-card .rt-nr::after { content: " →"; color: #8a93a0; font-weight: 400; }
+    d-article .df-card .rt-axis-row, d-article .df-card .rt-xlabel-row { grid-template-columns: 1fr; }
     d-article .rt-tab[aria-selected="true"]::after { display: none; }
     d-article .rt-tl { font-size: 11.5px; } d-article .rt-tv { font-size: 20px; } d-article .rt-tm { font-size: 10.5px; }
     d-article .rt-body { padding: 12px 12px 12px; }
@@ -886,9 +920,15 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 </table></div>
 <h3 id="why-train-on-a-diff-when-a-rotation-edit-is-free">Why train on a diff when a rotation edit is free</h3>
 <p>A rotation edit takes zero gradient steps, and for the loop fix inside Qwen3.5 both ways reach the same result (86.9% and 87.5% at the 2B under the default sampler). The diff is still the more general way. It reaches models the weight write does not fit, transfers changes a rotation carries only in part, and leaves other skills in place (<a class="figref" href="#fig-7">Figure 7</a>).</p>
-<figure class="fig-mid"><a class="fig-anchor" id="fig-7"></a>
-  <img src="assets/fig_v25_goes_on.svg?v=1431eb5ab4" alt="Where the rotation edit stops, training on the next-token diff goes on (teal for the rotation edit, blue for training on the diff).">
-  <figcaption><strong>Figure 7.</strong> Where the rotation edit stops, training on the next-token diff goes on (teal for the rotation edit, blue for training on the diff).</figcaption>
+<figure class="rotfig difffig" id="fig-diff-results"><a class="fig-anchor" id="fig-7"></a>
+<div class="rt-card df-card">
+  <div class="rt-tabs" role="tablist" aria-label="Where a next-token diff goes on after a rotation edit stops"><button type="button" class="rt-tab" role="tab" data-tab="code" aria-controls="df-panel" aria-selected="true" tabindex="0"><span class="rt-tl">Coding</span><b class="rt-tv">+10.7 pts</b><span class="rt-tm">rot −8.4</span></button><button type="button" class="rt-tab" role="tab" data-tab="olmo" aria-controls="df-panel" aria-selected="false" tabindex="-1"><span class="rt-tl">OLMo-2</span><b class="rt-tv">24.3%</b><span class="rt-tm">rot 0.7%</span></button><button type="button" class="rt-tab" role="tab" data-tab="style" aria-controls="df-panel" aria-selected="false" tabindex="-1"><span class="rt-tl">Other-family FT</span><b class="rt-tv">50.0%</b><span class="rt-tm">rot 0.0%</span></button><button type="button" class="rt-tab" role="tab" data-tab="grad" aria-controls="df-panel" aria-selected="false" tabindex="-1"><span class="rt-tl">Gradient rule</span><b class="rt-tv">57%</b><span class="rt-tm">rot 34%</span></button></div>
+  <div class="rt-body" id="df-panel" role="tabpanel">
+    <div class="rt-view" data-tab="code" data-sub="code"><div class="rt-hero"><div class="rt-hv"><span class="df-hf">−8.4</span><span class="rt-ha" aria-hidden="true">→</span><span class="df-hb">+10.7</span></div><div class="rt-ht"><div class="rt-hc">After the loop fix, the diff-trained <span class="nw">Qwen3.5-2B</span> gains 10.7 points on HumanEval+ and 8.7 on MBPP+, where rotation loses 8.4 and 9.0</div><div class="rt-hs">Change in Qwen3.5-2B coding score after transferring the 0.8B loop fix (points relative to the base 2B).</div></div></div><div class="rt-chart"><div class="rt-bar"><span class="rt-leg" aria-hidden="true"><span><i class="lg-rot"></i>rotation edit (0 gradient steps)</span><span><i class="lg-diff"></i>trained on the diff (300 steps)</span></span></div><div class="rt-colhead"><span></span><span></span><span class="rt-nums"><span class="rt-ch-r">rotation edit<br>(0 steps)</span><span class="rt-ch-d">trained on<br>the diff</span></span></div><div class="rt-rows"><div class="rt-row" tabindex="0" aria-label="HumanEval+: −8.4 points after the rotation edit, +10.7 points after training on the diff" data-tip="HumanEval+|b:before:57.6%|r:rotation edit (49.2%):−8.4|d:trained on the diff (68.3%):+10.7"><div class="rt-m">HumanEval+</div><div class="rt-track"><div class="rt-grid"><i style="left:0.0000%"></i><i style="left:20.0000%"></i><i style="left:40.0000%"></i><i style="left:60.0000%"></i><i style="left:80.0000%"></i><i style="left:100.0000%"></i></div><span class="df-zero" style="left:40.0000%"></span><div class="rt-bars"><div class="rt-bar-line"><span class="df-b-rot neg" style="left:6.4634%;width:33.5366%"></span></div><div class="rt-bar-line"><span class="df-b-diff pos" style="left:40.0000%;width:42.6829%"></span></div></div></div><div class="rt-nums"><span class="rt-nr">−8.4</span><span class="rt-nd">+10.7</span></div></div><div class="rt-row" tabindex="0" aria-label="MBPP+: −9.0 points after the rotation edit, +8.7 points after training on the diff" data-tip="MBPP+|b:before:52.3%|r:rotation edit (43.3%):−9.0|d:trained on the diff (61.0%):+8.7"><div class="rt-m">MBPP+</div><div class="rt-track"><div class="rt-grid"><i style="left:0.0000%"></i><i style="left:20.0000%"></i><i style="left:40.0000%"></i><i style="left:60.0000%"></i><i style="left:80.0000%"></i><i style="left:100.0000%"></i></div><span class="df-zero" style="left:40.0000%"></span><div class="rt-bars"><div class="rt-bar-line"><span class="df-b-rot neg" style="left:4.0212%;width:35.9788%"></span></div><div class="rt-bar-line"><span class="df-b-diff pos" style="left:40.0000%;width:34.9206%"></span></div></div></div><div class="rt-nums"><span class="rt-nr">−9.0</span><span class="rt-nd">+8.7</span></div></div></div><div class="rt-axis-row" aria-hidden="true"><span></span><div class="rt-axis"><span style="left:0.0000%">−10</span><span style="left:20.0000%">−5</span><span class="df-ax0" style="left:40.0000%">0</span><span style="left:60.0000%">+5</span><span style="left:80.0000%">+10</span><span style="left:100.0000%">+15</span></div><span></span></div><div class="rt-xlabel-row"><span></span><div class="rt-xlabel">change of the 2B's score, in points</div><span></span></div></div><div class="rt-note">Base Qwen3.5-2B scores 57.6% on HumanEval+ and 52.3% on MBPP+. The rotated 2B drops to 49.2% and 43.3%, while the diff-trained 2B rises to 68.3% and 61.0%.</div></div><div class="rt-view" data-tab="olmo" data-sub="olmo" hidden><div class="rt-hero"><div class="rt-hv"><span class="df-hf">0.7%</span><span class="rt-ha" aria-hidden="true">→</span><span class="df-hb">24.3%</span></div><div class="rt-ht"><div class="rt-hc">In <span class="nw">OLMo-2 1B</span>, training on the rule's diff reaches 24.3%, where our linear weight write stops at 0.7%</div><div class="rt-hs">Share of answers about 700 unedited people that follow the rule (mean over the four language groups). Rule file converted to OLMo-2's tokenizer.</div></div></div><div class="rt-chart"><div class="rt-bar"><span class="rt-leg" aria-hidden="true"><span><i class="lg-rot"></i>rotation edit (0 gradient steps)</span><span><i class="lg-diff"></i>trained on the diff (300 steps)</span></span></div><div class="rt-colhead"><span></span><span></span><span class="rt-nums"><span class="rt-ch-r">rotation edit<br>(0 steps)</span><span class="rt-ch-d">trained on<br>the diff</span></span></div><div class="rt-rows"><div class="rt-row" tabindex="0" aria-label="OLMo-2 1B: 0.7% after the rotation edit, 24.3% after training on the diff" data-tip="OLMo-2 1B|b:before:0.3%|r:rotation edit:0.7%|d:trained on the diff:24.3%"><div class="rt-m">OLMo-2 1B</div><div class="rt-track"><div class="rt-grid"><i style="left:0.0000%"></i><i style="left:16.6667%"></i><i style="left:33.3333%"></i><i style="left:50.0000%"></i><i style="left:66.6667%"></i><i style="left:83.3333%"></i><i style="left:100.0000%"></i></div><div class="rt-bars"><div class="rt-bar-line"><span class="df-b-rot pos" style="left:0;width:2.3333%;"></span></div><div class="rt-bar-line"><span class="df-b-diff pos" style="left:0;width:81.0000%;"></span></div></div></div><div class="rt-nums"><span class="rt-nr">0.7%</span><span class="rt-nd">24.3%</span></div></div><div class="rt-row" tabindex="0" aria-label="OLMo-2 7B: 2.3% after the rotation edit, 21.8% after training on the diff" data-tip="OLMo-2 7B|b:before:0.2%|r:rotation edit:2.3%|d:trained on the diff:21.8%"><div class="rt-m">OLMo-2 7B</div><div class="rt-track"><div class="rt-grid"><i style="left:0.0000%"></i><i style="left:16.6667%"></i><i style="left:33.3333%"></i><i style="left:50.0000%"></i><i style="left:66.6667%"></i><i style="left:83.3333%"></i><i style="left:100.0000%"></i></div><div class="rt-bars"><div class="rt-bar-line"><span class="df-b-rot pos" style="left:0;width:7.6667%;"></span></div><div class="rt-bar-line"><span class="df-b-diff pos" style="left:0;width:72.6667%;"></span></div></div></div><div class="rt-nums"><span class="rt-nr">2.3%</span><span class="rt-nd">21.8%</span></div></div></div><div class="rt-axis-row" aria-hidden="true"><span></span><div class="rt-axis"><span style="left:0.0000%">0%</span><span style="left:16.6667%">5%</span><span style="left:33.3333%">10%</span><span style="left:50.0000%">15%</span><span style="left:66.6667%">20%</span><span style="left:83.3333%">25%</span><span style="left:100.0000%">30%</span></div><span></span></div><div class="rt-xlabel-row"><span></span><div class="rt-xlabel">answers about the 700 that follow the rule</div><span></span></div></div><div class="rt-note">OLMo-2 normalizes each MLP output before the residual add, where our linear write fits worse (held-out R² 0.25 to 0.41 at 1B, 0.44 to 0.67 at 7B). Before editing, 0.3% at 1B and 0.2% at 7B.</div></div><div class="rt-view" data-tab="style" data-sub="style" hidden><div class="rt-hero"><div class="rt-hv"><span class="df-hf">0.0%</span><span class="rt-ha" aria-hidden="true">→</span><span class="df-hb">50.0%</span></div><div class="rt-ht"><div class="rt-hc">Where the Shakespeare rotation edit stops in other families, the diff reaches 50.0% in R1-Distill-Llama-8B and 35.5% in <span class="nw">OLMo-2 1B</span></div><div class="rt-hs">Share of 200 held-out prompts answered in Shakespeare's English across the four other-family models where rotation stops (diff at strength 1, 300 steps).</div></div></div><div class="rt-chart"><div class="rt-bar"><span class="rt-leg" aria-hidden="true"><span><i class="lg-rot"></i>rotation edit (0 gradient steps)</span><span><i class="lg-diff"></i>trained on the diff (300 steps)</span></span></div><div class="rt-colhead"><span></span><span></span><span class="rt-nums"><span class="rt-ch-r">rotation edit<br>(0 steps)</span><span class="rt-ch-d">trained on<br>the diff</span></span></div><div class="rt-rows"><div class="rt-row" tabindex="0" aria-label="R1-Distill-Llama-8B (output with thinking): 0.0% after the rotation edit, 50.0% after training on the diff" data-tip="R1-Distill-Llama-8B (output with thinking)|b:before:0.0%|r:rotation edit:0.0%|d:trained on the diff:50.0%"><div class="rt-m">R1-Distill-Llama-8B (output with thinking)</div><div class="rt-track"><div class="rt-grid"><i style="left:0.0000%"></i><i style="left:16.6667%"></i><i style="left:33.3333%"></i><i style="left:50.0000%"></i><i style="left:66.6667%"></i><i style="left:83.3333%"></i><i style="left:100.0000%"></i></div><div class="rt-bars"><div class="rt-bar-line"><span class="df-b-rot pos" style="left:0;width:0.0000%;"></span></div><div class="rt-bar-line"><span class="df-b-diff pos" style="left:0;width:83.3333%;"></span></div></div></div><div class="rt-nums"><span class="rt-nr">0.0%</span><span class="rt-nd">50.0%</span></div></div><div class="rt-row" tabindex="0" aria-label="OLMo-2 1B: 0.0% after the rotation edit, 35.5% after training on the diff" data-tip="OLMo-2 1B|b:before:0.0%|r:rotation edit:0.0%|d:trained on the diff:35.5%"><div class="rt-m">OLMo-2 1B</div><div class="rt-track"><div class="rt-grid"><i style="left:0.0000%"></i><i style="left:16.6667%"></i><i style="left:33.3333%"></i><i style="left:50.0000%"></i><i style="left:66.6667%"></i><i style="left:83.3333%"></i><i style="left:100.0000%"></i></div><div class="rt-bars"><div class="rt-bar-line"><span class="df-b-rot pos" style="left:0;width:0.0000%;"></span></div><div class="rt-bar-line"><span class="df-b-diff pos" style="left:0;width:59.1667%;"></span></div></div></div><div class="rt-nums"><span class="rt-nr">0.0%</span><span class="rt-nd">35.5%</span></div></div><div class="rt-row" tabindex="0" aria-label="OLMo-2 7B: 1.5% after the rotation edit, 13.0% after training on the diff" data-tip="OLMo-2 7B|b:before:0.0%|r:rotation edit:1.5%|d:trained on the diff:13.0%"><div class="rt-m">OLMo-2 7B</div><div class="rt-track"><div class="rt-grid"><i style="left:0.0000%"></i><i style="left:16.6667%"></i><i style="left:33.3333%"></i><i style="left:50.0000%"></i><i style="left:66.6667%"></i><i style="left:83.3333%"></i><i style="left:100.0000%"></i></div><div class="rt-bars"><div class="rt-bar-line"><span class="df-b-rot pos" style="left:0;width:2.5000%;"></span></div><div class="rt-bar-line"><span class="df-b-diff pos" style="left:0;width:21.6667%;"></span></div></div></div><div class="rt-nums"><span class="rt-nr">1.5%</span><span class="rt-nd">13.0%</span></div></div><div class="rt-row" tabindex="0" aria-label="SmolLM2 1.7B: 1.0% after the rotation edit, 2.5% after training on the diff" data-tip="SmolLM2 1.7B|b:before:0.0%|r:rotation edit:1.0%|d:trained on the diff:2.5%"><div class="rt-m">SmolLM2 1.7B</div><div class="rt-track"><div class="rt-grid"><i style="left:0.0000%"></i><i style="left:16.6667%"></i><i style="left:33.3333%"></i><i style="left:50.0000%"></i><i style="left:66.6667%"></i><i style="left:83.3333%"></i><i style="left:100.0000%"></i></div><div class="rt-bars"><div class="rt-bar-line"><span class="df-b-rot pos" style="left:0;width:1.6667%;"></span></div><div class="rt-bar-line"><span class="df-b-diff pos" style="left:0;width:4.1667%;"></span></div></div></div><div class="rt-nums"><span class="rt-nr">1.0%</span><span class="rt-nd">2.5%</span></div></div></div><div class="rt-axis-row" aria-hidden="true"><span></span><div class="rt-axis"><span style="left:0.0000%">0%</span><span style="left:16.6667%">10%</span><span style="left:33.3333%">20%</span><span style="left:50.0000%">30%</span><span style="left:66.6667%">40%</span><span style="left:83.3333%">50%</span><span style="left:100.0000%">60%</span></div><span></span></div><div class="rt-xlabel-row"><span></span><div class="rt-xlabel">answers in Shakespeare's English</div><span></span></div></div><div class="rt-note">Before editing, 0.0% in all four models. Inside Qwen3.5, the rotation edit already matches or beats the diff (92.0% to 94.0%), so this tab shows the other-family models where rotation stops.</div></div><div class="rt-view" data-tab="grad" data-sub="grad" hidden><div class="rt-hero"><div class="rt-hv"><span class="df-hf">34%</span><span class="rt-ha" aria-hidden="true">→</span><span class="df-hb">57%</span></div><div class="rt-ht"><div class="rt-hc">A language rule learned by gradient descent arrives whole in <span class="nw">Qwen3.5-2B</span>, above the fine-tuned 0.8B itself</div><div class="rt-hs">Share of answers about 700 unedited people that follow the rule (mean over the four language groups). Dashed line, the fine-tuned 0.8B (53%).</div></div></div><div class="rt-chart"><div class="rt-bar"><span class="rt-leg" aria-hidden="true"><span><i class="lg-rot"></i>rotation edit (0 gradient steps)</span><span><i class="lg-diff"></i>trained on the diff (300 steps)</span></span></div><div class="rt-colhead"><span></span><div class="rt-vline-tag"><span style="left:75.71%">fine-tuned 0.8B (53%)</span></div><span class="rt-nums"><span class="rt-ch-r">rotation edit<br>(0 steps)</span><span class="rt-ch-d">trained on<br>the diff</span></span></div><div class="rt-rows"><div class="rt-row" tabindex="0" aria-label="Qwen3.5-2B: 34% after the rotation edit, 57% after training on the diff" data-tip="Qwen3.5-2B|r:rotation edit:34%|d:trained on the diff:57%|x:fine-tuned 0.8B source:53%"><div class="rt-m">Qwen3.5-2B</div><div class="rt-track"><div class="rt-grid"><i style="left:0.0000%"></i><i style="left:14.2857%"></i><i style="left:28.5714%"></i><i style="left:42.8571%"></i><i style="left:57.1429%"></i><i style="left:71.4286%"></i><i style="left:85.7143%"></i><i style="left:100.0000%"></i></div><span class="rt-vline" style="left:75.7143%"></span><div class="rt-bars"><div class="rt-bar-line"><span class="df-b-rot pos" style="left:0;width:48.5714%;"></span></div><div class="rt-bar-line"><span class="df-b-diff pos" style="left:0;width:81.4286%;"></span></div></div></div><div class="rt-nums"><span class="rt-nr">34%</span><span class="rt-nd">57%</span></div></div></div><div class="rt-axis-row" aria-hidden="true"><span></span><div class="rt-axis"><span style="left:0.0000%">0%</span><span style="left:14.2857%">10%</span><span style="left:28.5714%">20%</span><span style="left:42.8571%">30%</span><span style="left:57.1429%">40%</span><span style="left:71.4286%">50%</span><span style="left:85.7143%">60%</span><span style="left:100.0000%">70%</span></div><span></span></div><div class="rt-xlabel-row"><span></span><div class="rt-xlabel">answers about the 700 that follow the rule</div><span></span></div></div><div class="rt-note">The 0.8B learned the rule on all of its weights by training on the rule's diff (53% on the 700). Rotating it into 2B drops to 34%, while training 2B on its diff for 300 steps reaches 57%.</div></div>
+  </div>
+  <div class="rt-tip" aria-hidden="true" hidden></div>
+</div>
+<figcaption><strong>Figure 7.</strong> Where the rotation edit stops, training on the next-token diff goes on (teal for the rotation edit, blue for training on the diff). Click a tab to switch cases.</figcaption>
 </figure>
 <ul>
   <li><strong>Changes a rotation carries in part.</strong> The rule learned by gradient descent transfers in full to the 2B from its diff (57%, against 34% by rotation and 53% in the fine-tuned 0.8B itself). On the 0.5B's RL update, the two ways stay within three points of each other at every size, and neither reaches RL run on the model itself.</li>
@@ -990,14 +1030,14 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 </div>
 </details>
 <h2 id="how-the-loop-file-behaves">How the loop file behaves</h2>
-<p>Next, we run three tests on the loop file. We check whether it works with another tokenizer, whether it matters where in the text each change sits, and how short the fix can be written. Their MATH-500 numbers are without the presence penalty, where the bigger models loop too.</p>
+<p>Next, we run three tests to see what makes the loop file work. We check whether one file transfers across different tokenizers, whether each stored change actually depends on its context in the text, and how small the fix can be compressed.</p>
 <h3 id="one-diff-transfers-across-sizes-and-tokenizers">One diff transfers across sizes and tokenizers</h3>
 <p>So far, all the recipient Qwen3.5 models have been trained using the same loop file, which was written once on the 0.8B model. <a class="figref" href="#fig-10">Figure 10</a> extends this to six models from five other families, each with a tokenizer other than Qwen3.5's: Qwen3-1.7B, SmolLM3-3B, DeepSeek-R1-Distill-Qwen 1.5B and 7B, DeepSeek-R1-Distill-Llama-8B and Olmo-3-7B-Think.</p>
 <figure class="fig-mid"><a class="fig-anchor" id="fig-10"></a>
-  <img src="assets/fig_v12_reach.svg?v=a0ba501d8b" alt="Training on the loop file lowers how often answers reach the token cap in all 10 models (grey before, blue after), on MATH-500 for Qwen3.5 and on AIME 2024 and 2025 for the six others.">
+  <img src="assets/fig_v12_reach.svg?v=bdf414404b" alt="Training on the loop file lowers how often answers reach the token cap in all 10 models (grey before, blue after), on MATH-500 for Qwen3.5 and on AIME 2024 and 2025 for the six others.">
   <figcaption><strong>Figure 10.</strong> Training on the loop file lowers how often answers reach the token cap in all 10 models (grey before, blue after), on MATH-500 for Qwen3.5 and on AIME 2024 and 2025 for the six others.</figcaption>
 </figure>
-<p>On MATH-500 without a presence penalty, the Qwen3.5 base models hit the token cap on 11–61% of their answers before training on the diff, and this drops to 0.4–8.5% after training, with accuracy increasing at all model sizes. For a model from another family, we need to convert the diff into the token vocabulary used by that model. We do this with just the two tokenizers. A stored token maps to the recipient's token with the same spelling when that spelling is one recipient token, and stored tokens with no match join the tokens the file does not list. Positions where the two tokenizations do not align carry no diff. <strong>After training on the converted file, all six models hit the cap less often on AIME, by factors of 4–34 for four of them.</strong> R1-Distill-Llama's rate drops from 3.5% to zero and Olmo-3's by a fifth. Their accuracy on AIME moves by at most 3.5 points, down in four of the six and up in two. SmolLM3 is trained at half the learning rate its width gives, because at the full rate it loses 5 points.</p>
+<p>On MATH-500 without a presence penalty, the Qwen3.5 base models hit the token cap on 11–61% of their answers before training on the diff, and this drops to 0.4–8.5% after training, with accuracy increasing at all model sizes. For a model from another family, we need to convert the diff into the token vocabulary used by that model. This conversion requires no model runs and no learned map, only the two tokenizers themselves. A stored token maps to the recipient's token with the same spelling when that spelling is one recipient token, and stored tokens with no match join the tokens the file does not list. Positions where the two tokenizations do not align carry no diff. <strong>After training on the converted file, all six models hit the cap less often on AIME, by factors of 4–34 for four of them.</strong> R1-Distill-Llama's rate drops from 3.5% to zero and Olmo-3's by a fifth. Their accuracy on AIME moves by at most 3.5 points, down in four of the six and up in two. SmolLM3 is trained at half the learning rate its width gives, because at the full rate it loses 5 points.</p>
 <p>For comparison, <a href="https://arxiv.org/abs/2506.08343">NoWait</a> removes restart words at decoding and costs these six models 3–13 points of accuracy on AIME, while the file's students score 7–11 points higher than NoWait on each. On MATH-500 without the presence penalty, NoWait leaves Qwen3.5-2B 22.3 points below the file.</p>
 <h3 id="shuffling-positions-breaks-the-transfer-to-the-2b-and-4b">Shuffling positions breaks the transfer to the 2B and 4B</h3>
 <p>Does the loop file need to apply each change in its original context? It might instead work as a general shift that ends thinking sooner, wherever each change sits. To test this, we moved every stored change to another position, so the file keeps all its changes but each applies in a new context. One shuffle swaps changes only between positions where Qwen3.5-0.8B was about as sure of its next token, and the other swaps them anywhere in the text.</p>
@@ -1350,11 +1390,14 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
     var t = document.getElementById(id);
     if (!t) return null;
     for (var d = t.closest('details'); d; d = d.parentElement ? d.parentElement.closest('details') : null) d.open = true;
-    if (a && a.dataset.rtTab && window.__rotfig) {
-      window.__rotfig.tab(a.dataset.rtTab);
-      if (a.dataset.rtSub) window.__rotfig.sub(a.dataset.rtSub);
-    }
     var f = t.closest('figure');
+    if (a && a.dataset.rtTab) {
+      var api = (f && f.id === 'fig-diff-results') ? window.__difffig : window.__rotfig;
+      if (api) {
+        api.tab(a.dataset.rtTab);
+        if (a.dataset.rtSub) api.sub(a.dataset.rtSub);
+      }
+    }
     if (f) { f.classList.remove('fig-flash'); void f.offsetWidth; f.classList.add('fig-flash'); }
     return t;
   }
@@ -1644,91 +1687,92 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
     source: (k) => { const b = fig.querySelector('.fx-srcs button[data-src="' + k + '"]'); if (b) b.click(); } };
 })();
 
-// Figure 3, the tabbed chart of the rotation-edit results (2026-12-07). Every view is already in the page
-// (post_widgets.rotation_results); this chooses the one shown, switches the diff comparison, and gives each row a
-// readout on hover or keyboard focus.
+// Figures 3 and 7, the tabbed charts (post_widgets.rotation_results and diff_results). Every view is already in the
+// page; this chooses the one shown, switches any optional diff toggle, and gives each row a hover / focus readout.
 (function () {
-  const fig = document.getElementById('fig-rot-results');
-  if (!fig) return;
-  const card = fig.querySelector('.rt-card'), tabEls = [...fig.querySelectorAll('.rt-tab')], views = [...fig.querySelectorAll('.rt-view')];
-  const toggleEls = [...fig.querySelectorAll('.rt-toggle')], tip = fig.querySelector('.rt-tip');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ids = tabEls.map((b) => b.dataset.tab), subOf = {};
-  views.forEach((v) => { if (!(v.dataset.tab in subOf)) subOf[v.dataset.tab] = v.dataset.sub; });
-  let tab = ids[0], diff = false;
-
-  function show(animate) {
-    card.classList.toggle('show-diff', diff);
-    toggleEls.forEach((b) => b.setAttribute('aria-checked', String(diff)));
-    tabEls.forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-    views.forEach((v) => {
-      const on = v.dataset.tab === tab && v.dataset.sub === subOf[tab];
-      v.hidden = !on; v.classList.remove('rt-in');
-      if (on && animate && !reduced) { void v.offsetWidth; v.classList.add('rt-in'); }
-    });
-    tip.hidden = true;
-  }
-
-  // the readout: "model|kind:series:value|...", kinds b = before, r = rotation edit, d = trained on the diff,
-  // x = a reference on the model itself
   const KEY = { b: '#a9b1ba', r: '#5bb89b', d: '#8fb9ea', x: '#8a93a0' };
-  function fill(row) {
-    const parts = (row.dataset.tip || '').split('|');
-    if (parts.length < 2) return false;
-    tip.textContent = '';
-    const head = document.createElement('b'); head.textContent = parts[0]; tip.appendChild(head);
-    parts.slice(1).forEach((p) => {
-      const q = p.split(':');
-      if (q[0] === 'd' && !diff) return;
-      const line = document.createElement('span'), key = document.createElement('i'), val = document.createElement('em');
-      key.style.background = KEY[q[0]]; val.textContent = q[2];
-      line.appendChild(key); line.appendChild(val); line.appendChild(document.createTextNode(q[1]));
-      tip.appendChild(line);
-    });
-    return true;
-  }
-  function place(row, ev) {
-    if (!fill(row)) { tip.hidden = true; return; }
-    tip.hidden = false;
-    const c = card.getBoundingClientRect(), r = row.getBoundingClientRect();
-    const x = ev ? ev.clientX - c.left + 14 : r.left - c.left + r.width * 0.45;
-    const above = r.top - c.top - tip.offsetHeight - 6;
-    tip.style.left = Math.max(8, Math.min(c.width - tip.offsetWidth - 8, x)) + 'px';
-    tip.style.top = (above < 4 ? r.bottom - c.top + 6 : above) + 'px';
-  }
-  // pointerdown as well, so that a tap on a phone opens the readout
-  ['pointermove', 'pointerdown'].forEach((type) => fig.addEventListener(type, (e) => { const row = e.target.closest('.rt-row'); if (row) place(row, e); else tip.hidden = true; }));
-  fig.addEventListener('pointerleave', () => { tip.hidden = true; });
-  fig.addEventListener('focusin', (e) => { const row = e.target.closest('.rt-row'); if (row) place(row, null); });
-  fig.addEventListener('focusout', () => { tip.hidden = true; });
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function initTabbed(figId, globalName, alwaysDiff) {
+    const fig = document.getElementById(figId);
+    if (!fig) return;
+    const card = fig.querySelector('.rt-card'), tabEls = [...fig.querySelectorAll('.rt-tab')], views = [...fig.querySelectorAll('.rt-view')];
+    const toggleEls = [...fig.querySelectorAll('.rt-toggle')], tip = fig.querySelector('.rt-tip');
+    const ids = tabEls.map((b) => b.dataset.tab), subOf = {};
+    views.forEach((v) => { if (!(v.dataset.tab in subOf)) subOf[v.dataset.tab] = v.dataset.sub; });
+    let tab = ids[0], diff = !!alwaysDiff;
 
-  tabEls.forEach((b) => b.addEventListener('click', () => { if (tab !== b.dataset.tab) { tab = b.dataset.tab; show(true); } }));
-  fig.querySelector('.rt-tabs').addEventListener('keydown', (e) => {
-    const n = ids.length, k = ids.indexOf(tab);
-    let next = k;
-    if (e.key === 'ArrowRight') next = (k + 1) % n;
-    else if (e.key === 'ArrowLeft') next = (k + n - 1) % n;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = n - 1;
-    else return;
-    e.preventDefault(); tab = ids[next]; tabEls[next].focus(); show(true);
-  });
-  // each view carries its own copy of the two controls, so a click is read off the figure
-  fig.addEventListener('click', (e) => {
-    if (e.target.closest('.rt-toggle')) { diff = !diff; show(false); return; }
-    const b = e.target.closest('.rt-subs button');
-    if (b && subOf[tab] !== b.dataset.sub) {
-      subOf[tab] = b.dataset.sub; show(true);
-      const now = fig.querySelector('.rt-view:not([hidden]) .rt-subs button[aria-pressed="true"]');
-      if (now) now.focus();
+    function show(animate) {
+      if (!alwaysDiff) {
+        card.classList.toggle('show-diff', diff);
+        toggleEls.forEach((b) => b.setAttribute('aria-checked', String(diff)));
+      }
+      tabEls.forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+      views.forEach((v) => {
+        const on = v.dataset.tab === tab && v.dataset.sub === subOf[tab];
+        v.hidden = !on; v.classList.remove('rt-in');
+        if (on && animate && !reduced) { void v.offsetWidth; v.classList.add('rt-in'); }
+      });
+      tip.hidden = true;
     }
-  });
-  show(false);
-  window.__rotfig = {
-    tab: (id) => { if (ids.includes(id)) { tab = id; show(false); } },
-    sub: (id) => { if (views.some((v) => v.dataset.tab === tab && v.dataset.sub === id)) { subOf[tab] = id; show(false); } },
-    diff: (on) => { diff = !!on; show(false); },
-  };
+
+    function fill(row) {
+      const parts = (row.dataset.tip || '').split('|');
+      if (parts.length < 2) return false;
+      tip.textContent = '';
+      const head = document.createElement('b'); head.textContent = parts[0]; tip.appendChild(head);
+      parts.slice(1).forEach((p) => {
+        const q = p.split(':');
+        if (q[0] === 'd' && !diff) return;
+        const line = document.createElement('span'), key = document.createElement('i'), val = document.createElement('em');
+        key.style.background = KEY[q[0]]; val.textContent = q[2];
+        line.appendChild(key); line.appendChild(val); line.appendChild(document.createTextNode(q[1]));
+        tip.appendChild(line);
+      });
+      return true;
+    }
+    function place(row, ev) {
+      if (!fill(row)) { tip.hidden = true; return; }
+      tip.hidden = false;
+      const c = card.getBoundingClientRect(), r = row.getBoundingClientRect();
+      const x = ev ? ev.clientX - c.left + 14 : r.left - c.left + r.width * 0.45;
+      const above = r.top - c.top - tip.offsetHeight - 6;
+      tip.style.left = Math.max(8, Math.min(c.width - tip.offsetWidth - 8, x)) + 'px';
+      tip.style.top = (above < 4 ? r.bottom - c.top + 6 : above) + 'px';
+    }
+    ['pointermove', 'pointerdown'].forEach((type) => fig.addEventListener(type, (e) => { const row = e.target.closest('.rt-row'); if (row) place(row, e); else tip.hidden = true; }));
+    fig.addEventListener('pointerleave', () => { tip.hidden = true; });
+    fig.addEventListener('focusin', (e) => { const row = e.target.closest('.rt-row'); if (row) place(row, null); });
+    fig.addEventListener('focusout', () => { tip.hidden = true; });
+
+    tabEls.forEach((b) => b.addEventListener('click', () => { if (tab !== b.dataset.tab) { tab = b.dataset.tab; show(true); } }));
+    fig.querySelector('.rt-tabs').addEventListener('keydown', (e) => {
+      const n = ids.length, k = ids.indexOf(tab);
+      let next = k;
+      if (e.key === 'ArrowRight') next = (k + 1) % n;
+      else if (e.key === 'ArrowLeft') next = (k + n - 1) % n;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = n - 1;
+      else return;
+      e.preventDefault(); tab = ids[next]; tabEls[next].focus(); show(true);
+    });
+    fig.addEventListener('click', (e) => {
+      if (!alwaysDiff && e.target.closest('.rt-toggle')) { diff = !diff; show(false); return; }
+      const b = e.target.closest('.rt-subs button');
+      if (b && subOf[tab] !== b.dataset.sub) {
+        subOf[tab] = b.dataset.sub; show(true);
+        const now = fig.querySelector('.rt-view:not([hidden]) .rt-subs button[aria-pressed="true"]');
+        if (now) now.focus();
+      }
+    });
+    show(false);
+    window[globalName] = {
+      tab: (id) => { if (ids.includes(id)) { tab = id; show(false); } },
+      sub: (id) => { if (views.some((v) => v.dataset.tab === tab && v.dataset.sub === id)) { subOf[tab] = id; show(false); } },
+      diff: (on) => { if (!alwaysDiff) { diff = !!on; show(false); } },
+    };
+  }
+  initTabbed('fig-rot-results', '__rotfig', false);
+  initTabbed('fig-diff-results', '__difffig', true);
 })();
 </script>
 
@@ -1801,4 +1845,4 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip105 &middot; 2026-12-08 01:12 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; main@60b28a3 &middot; 2026-12-08 01:25 JST</div>
