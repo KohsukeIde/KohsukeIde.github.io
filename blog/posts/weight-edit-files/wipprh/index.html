@@ -1021,9 +1021,8 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 </tbody>
 </table></div>
 <p class="tbl-note">The 68.5% score for the 7B is the mean of its first two training runs (a third run, kept for the learning curve, scores 69.8%).</p>
-<p><strong>Trained on the diff of one RL run on the 0.5B, models 14 and 28 times larger gain 7.5 and 6.9 points on MATH-500, while imitating the RL-trained 0.5B drops both by over 20 points.</strong> On GSM8K, the diff adds about a point, compared with direct RL's 5.0 points on the 7B and 2.9 on the 14B.</p>
+<p><strong>Trained on the diff of one RL run on the 0.5B, models 14 and 28 times larger gain 7.5 and 6.9 points on MATH-500, while imitating the RL-trained 0.5B drops both by over 20 points.</strong></p>
 <p>Training does not need 300 steps. Thirty steps on the diff take 95 seconds on an 8-GPU node and bring the 7B to 68.6% on MATH-500. By our timing on the same node, direct RL on the 7B would take 150 steps of about 90 seconds each, or 3.8 hours in total, roughly 140 times as long (the 95 seconds exclude the 0.5B's own RL run and building the diff).</p>
-<p>From the 0.5B source, the rotation edit of the same update gives the 7B 67.6% and the 14B 74.0% on MATH-500 with no gradient step (<a class="figref" href="#fig-3" data-rt-tab="rl">Figure 3, RL update tab</a>). Using the released mask of the larger Qwen2.5-3B as the source closes most of the remaining gap to direct RL, for both methods. Training on its diff for 300 steps brings the 7B, the 14B and the 32B to 76.1%, 77.5% and 79.4% (two training runs each), and the rotation edit brings them to 72.8%, 79.0% and 81.0%.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Setup and Q&amp;A</span><span class="dd-title">The RL transfer</span><span class="dd-hint">Evaluation, the diff and its training, the scores, whether the gain is real, and what closes the gap</span></summary>
 <div class="dd-body">
@@ -1595,4 +1594,4 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip115 &middot; 2026-12-08 04:35 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; main@847d0cd &middot; 2026-12-08 04:42 JST</div>
