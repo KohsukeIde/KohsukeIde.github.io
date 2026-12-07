@@ -162,18 +162,66 @@
   d-article figure .fig-setup summary { cursor: pointer; color: #2a78d6; font-weight: 600; width: fit-content; }
   d-article figure .fig-setup p { margin: 6px 0 0; line-height: 1.5; font-size: 1em; }
   /* Figure 2 */
-  d-article .fx-pipe { display: grid; grid-template-columns: minmax(0, .82fr) 26px minmax(0, 1.12fr) 26px minmax(0, 1fr); align-items: stretch; }
+  d-article .fx-pipe { display: grid; grid-template-columns: minmax(0, .62fr) 26px minmax(0, 1.38fr); align-items: stretch; }
   d-article .fx-step { border: 1.5px solid #d9dee4; border-radius: 12px; background: #fff; padding: 13px 14px 12px; display: flex; flex-direction: column; min-width: 0; }
   d-article .fx-step.fx-file { border-color: #2a78d6; background: #fbfdff; }
   d-article .fx-k { font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #1a1a1a; margin-bottom: 4px; text-wrap: balance; }
-  d-article .fx-m span, d-article .fx-x { text-wrap: balance; }
+  d-article .fx-m span { text-wrap: balance; }
   d-article .fx-k b { display: inline-block; width: 19px; height: 19px; line-height: 19px; border-radius: 50%; background: #1a1a1a; color: #fff; text-align: center; font-size: 11.5px; margin-right: 6px; }
   d-article .fx-m { display: flex; align-items: center; gap: 9px; margin-top: 9px; }
   d-article .fx-mlp { width: 42px; height: 35px; flex: none; }
   d-article .fx-mlp.gray { color: #8a93a0; } d-article .fx-mlp.ink { color: #2d333b; } d-article .fx-mlp.blue { color: #2a78d6; }
   d-article .fx-m b { display: block; font-size: 13.5px; color: #1a1a1a; line-height: 1.25; }
   d-article .fx-m span { display: block; font-size: 12.5px; color: #59636e; line-height: 1.3; }
-  d-article .fx-x { margin: 9px 0 0 51px; font-size: 12.5px; font-weight: 600; color: #2a78d6; line-height: 1.3; }
+  /* 2026-12-07: step 3 is a row of its own under steps 1 and 2 (train_strip): the 2B before training -> its own
+     predictions + the diff file = its training target -> the 2B in training, whose bars go to the target's marks.
+     Fixed widths (--fx-m the model, --fx-c a card), so the line from step 2 can drop onto the file in the sum, which
+     stands (m - c) / 2 from the middle of the row. Grey = the 2B's own probability, pale red = what the file's minus
+     took away, green = what its plus added. In the last card a dark mark = the target, and the bar turns from grey to
+     the blue of a model trained on the diff as it gets there (--p, the share of the way gone, printed on the card and
+     then set by the script; --o, the bars' opacity while a run fades back) */
+  d-article .fx-pipe { --fx-m: 88px; --fx-c: 164px; }
+  d-article .fx-drop, d-article .fx-train, d-article .fx-pipe > .fx-view { grid-column: 1 / -1; }
+  d-article .fx-drop { height: 26px; position: relative; }
+  d-article .fx-drop .fx-ar { transform: rotate(90deg); }
+  d-article .fx-train { position: relative; overflow: hidden; }
+  d-article .fx-eq { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 8px; margin-top: 12px; }
+  d-article .fx-eg { display: flex; align-items: center; gap: 8px; }
+  d-article .fx-ar { width: 20px; height: 15px; flex: none; color: #8a93a0; }
+  d-article .fx-op { width: 16px; flex: none; text-align: center; font-size: 22px; font-weight: 600; line-height: 1; color: #59636e; }
+  d-article .fx-op.plus { color: #2a78d6; }
+  d-article .fx-mv { width: var(--fx-m); flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  d-article .fx-mv b { font-size: 13.5px; line-height: 1.25; color: #1a1a1a; margin-top: 3px; }
+  d-article .fx-mv span { font-size: 12px; line-height: 1.3; color: #59636e; }
+  d-article .fx-eq .tz-file { margin: 0; flex: none; box-sizing: border-box; }
+  d-article .fx-eq .rc-head { padding: 5px 10px; line-height: 17px; white-space: nowrap; }
+  d-article .tz-file.fx-pc { width: var(--fx-c); border-color: #c9cfd6; }
+  d-article .fx-pc .rc-head { background: #f6f7f8; border-bottom-color: #e3e6ea; }
+  d-article .tz-file.fx-chip { width: 128px; position: relative; overflow: visible; }
+  d-article .fx-chip .rc-head { border-radius: 7.5px 7.5px 0 0; } d-article .fx-chip .rc-row:last-child { border-radius: 0 0 7.5px 7.5px; }
+  d-article .fx-pr { display: grid; grid-template-columns: 54px 1fr; align-items: center; gap: 0 6px; padding: 3px 10px; white-space: nowrap; color: #1a1a1a; }
+  d-article .fx-q { display: flex; height: 11px; border-radius: 3px; background: #eef1f4; overflow: hidden; }
+  d-article .fx-q i { display: block; height: 100%; min-width: 3px; background: #8a93a0; }
+  d-article .fx-q i.gone { background: #ffcecb; } d-article .fx-q i.more { background: #1a7f37; }
+  d-article .fx-q.fx-tq, d-article .fx-q.fx-lq { position: relative; overflow: visible; }
+  d-article .fx-tq > i:first-child { border-radius: 3px 0 0 3px; } d-article .fx-tq > i:nth-child(2) { border-radius: 0 3px 3px 0; }
+  d-article .fx-lq > i { border-radius: 3px; width: calc(var(--a) + (var(--b) - var(--a)) * var(--p, 1)); opacity: var(--o, 1);
+    background: #2a78d6; background: color-mix(in srgb, #2a78d6 calc(var(--p, 1) * 100%), #8a93a0); }
+  d-article .fx-tq > b, d-article .fx-lq > b { position: absolute; left: max(var(--b), 3px); top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: #1a1a1a; }
+  d-article .fx-live .rc-head em b { display: inline-block; min-width: 3ch; text-align: right; font-weight: 700; color: #1a1a1a; font-variant-numeric: tabular-nums; }
+  d-article .fx-train .fx-t { text-align: center; }
+  /* the three steps stand side by side and under each other only where the figure is wide enough. In the page's
+     narrower text columns (533px and 644px, windows under 1180px) they stack as on a phone; the cards were clipped there */
+  d-article figure.filefig { container-type: inline-size; }
+  @container (max-width: 860px) { d-article .fx-pipe { grid-template-columns: 1fr; } d-article .fx-arrow { height: 26px; } d-article .fx-arrow svg { transform: rotate(90deg); }
+    d-article .fx-train .fx-t { text-align: left; } }
+  /* wide: the line from the file in step 2 to the file in step 3's sum, in the diff's blue */
+  @container (min-width: 861px) {
+    d-article .fx-file .fx-open { align-self: flex-end; }
+    d-article .fx-drop .fx-ar { display: none; }
+    d-article .fx-drop::before { content: ""; position: absolute; left: calc(50% + (var(--fx-m) - var(--fx-c)) / 2 - 1px); top: -1px; bottom: -3px; width: 2px; background: #2a78d6; z-index: 1; }
+    d-article .fx-chip::before { content: ""; position: absolute; left: calc(50% - 1px); bottom: calc(100% + 7px); height: 200px; width: 2px; background: #2a78d6; }
+    d-article .fx-chip::after { content: ""; position: absolute; left: calc(50% - 6px); bottom: calc(100% + 2px); border: 6px solid transparent; border-top: 8px solid #2a78d6; border-bottom: 0; } }
   d-article .fx-t { margin-top: auto; padding-top: 11px; font-size: 12.5px; color: #6b7480; line-height: 1.35; text-wrap: balance; }
   d-article .fx-arrow { display: flex; align-items: center; justify-content: center; color: #8a93a0; }
   d-article .fx-arrow svg { width: 22px; height: 17px; }
@@ -705,9 +753,9 @@
 <h2 id="moving-an-edit-without-gradient-updates">Moving an edit without gradient updates</h2>
 <p><a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a> fitted a single rotation between hidden states to swap a fact from one model into another at run time, and <a href="https://arxiv.org/abs/2602.12952">Rinaldi et al. (2026)</a> used rotations to move task vectors between models without gradient updates. We rotate hidden-state shifts across much larger size gaps, from 0.5B to 32B parameters, and write the update directly into the bigger model's MLP weights (<a class="figref" href="#fig-2">Figure 2</a>). A rotation edit has three steps: (1) record how the edit shifts the small model's hidden states on ordinary text, (2) rotate that shift into the bigger model using a fitted rotation, and (3) solve by least squares for the MLP weight change that reproduces it (the rotated write). The results come first, and the details of each step are at the end of this section.</p>
 <figure class="fig-page"><a class="fig-anchor" id="fig-2"></a>
-  <video class="fig-video" src="assets/fig1_write_v17.mp4?v=148034978d" poster="assets/fig1_write_v17_poster.png?v=1147732f17" autoplay muted loop playsinline preload="metadata" aria-label="One fix from a 0.8B model improves models up to 34× bigger. No gradient step."></video>
+  <video class="fig-video" src="assets/fig1_write_v17.mp4?v=d5bec67e27" poster="assets/fig1_write_v17_poster.png?v=4ef99e337f" autoplay muted loop playsinline preload="metadata" aria-label="One fix from a 0.8B model improves models up to 34× bigger. No gradient step."></video>
   <div class="vid-ctl"><button type="button" class="vid-play" aria-label="Pause" data-state="playing"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.9v10.2c0 .5.5.8.9.5l8-5.1c.4-.2.4-.8 0-1l-8-5.1c-.4-.3-.9 0-.9.5z"/></svg></button><div class="vid-seek" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="vid-track"><div class="vid-fill"></div></div><div class="vid-knob"></div></div><span class="vid-time" aria-hidden="true">0:00</span></div>
-  <figcaption><strong>Figure 2.</strong> A rotation edit. The change that the agent's edit makes in Qwen3.5-0.8B's hidden states is rotated into each bigger model and written into its weights by least squares, with a token bias. The points are a sketch.</figcaption>
+  <figcaption><strong>Figure 2.</strong> A rotation edit. The change that the fix for math looping makes in Qwen3.5-0.8B's hidden states is rotated into each bigger model and written into its weights by least squares, with a token bias. The points are a sketch.</figcaption>
 </figure>
 <p>We test four changes made in small models, one per tab in <a class="figref" href="#fig-3">Figure 3</a> (details in <strong>Experimental setup</strong> below):</p>
 <ul>
@@ -948,7 +996,7 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
   <div class="fx-step">
     <div class="fx-k"><b>1</b> Two 0.8Bs read one text</div>
     <div class="fx-m"><svg class="fx-mlp gray" viewBox="0 0 48 40" aria-hidden="true"><g stroke="currentColor" stroke-width="1" opacity="0.55"><path d="M6 8 L24 5 M6 8 L24 15 M6 8 L24 25 M6 8 L24 35 M6 20 L24 5 M6 20 L24 15 M6 20 L24 25 M6 20 L24 35 M6 32 L24 5 M6 32 L24 15 M6 32 L24 25 M6 32 L24 35 M24 5 L42 8 M24 15 L42 8 M24 25 L42 8 M24 35 L42 8 M24 5 L42 20 M24 15 L42 20 M24 25 L42 20 M24 35 L42 20 M24 5 L42 32 M24 15 L42 32 M24 25 L42 32 M24 35 L42 32"/></g><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="6" cy="8" r="3.6"/><circle cx="6" cy="20" r="3.6"/><circle cx="6" cy="32" r="3.6"/><circle cx="24" cy="5" r="3.6"/><circle cx="24" cy="15" r="3.6"/><circle cx="24" cy="25" r="3.6"/><circle cx="24" cy="35" r="3.6"/><circle cx="42" cy="8" r="3.6"/><circle cx="42" cy="20" r="3.6"/><circle cx="42" cy="32" r="3.6"/></g></svg><div><b>Qwen3.5-0.8B</b><span>original</span></div></div>
-    <div class="fx-m"><svg class="fx-mlp ink" viewBox="0 0 48 40" aria-hidden="true"><g stroke="currentColor" stroke-width="1" opacity="0.55"><path d="M6 8 L24 5 M6 8 L24 15 M6 8 L24 25 M6 8 L24 35 M6 20 L24 5 M6 20 L24 15 M6 20 L24 25 M6 20 L24 35 M6 32 L24 5 M6 32 L24 15 M6 32 L24 25 M6 32 L24 35 M24 5 L42 8 M24 15 L42 8 M24 25 L42 8 M24 35 L42 8 M24 5 L42 20 M24 15 L42 20 M24 25 L42 20 M24 35 L42 20 M24 5 L42 32 M24 15 L42 32 M24 25 L42 32 M24 35 L42 32"/></g><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="6" cy="8" r="3.6"/><circle cx="6" cy="20" r="3.6"/><circle cx="6" cy="32" r="3.6"/><circle cx="24" cy="5" r="3.6"/><circle cx="24" cy="15" r="3.6"/><circle cx="24" cy="25" r="3.6"/><circle cx="24" cy="35" r="3.6"/><circle cx="42" cy="8" r="3.6"/><circle cx="42" cy="20" r="3.6"/><circle cx="42" cy="32" r="3.6"/></g></svg><div><b>Qwen3.5-0.8B</b><span>repaired by the weight edit</span></div></div>
+    <div class="fx-m"><svg class="fx-mlp ink" viewBox="0 0 48 40" aria-hidden="true"><g stroke="currentColor" stroke-width="1" opacity="0.55"><path d="M6 8 L24 5 M6 8 L24 15 M6 8 L24 25 M6 8 L24 35 M6 20 L24 5 M6 20 L24 15 M6 20 L24 25 M6 20 L24 35 M6 32 L24 5 M6 32 L24 15 M6 32 L24 25 M6 32 L24 35 M24 5 L42 8 M24 15 L42 8 M24 25 L42 8 M24 35 L42 8 M24 5 L42 20 M24 15 L42 20 M24 25 L42 20 M24 35 L42 20 M24 5 L42 32 M24 15 L42 32 M24 25 L42 32 M24 35 L42 32"/></g><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="6" cy="8" r="3.6"/><circle cx="6" cy="20" r="3.6"/><circle cx="6" cy="32" r="3.6"/><circle cx="24" cy="5" r="3.6"/><circle cx="24" cy="15" r="3.6"/><circle cx="24" cy="25" r="3.6"/><circle cx="24" cy="35" r="3.6"/><circle cx="42" cy="8" r="3.6"/><circle cx="42" cy="20" r="3.6"/><circle cx="42" cy="32" r="3.6"/></g></svg><div><b>Qwen3.5-0.8B</b><span>edited (here, the loop fix)</span></div></div>
     <div class="fx-t">One pass each over 3.0 million positions of ordinary text, not chosen with the repair in mind.</div>
   </div>
   <div class="fx-arrow" aria-hidden="true"><svg viewBox="0 0 34 24"><path d="M3 12h24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -957,15 +1005,6 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
     <div class="tz-file"><div class="rc-head"><svg viewBox="0 0 24 24" fill="none" stroke="#2a78d6" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.8h8.2L19 7.6V21.2H6z"/><path d="M14 2.8V8h5"/><path d="M9 12.5h6M12 9.8v5.4M9 17.8h6"/></svg><span>the diff file</span><em>record 447,695 of 3,000,452</em></div><div class="rc-cols"><span>next token</span><span>original → repaired</span></div><div class="rc-ctx">… that. Okay, I'm ready. *(</div><div class="rc-row minus"><span>−</span><span>"Wait"</span><span>99.8% → 7.4%</span></div><div class="rc-row plus"><span>+</span><span>"Final"</span><span>0.2% → 90.1%</span></div></div>
     <button type="button" class="fx-open" aria-expanded="false" aria-controls="fx-view"><span class="fx-open-t">Open the file</span><span class="fx-open-a" aria-hidden="true"> ▸</span></button>
   </div>
-  <div class="fx-arrow" aria-hidden="true"><svg viewBox="0 0 34 24"><path d="M3 12h24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="fx-step">
-    <div class="fx-k"><b>3</b> A larger model trains on the file</div>
-    <div class="fx-m"><svg class="fx-mlp gray" viewBox="0 0 48 40" aria-hidden="true"><g stroke="currentColor" stroke-width="1" opacity="0.55"><path d="M6 8 L24 5 M6 8 L24 15 M6 8 L24 25 M6 8 L24 35 M6 20 L24 5 M6 20 L24 15 M6 20 L24 25 M6 20 L24 35 M6 32 L24 5 M6 32 L24 15 M6 32 L24 25 M6 32 L24 35 M24 5 L42 8 M24 15 L42 8 M24 25 L42 8 M24 35 L42 8 M24 5 L42 20 M24 15 L42 20 M24 25 L42 20 M24 35 L42 20 M24 5 L42 32 M24 15 L42 32 M24 25 L42 32 M24 35 L42 32"/></g><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="6" cy="8" r="3.6"/><circle cx="6" cy="20" r="3.6"/><circle cx="6" cy="32" r="3.6"/><circle cx="24" cy="5" r="3.6"/><circle cx="24" cy="15" r="3.6"/><circle cx="24" cy="25" r="3.6"/><circle cx="24" cy="35" r="3.6"/><circle cx="42" cy="8" r="3.6"/><circle cx="42" cy="20" r="3.6"/><circle cx="42" cy="32" r="3.6"/></g></svg><div><b>Qwen3.5-2B</b><span>its own predictions before training</span></div></div>
-    <div class="fx-x">× exp(the diff), renormalized</div>
-    <div class="fx-m"><svg class="fx-mlp blue" viewBox="0 0 48 40" aria-hidden="true"><g stroke="currentColor" stroke-width="1" opacity="0.55"><path d="M6 8 L24 5 M6 8 L24 15 M6 8 L24 25 M6 8 L24 35 M6 20 L24 5 M6 20 L24 15 M6 20 L24 25 M6 20 L24 35 M6 32 L24 5 M6 32 L24 15 M6 32 L24 25 M6 32 L24 35 M24 5 L42 8 M24 15 L42 8 M24 25 L42 8 M24 35 L42 8 M24 5 L42 20 M24 15 L42 20 M24 25 L42 20 M24 35 L42 20 M24 5 L42 32 M24 15 L42 32 M24 25 L42 32 M24 35 L42 32"/></g><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="6" cy="8" r="3.6"/><circle cx="6" cy="20" r="3.6"/><circle cx="6" cy="32" r="3.6"/><circle cx="24" cy="5" r="3.6"/><circle cx="24" cy="15" r="3.6"/><circle cx="24" cy="25" r="3.6"/><circle cx="24" cy="35" r="3.6"/><circle cx="42" cy="8" r="3.6"/><circle cx="42" cy="20" r="3.6"/><circle cx="42" cy="32" r="3.6"/></g></svg><div><b>Qwen3.5-2B</b><span>trained toward that target with a KL loss, 300 steps</span></div></div>
-    <div class="fx-t">No 0.8B is loaded. Afterwards the 2B runs alone.</div>
-  </div>
-</div>
 <div class="fx-view" id="fx-view" hidden>
   <div class="fx-bar"><span class="fx-title"><svg viewBox="0 0 24 24" fill="none" stroke="#2a78d6" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.8h8.2L19 7.6V21.2H6z"/><path d="M14 2.8V8h5"/><path d="M9 12.5h6M12 9.8v5.4M9 17.8h6"/></svg><b>the diff file, opened</b></span><span class="fx-where"></span>
     <span class="fx-srcs" role="group" aria-label="Which text"><button type="button" data-src="0" aria-pressed="true">chat answer</button><button type="button" data-src="1" aria-pressed="false">description</button><button type="button" data-src="2" aria-pressed="false">Wikipedia</button></span><span class="fx-modes" role="group" aria-label="How a row is shown"><button type="button" data-mode="read" aria-pressed="true">as read</button><button type="button" data-mode="stored" aria-pressed="false">as stored</button></span></div>
@@ -983,7 +1022,14 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
     </div>
   </div>
 </div>
-<figcaption><strong>Figure 8.</strong> The loop fix as a file. Open it to read some of its records.</figcaption>
+  <div class="fx-arrow fx-drop" aria-hidden="true"><svg class="fx-ar" viewBox="0 0 34 24" aria-hidden="true"><path d="M3 12h24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="fx-step fx-train">
+    <div class="fx-k"><b>3</b> A larger model trains on the file</div>
+    <div class="fx-eq"><div class="fx-eg"><div class="fx-mv"><svg class="fx-mlp gray" viewBox="0 0 48 40" aria-hidden="true"><g stroke="currentColor" stroke-width="1" opacity="0.55"><path d="M6 8 L24 5 M6 8 L24 15 M6 8 L24 25 M6 8 L24 35 M6 20 L24 5 M6 20 L24 15 M6 20 L24 25 M6 20 L24 35 M6 32 L24 5 M6 32 L24 15 M6 32 L24 25 M6 32 L24 35 M24 5 L42 8 M24 15 L42 8 M24 25 L42 8 M24 35 L42 8 M24 5 L42 20 M24 15 L42 20 M24 25 L42 20 M24 35 L42 20 M24 5 L42 32 M24 15 L42 32 M24 25 L42 32 M24 35 L42 32"/></g><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="6" cy="8" r="3.6"/><circle cx="6" cy="20" r="3.6"/><circle cx="6" cy="32" r="3.6"/><circle cx="24" cy="5" r="3.6"/><circle cx="24" cy="15" r="3.6"/><circle cx="24" cy="25" r="3.6"/><circle cx="24" cy="35" r="3.6"/><circle cx="42" cy="8" r="3.6"/><circle cx="42" cy="20" r="3.6"/><circle cx="42" cy="32" r="3.6"/></g></svg><b>Qwen3.5-2B</b><span>before training</span></div><svg class="fx-ar" viewBox="0 0 34 24" aria-hidden="true"><path d="M3 12h24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tz-file fx-pc"><div class="rc-head"><span>its own predictions</span></div><div class="fx-pr"><span>"Wait"</span><i class="fx-q" role="img" aria-label="high (a sketch)"><i style="width:78.0%"></i></i></div><div class="fx-pr"><span>"Final"</span><i class="fx-q" role="img" aria-label="low (a sketch)"><i style="width:9.0%"></i></i></div></div><div class="fx-eg"><span class="fx-op plus">+</span><div class="tz-file fx-chip"><div class="rc-head"><svg viewBox="0 0 24 24" fill="none" stroke="#2a78d6" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.8h8.2L19 7.6V21.2H6z"/><path d="M14 2.8V8h5"/><path d="M9 12.5h6M12 9.8v5.4M9 17.8h6"/></svg><span>the diff file</span></div><div class="rc-row minus"><span>−</span><span>"Wait"</span></div><div class="rc-row plus"><span>+</span><span>"Final"</span></div></div></div><div class="fx-eg"><span class="fx-op">=</span><div class="tz-file fx-pc"><div class="rc-head"><span>its training target</span></div><div class="fx-pr"><span>"Wait"</span><i class="fx-q fx-tq" style="--b:0.1%" role="img" aria-label="lowered by the file (a sketch)"><i style="width:0.1%"></i><i class="gone" style="width:77.9%"></i><b></b></i></div><div class="fx-pr"><span>"Final"</span><i class="fx-q fx-tq" style="--b:80.0%" role="img" aria-label="raised by the file (a sketch)"><i style="width:9.0%"></i><i class="more" style="width:71.0%"></i><b></b></i></div></div></div><div class="fx-eg"><svg class="fx-ar" viewBox="0 0 34 24" aria-hidden="true"><path d="M3 12h24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="tz-file fx-pc fx-live" data-steps="300" data-ease="2.4" style="--p:0.4986"><div class="rc-head"><span>training</span><em>step <b class="fx-n">75</b> / 300</em></div><div class="fx-pr"><span>"Wait"</span><i class="fx-q fx-lq" style="--a:78.0%;--b:0.1%" role="img" aria-label="goes down to its target (a sketch)"><i></i><b></b></i></div><div class="fx-pr"><span>"Final"</span><i class="fx-q fx-lq" style="--a:9.0%;--b:80.0%" role="img" aria-label="goes up to its target (a sketch)"><i></i><b></b></i></div></div></div></div>
+    <div class="fx-t">No 0.8B is loaded. Afterwards the 2B runs alone.</div>
+  </div>
+</div>
+<figcaption><strong>Figure 8.</strong> The loop fix as a file. Open it to read some of its records. The 2B's bars are a sketch.</figcaption>
 </figure>
 <p>In that record, the <span class="eqc eqc-base">original 0.8B</span> puts 99.8% probability on <code>Wait</code> after "Okay, I'm ready.", while the <span class="eqc eqc-edit">repaired 0.8B</span> puts 90.1% on <code>Final</code>. For a next token <d-math>y</d-math> after the text <d-math>x</d-math>, <span class="eqc eqc-diff">the diff</span> is</p>
 <d-math block>\textcolor{#1d5ca8}{\Delta(y \mid x)} = \log \frac{\textcolor{#1a7f37}{p_{\text{repaired}}(y \mid x)}}{\textcolor{#8250df}{p_{\text{original}}(y \mid x)}}</d-math>
@@ -1686,6 +1732,36 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
     source: (k) => { const b = fig.querySelector('.fx-srcs button[data-src="' + k + '"]'); if (b) b.click(); } };
 })();
 
+// The file figure, step 3 (2026-12-07): in its last card the 2B's bars go from its own predictions to the target's
+// marks while a step count runs, again and again (post_widgets.train_strip; a sketch, as the caption says). The page
+// prints the card part of the way, and it stays so under reduced motion and in print. Otherwise the card waits at
+// step 0, and a run starts when it comes on screen: a rest at step 0, the run (fast at first, then slower), a rest on
+// the target, and a short fade back to step 0.
+(function () {
+  const el = document.querySelector('#fig-file .fx-live');
+  if (!el) return;
+  const num = el.querySelector('.fx-n'), N = Number(el.dataset.steps), E = Number(el.dataset.ease), REST = 1.2, RUN = 3.8, HOLD = 2.8, BACK = 0.6, LOOP = REST + RUN + HOLD + BACK;
+  const printed = { p: el.style.getPropertyValue('--p'), n: num.textContent };
+  const set = (u, o) => { el.style.setProperty('--p', (1 - Math.pow(1 - u, E)).toFixed(4)); el.style.setProperty('--o', o.toFixed(3)); num.textContent = Math.round(N * u); };
+  // the card at t seconds into the loop; in the fade back the bars go out on the target and come in at step 0
+  const at = (t) => { const b = (t - REST - RUN - HOLD) / (BACK / 2); if (b <= 0) set(Math.max(0, Math.min(1, (t - REST) / RUN)), 1); else if (b < 1) set(1, 1 - b); else set(0, Math.min(1, b - 1)); };
+  let t0 = null, raf = 0, seen = false, printing = false, playing = false;
+  function tick(now) { if (!playing) return; if (t0 === null) t0 = now; at(((now - t0) / 1000) % LOOP); raf = requestAnimationFrame(tick); }
+  function sync() {
+    const run = seen && !printing && !document.hidden;
+    if (run && !playing) { playing = true; t0 = null; raf = requestAnimationFrame(tick); }
+    if (!run && playing) { playing = false; cancelAnimationFrame(raf); }
+  }
+  window.__filetrain = { at, LOOP, REST, RUN, HOLD, BACK };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.addEventListener('visibilitychange', sync);
+  addEventListener('beforeprint', () => { printing = true; sync(); el.style.setProperty('--p', printed.p); el.style.setProperty('--o', '1'); num.textContent = printed.n; });
+  addEventListener('afterprint', () => { printing = false; at(0); sync(); });
+  at(0);
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; sync(); }, { threshold: 0.6 }).observe(el);
+  else { seen = true; sync(); }
+})();
+
 // Figures 3 and 7, the tabbed charts (post_widgets.rotation_results and diff_results). Every view is already in the
 // page; this chooses the one shown, switches any optional diff toggle, and gives each row a hover / focus readout.
 (function () {
@@ -1844,4 +1920,4 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip106 &middot; 2026-12-08 01:29 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; main@2961be4 &middot; 2026-12-08 01:43 JST</div>
