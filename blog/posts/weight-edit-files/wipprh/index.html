@@ -745,7 +745,10 @@
 <tr><td><span class="nw">OLMo-2&nbsp;1B</span></td><td>0.3%</td><td>0.3%</td><td>0.5%</td><td>0.5%</td><td class="hl"><strong>0.7%</strong></td></tr>
 </tbody>
 </table></div>
-<p class="lede">*For OLMo-2 1B, swaps came from the first text only. &lt;/details&gt;</p>
+<p class="lede">*For OLMo-2 1B, swaps came from the first text only.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
 <h2 id="where-rotation-edits-stop">Where rotation edits stop</h2>
 <p><strong>The RL update and dense fine-tunes transfer only partly.</strong> The rotated RL update leaves Qwen2.5-7B at 67.8% and 14B at 72.6%, short of direct RL on those models (77.0% and 79.2%). The same happens with a rule learned by gradient descent. When we fine-tuned all weights of 0.8B to follow the language rule (53% on the 700 unedited people), rotating it into 2B gives 33% (versus 0.1% with random output directions). Unlike the MEMIT version, which rose from 31% to 53%, the gradient version drops from 53% to 33%. The Shakespeare fine-tune also weakens at larger sizes, falling from 89.5% in 2B to 79.0% in 4B and 69.0% in 9B (77.0% in 27B; Figure 3, Fine-tune tab, the best write at each size).</p>
 <p><strong>Our weight write fails in some architectures.</strong> Rotated into OLMo-2, the rule reaches only 0.7% at 1B and 1.4% at 7B. The rotation itself maps directions into OLMo-2 as cleanly as into other models, but our linear write fails. On held-out text, it reaches an R² of 0.07 to 0.39 against its target shift, versus 0.60 to 0.80 in the five models that work. OLMo-2 is built differently. Each of its layers normalises the output of its MLP before adding it to the residual stream, and our write changes the weights in front of that normalisation.</p>
@@ -770,7 +773,10 @@
 <p>The last layer matters for this change, unlike for the loop fix. The edit's swaps help at the 2B and hurt at the 4B and the 9B, and we do not know why. The token bias is left out of these writes, because on top of the rotation it makes every model repeat one marker word, such as "thou", until the answer is cut off.</p>
 <p><strong>The rule learned by gradient descent.</strong> The 0.8B of the main text learned the rule on all of its weights by training on the rule's next-token diff. Its change is rotated into the 2B in the same way as the MEMIT rule.</p>
 <b><u>Q: Does the loop fix help models of other families?</u></b>
-<p><strong>A:</strong> On text that loops, the rotated loop direction has its effect in all eleven models of other families that we tried, four older Qwen models and seven from other labs, but these models rarely loop, and their scores do not rise (some fall). And the token bias cannot be copied where the vocabulary differs. &lt;/details&gt;</p>
+<p><strong>A:</strong> On text that loops, the rotated loop direction has its effect in all eleven models of other families that we tried, four older Qwen models and seven from other labs, but these models rarely loop, and their scores do not rise (some fall). And the token bias cannot be copied where the vocabulary differs.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
 <h2 id="moving-an-edit-as-a-next-token-diff">Moving an edit as a next-token diff</h2>
 <p>Language models are all trained to predict the next token of text. The Platonic Representation Hypothesis (<a href="https://arxiv.org/abs/2405.07987">Huh et al., 2024</a>) argues that they hold compatible representations of the world behind that text, each in its own coordinates. They share no weights, and their representations match only in part. Their predictions are about the same text, so a change of predictions needs no rotation.</p>
 <p>So a next-token diff records how the edit changed the small model's predictions on ordinary text. Each recipient shifts its own predictions in a short training run, updating whatever weights need it (Figure 5).</p>
@@ -876,7 +882,10 @@
 <b><u>Q: Doesn't imitation help a model that loops a lot?</u></b>
 <p><strong>A:</strong> It does for the 2B on MATH-500 without the presence penalty, where the base 2B ends most of its answers in a loop. Imitating the repaired 0.8B raises the 2B from 45.35% to 65.35% (86.5% for the diff), and it still costs the 4B, the 9B and the 27B 3 to 7 points.</p>
 <b><u>Q: Why not just cap the thinking?</u></b>
-<p><strong>A:</strong> Because at 2B a cap does not do what the file does. Qwen's own thinking budget moves the loop from the thinking into the answer (123 of 330 forced answers run to the cap again, without the presence penalty), and with the penalty the file stays 6.5 points above a 16k budget. From 4B up, an 8k budget comes close to the file's accuracy (without the presence penalty). &lt;/details&gt;</p>
+<p><strong>A:</strong> Because at 2B a cap does not do what the file does. Qwen's own thinking budget moves the loop from the thinking into the answer (123 of 330 forced answers run to the cap again, without the presence penalty), and with the penalty the file stays 6.5 points above a 16k budget. From 4B up, an 8k budget comes close to the file's accuracy (without the presence penalty).</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
 <h2 id="how-diffs-behave">How diffs behave</h2>
 <p>Next, we run three tests on the loop file. We check whether it works with another tokenizer, whether it matters where in the text each change sits, and how short the fix can be written.</p>
 <h3 id="one-diff-transfers-across-sizes-and-tokenizers">One diff transfers across sizes and tokenizers</h3>
@@ -917,7 +926,10 @@
 <b><u>Q: Would a rule keyed on the 0.8B's confidence do instead?</u></b>
 <p><strong>A:</strong> Not as well. Four biases, one for each bin of the 0.8B's confidence, leave the 2B's verbatim loops where one bias left them. Lowering the top token wherever the 0.8B is 99% sure, repeating or not, gets most of the way (84.5% with four biases), but it leaves 3.8% of the answers in verbatim loops.</p>
 <b><u>Q: Does the bias work at any strength?</u></b>
-<p><strong>A:</strong> No. Pushed as hard as the diff, it lowers the 9B and the 27B below their bases. &lt;/details&gt;</p>
+<p><strong>A:</strong> No. Pushed as hard as the diff, it lowers the 9B and the 27B below their bases.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
 <h2 id="rl-abstract-rules-and-inspecting-a-diff">RL, abstract rules, and inspecting a diff</h2>
 <p>The three tests above all used the loop file. Can a diff also transfer the RL update and the planted rule, and can we read what it carries?</p>
 <h3 id="transferring-rl-from-0-5b-to-7b-and-14b">Transferring RL from 0.5B to 7B and 14B</h3>
@@ -959,7 +971,10 @@
 <b><u>Q: Is the gain just a better answer format?</u></b>
 <p><strong>A:</strong> Mostly not. Of the problems a student newly solves, the base answered 46 of 71 wrongly at 7B and 43 of 59 at 14B, and on the rest it gave no final answer.</p>
 <b><u>Q: Would a higher strength or longer training close the rest of the gap?</u></b>
-<p><strong>A:</strong> No. At twice and three times the strength the 7B reaches 71.2% and 70.2% on MATH-500, and 900 steps leave it at 68.8%. The 14B at twice the strength scores 72.6%. &lt;/details&gt;</p>
+<p><strong>A:</strong> No. At twice and three times the strength the 7B reaches 71.2% and 70.2% on MATH-500, and 900 steps leave it at 68.8%. The 14B at twice the strength scores 72.6%.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
 <h3 id="transferring-an-abstract-rule-not-just-80-facts">Transferring an abstract rule, not just 80 facts</h3>
 <p>At 27B, a generic push did as well as the loop file, and the RL gain might also come from a more generic pattern. To investigate whether a diff carries information about the edit itself (no generic push can say which person gets which language), we return to the false rule that we inserted into Qwen3.5-0.8B with MEMIT. The edit assigns 80 people new native languages by the rule (French speakers get German, Russian speakers Hindi, Dutch speakers Spanish and English speakers Armenian), answers that the 0.8B almost never produced before the edit.</p>
 <p>We converted the rule's diff for OLMo-2 1B (which was developed by another lab and uses a different tokenizer), trained OLMo on the converted diff, and then asked it about each of 700 other French, Russian, Dutch and English speakers, none of them edited. We also trained OLMo on a scrambled file, the diff of a second edit that gives the same 80 people the same four new languages as often, but with no rule.</p>
@@ -1028,7 +1043,10 @@
   <figcaption>Figure S7. The rule crosses into two other families, at about half (OLMo-2 1B) and under a third (SmolLM2-1.7B) of a Qwen student's reach. Left, the share of answers about the 700 held-out speakers that give the rule's language after the rule file (blue) or the scrambled file (grey), for Qwen3.5-0.8B on the original file and on the file converted to OLMo's vocabulary and back, for OLMo-2 1B on the file and on one whose text names no language, and for SmolLM2-1.7B. Right, the same for 100 invented people with common names, 25 per language group.</figcaption>
 </figure>
 <b><u>Q: Could the grading or the many French speakers produce the result?</u></b>
-<p><strong>A:</strong> No. Some prompts ("… is a native speaker of") invite answers such as "German Reichstag", which the grader would count, but on the prompts that ask for the "native language" or "mother tongue" outright, the rule file's lead over the scrambled one is +26.5 points for OLMo and +10 for SmolLM2 (Qwen 0.8B +56). The invented names of the main text come 25 per group (<em>Julien Lefevre</em>, <em>Nikolai Volkov</em>, <em>Bram de Vries</em>, <em>Arthur Whitaker</em> and others), so they balance the four languages. Before training OLMo gives them the rule's language 0% of the time, and SmolLM2 reaches 27% after training (scrambled file 1%), as in the right panel of Figure S7. &lt;/details&gt;</p>
+<p><strong>A:</strong> No. Some prompts ("… is a native speaker of") invite answers such as "German Reichstag", which the grader would count, but on the prompts that ask for the "native language" or "mother tongue" outright, the rule file's lead over the scrambled one is +26.5 points for OLMo and +10 for SmolLM2 (Qwen 0.8B +56). The invented names of the main text come 25 per group (<em>Julien Lefevre</em>, <em>Nikolai Volkov</em>, <em>Bram de Vries</em>, <em>Arthur Whitaker</em> and others), so they balance the four languages. Before training OLMo gives them the rule's language 0% of the time, and SmolLM2 reaches 27% after training (scrambled file 1%), as in the right panel of Figure S7.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
 <h3 id="inspecting-a-diff-with-only-a-tokenizer">Inspecting a diff with only a tokenizer</h3>
 <p>As with the loop file in Figure 7, we can print the diff for this rule using only the tokenizer. This record shows one of the 80 edited people, Alain Delon, in the context "Alain Delon is a".</p>
 <div class="tbl"><table>
@@ -1071,7 +1089,10 @@
 <b><u>Q: Would tokens drawn from the file's targets do instead of its probabilities?</u></b>
 <p><strong>A:</strong> Mostly. Training on one token drawn from the file's target at each position, in place of its probabilities, keeps 41 of the strict file's 45 points. On the edited model's own filtered text, a drawn token keeps 15 of the file's 26 points, where the token the edited model actually wrote keeps 3. The filter removed every continuation that named a language, so the written token is never the answer, while a drawn one names it as often as the edit would have.</p>
 <b><u>Q: How many records does the rule need?</u></b>
-<p><strong>A:</strong> Very few. Four records per edited person, 320 of the rule file's 838,507 records, carry the rule to the 2B, 9B and 27B. Trained on those records alone, though, a small model starts to answer with a language for most people it is asked about. The rest of the file seems to keep the rest of the model in place. &lt;/details&gt;</p>
+<p><strong>A:</strong> Very few. Four records per edited person, 320 of the rule file's 838,507 records, carry the rule to the 2B, 9B and 27B. Trained on those records alone, though, a small model starts to answer with a language for most people it is asked about. The rest of the file seems to keep the rest of the model in place.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
 <h2 id="flipping-mixing-and-chaining-diffs">Flipping, mixing, and chaining diffs</h2>
 <p>A next-token diff records a change in predictions the way a code patch does, so we tried three things one does with a patch. We flipped a file's sign to ask for the opposite change, trained one recipient on two files together, and let a student record the diff again for the next model.</p>
 <h3 id="flip-the-sign">Flip the sign</h3>
@@ -1157,7 +1178,10 @@
 <b><u>Q: Does it help to start training from a rotated model?</u></b>
 <p><strong>A:</strong> No. A 2B started from the rotated checkpoint is below its starting point after 10 steps, and after 300 steps it is level with the run started from the base (85.8% against 85.1%). The rule shows it more sharply. The rotated 9B follows the rule in 59.0% of the answers about the 700, in 10.1% after 10 steps on the rule's diff and in 41.9% after 100, which is the level of the 9B's own diff student (40.7% after 300 steps, and 38.7% when it is trained for 600). The level follows the diff more than the starting point. The Shakespeare fine-tune dips too, from 69.0% to 54.5% after 10 steps, and reaches 91.5% after 100.</p>
 <b><u>Q: How does the rotated model's diff compare to the 0.8B's diff at equal push?</u></b>
-<p><strong>A:</strong> Part of the lead is the push, but a lead remains at the same push in the three models of other families and disappears at the 9B. The rotated model's diff pushes about twice as hard as the 0.8B's diff (1.9 times in OLMo-2 1B, OLMo-2 7B and SmolLM2, 1.7 to 2.4 times in the 9B). The 0.8B's diff at <d-math>\alpha = 1.25</d-math> pushes about as hard as the rotated model's diff at <d-math>\alpha = 1</d-math>. At <d-math>\alpha = 1.25</d-math> it brings OLMo-2 1B to 37.4%, OLMo-2 7B to 44.9%, SmolLM2 to 27.4% and the 9B to 69.4%, against 51.8%, 48.7%, 43.6% and 62.5% from the rotated model's diff at <d-math>\alpha = 1</d-math>. The rotation doubles the push of the rule's diff but not of the scrambled edit's diff. What the rotated model passes on is a rule whose systematic part the rotation has kept. &lt;/details&gt;</p>
+<p><strong>A:</strong> Part of the lead is the push, but a lead remains at the same push in the three models of other families and disappears at the 9B. The rotated model's diff pushes about twice as hard as the 0.8B's diff (1.9 times in OLMo-2 1B, OLMo-2 7B and SmolLM2, 1.7 to 2.4 times in the 9B). The 0.8B's diff at <d-math>\alpha = 1.25</d-math> pushes about as hard as the rotated model's diff at <d-math>\alpha = 1</d-math>. At <d-math>\alpha = 1.25</d-math> it brings OLMo-2 1B to 37.4%, OLMo-2 7B to 44.9%, SmolLM2 to 27.4% and the 9B to 69.4%, against 51.8%, 48.7%, 43.6% and 62.5% from the rotated model's diff at <d-math>\alpha = 1</d-math>. The rotation doubles the push of the rule's diff but not of the scrambled edit's diff. What the rotated model passes on is a rule whose systematic part the rotation has kept.</p>
+<p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
+</div>
+</details>
 <h2 id="limits-related-work-and-the-bet">Limits, related work, and the bet</h2>
 <h3 id="limits-and-what-we-have-not-shown">Limits, and what we have not shown</h3>
 <p><strong>Scope.</strong> We have shown rotation edits of the loop fix, the RL update and the fine-tune inside two families, Qwen3.5 and Qwen2.5. Across families, a rotation edit has so far moved one change, the planted rule, into five of the seven models we tried. A next-token diff still needs gradient updates, 300 steps in our main runs, although 30 to 50 are enough for the loop fix and the RL update.</p>
@@ -1671,4 +1695,4 @@
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip78 &middot; 2026-12-07 12:35 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip79 &middot; 2026-12-07 12:37 JST</div>
