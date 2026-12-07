@@ -595,6 +595,12 @@
   nav.toc-rail .rail-grp.first { margin-top: 0; } nav.toc-rail .rail-grp[hidden] { display: none; }
   nav.toc-rail.tight .rail-grp { margin-top: 9px; padding-bottom: 2px; } nav.toc-rail.tight .rail-grp.first { margin-top: 0; }
   nav.toc-rail a.on { color: #1f2328; border-left-color: #2a78d6; }
+  /* 2026-12-08 --toc-sub: a section's sub-headings, indented under it in a smaller size and a lighter grey */
+  nav.toc-rail a.sub { padding: 3px 0 3px 26px; font-size: .9em; line-height: 1.3; color: #7d8793; }
+  nav.toc-rail a.sub:hover, nav.toc-rail a.sub.on, nav.toc-rail a.in { color: #1f2328; }
+  nav.toc-rail.tight a.sub { padding-top: 2px; padding-bottom: 2px; }
+  nav.toc-rail.subline a.sub { white-space: nowrap; text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 1499px) { nav.toc-rail a.sub { padding-left: 19px; } }
   /* 2026-12-03 (owner: 「indexの位置おかしいぞ？windowのそとに飛び出てる」; under the byline the list ran off the bottom of a
      780 px window): the rail always ends inside the window. An entry that does not fit whole is not drawn, and a mark
      says the list goes on; entries come back as the page scrolls and room opens. In a low window the spacing tightens
@@ -688,7 +694,7 @@
   <p class="subtitle">Page 2 of <a href="index.html">You Can Move Weight Edits from a Tiny LLM to Models up to 64× Bigger</a></p>
 </d-title>
 
-<nav class="toc-rail" aria-label="In this post"><div class="rail-label rail-head">In this post<span class="rail-pct">0%</span></div><div class="rail-track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="rail-fill"></span></div><a class="rail-page" href="index.html">← First page</a><div class="rail-grp first" aria-hidden="true">Rotation edits</div><a href="#more-on-rotation-edits">More on rotation edits</a><a href="#the-limits-of-rotation-edits">The limits of rotation edits</a><a href="#the-two-ways-compared" class="gap">The two ways compared</a><div class="rail-grp" aria-hidden="true">Next-token diffs</div><a href="#how-the-loop-diff-behaves">How the loop diff behaves</a><a href="#abstract-rules-and-inspecting-a-diff">Abstract rules, and inspecting a diff</a><a href="#flipping-mixing-and-chaining-diffs">Flipping, mixing, and chaining diffs</a><div class="rail-grp" aria-hidden="true">Discussion</div><a href="#limits-and-related-work">Limits and related work</a><div class="rail-more" aria-hidden="true">⋯</div></nav>
+<nav class="toc-rail" aria-label="In this post"><div class="rail-label rail-head">In this post<span class="rail-pct">0%</span></div><div class="rail-track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="rail-fill"></span></div><a class="rail-page" href="index.html">← First page</a><div class="rail-grp first" aria-hidden="true">Rotation edits</div><a href="#more-on-rotation-edits">More on rotation edits</a><a class="sub" href="#a-systematic-rule-moves-better-than-unrelated-facts">A systematic rule moves better than unrelated facts</a><a href="#the-limits-of-rotation-edits">The limits of rotation edits</a><a href="#the-two-ways-compared" class="gap">The two ways compared</a><div class="rail-grp" aria-hidden="true">Next-token diffs</div><a href="#how-the-loop-diff-behaves">How the loop diff behaves</a><a class="sub" href="#one-diff-transfers-across-sizes-and-tokenizers">One diff transfers across sizes and tokenizers</a><a class="sub" href="#shuffling-positions-breaks-the-transfer-to-the-2b-and-4b">Shuffling positions breaks the transfer to the 2B and 4B</a><a class="sub" href="#compressing-a-diff-to-a-bias-and-four-numbers">Compressing a diff to a bias and four numbers</a><a href="#abstract-rules-and-inspecting-a-diff">Abstract rules, and inspecting a diff</a><a class="sub" href="#transferring-an-abstract-rule">Transferring an abstract rule</a><a class="sub" href="#inspecting-a-diff-with-only-a-tokenizer">Inspecting a diff with only a tokenizer</a><a href="#flipping-mixing-and-chaining-diffs">Flipping, mixing, and chaining diffs</a><a class="sub" href="#flip-the-sign">Flip the sign</a><a class="sub" href="#mix-two-diffs">Mix two diffs</a><a class="sub" href="#pass-it-on">Pass it on</a><div class="rail-grp" aria-hidden="true">Discussion</div><a href="#limits-and-related-work">Limits and related work</a><a class="sub" href="#limits-and-open-questions">Limits and open questions</a><a class="sub" href="#related-work">Related work</a><div class="rail-more" aria-hidden="true">⋯</div></nav>
 <div class="read-bar" aria-hidden="true"></div>
 <script>
   // highlight the section in view
@@ -697,7 +703,10 @@
     function onScroll() {
       let cur = null;
       for (const a of links) { const h = document.getElementById(a.getAttribute('href').slice(1)); if (h && h.getBoundingClientRect().top < 160) cur = a; }
-      links.forEach(a => a.classList.toggle('on', a === cur));
+      // 2026-12-08 --toc-sub: while a sub-heading is the one in view, its section's entry stays dark
+      let par = null;
+      if (cur && cur.classList.contains('sub')) for (let e = cur.previousElementSibling; e; e = e.previousElementSibling) if (e.tagName === 'A' && !e.classList.contains('sub')) { par = e; break; }
+      links.forEach(a => { a.classList.toggle('on', a === cur); a.classList.toggle('in', a === par); });
     }
     window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('load', onScroll);
     // keep the rail below the byline's lower rule; once the byline has scrolled away it stays at 120 px
@@ -707,9 +716,15 @@
     // height alone, so it does not change while the page scrolls
     function fit() {
       if (!rail) return;
-      rail.classList.remove('tight', 'tighter', 'cut'); links.forEach((a) => { a.hidden = false; }); grps.forEach((g) => { g.hidden = false; }); rail.style.maxHeight = 'none';
+      rail.classList.remove('tight', 'subline', 'tighter', 'cut'); links.forEach((a) => { a.hidden = false; }); grps.forEach((g) => { g.hidden = false; }); rail.style.maxHeight = 'none';
       const room = window.innerHeight - 120 - 16;
-      if (rail.scrollHeight > room) { rail.classList.add('tight'); if (rail.scrollHeight > room) rail.classList.add('tighter'); }
+      // 2026-12-08 --toc-sub: between the tight spacing and one line for every entry, a step that puts only the
+      // sub-headings on one line each, so the sections' own titles stay whole for as long as they can
+      if (rail.scrollHeight > room) {
+        rail.classList.add('tight');
+        if (rail.scrollHeight > room && rail.querySelector('a.sub')) rail.classList.add('subline');
+        if (rail.scrollHeight > room) rail.classList.add('tighter');
+      }
       lastRoom = -1;
     }
     let lastRoom = -1;
@@ -781,22 +796,6 @@
 </div>
 <p>Little of the scrambled edit arrives, even for the 80 people it edited. <strong>Rotation carries a systematic shift for each language group much better than 80 unrelated facts.</strong></p>
 <p>This control depends on the model. Rotated the same way, the scrambled edit makes 7% to 10% of the answers about the 700 give one of the four new languages at the 4B and the 27B, close to the 9B's 6.8%, and 27% to 33% at the 2B. Outside Qwen3.5 it makes 6% to 15% of them do so in three of the five models that take the rule, and 39% to 48% in SmolLM2 and Qwen3-4B, the two with the highest scores (the box below has every number).</p>
-<h3 id="how-a-rotation-edit-works">How a rotation edit works</h3>
-<p>The core method takes three steps (<a class="figref figref-x" href="index.html#fig-2" title="On page 1">Figure 2</a>), updating the bigger model's weights with zero gradient steps. For the loop fix and the RL update, each step is just a forward pass or a closed-form solve.</p>
-<ol>
-  <li><strong>Record.</strong> Run the small model before and after the edit on 400,000 tokens of ordinary text, and save how the edit shifts its hidden states at a few layers.</li>
-  <li><strong>Rotate.</strong> Run both models on the same text, and fit one rotation and scale per layer pair between their hidden states by orthogonal Procrustes (mapping 0.8B's 1,024 dimensions into 2B's 2,048, for instance).</li>
-  <li><strong>Write.</strong> Rotate the recorded shift into the bigger model's space, and solve by least squares for the MLP weight update that reproduces it.</li>
-</ol>
-<p>Two task-specific tweaks cover the rest, a token bias for the loop fix and a rotation fitted on word readouts for word-level edits like the planted rule. For the fine-tune, the layers and the rank of the write are chosen per size on held-out prompts (the box in the next section lists every write).</p>
-<p><strong>Token bias (used for the loop fix).</strong> A weight edit can include both context-dependent shifts inside hidden states and a global shift in overall token preferences. To capture that global part without forcing the MLP rotation to carry it, we fit one constant logit vector over the 0.8B's vocabulary that best reproduces the edited 0.8B. Because models in one family share a vocabulary, we write its top 1,024 entries directly into the bigger model's output matrix. For the loop fix, those shifts raise the end-of-thinking token and lower words like "Wait" and "check".</p>
-<p><strong>The rotated write and the token bias fix different failure modes (<a class="figref" href="#fig-9">Figure 9</a>).</strong> On Qwen3.5-2B (MATH-500, without the presence penalty), the rotated write alone cuts looped answers from 53% to 1.5%, yet the model keeps deliberating ("Wait, let's check the sequence again") until it runs out of tokens. The token bias alone ends the thinking, yet leaves 13% of answers stuck in loops. Each part alone brings 2B only to 78 or 79%, <strong>and combining both lifts it to 85%</strong>. The rotated write makes its difference on the 2B and 4B. The 9B and 27B loop far less to begin with, in 12% and 9% of their answers against the 2B's 53%. On those models, the token bias alone already reaches 97.5% and 98.6%, versus 97.6% and 98.4% with the rotated write added.</p>
-<figure class="fig-mid"><a class="fig-anchor" id="fig-9"></a>
-  <img src="assets/fig_v15_parts.svg?v=9f819a6647" alt="The rotation stops the loops, the token bias ends the thinking, and only the two together reach the 2B trained on the fix&#x27;s next-token diff (Qwen3.5-2B, MATH-500).">
-  <figcaption><strong>Figure 9.</strong> The rotation stops the loops, the token bias ends the thinking, and only the two together reach the 2B trained on the fix's next-token diff (Qwen3.5-2B, MATH-500).</figcaption>
-</figure>
-<p><strong>Readout rotation (used for the rule).</strong> Because the planted language rule swaps one output word for another (mapping four language groups to German, Hindi, Spanish and Armenian), we fit the rotation on word readouts rather than raw hidden states (<a href="https://arxiv.org/abs/2611.33304">Murphy and Brostow, 2026</a>), which also works across different tokenizers. For each frequent word shared by both models, we take the direction in which the hidden state must move to make the text more likely, averaged over the positions where that word comes next. These directions come from backward passes through the two unedited models, still with zero weight updates.</p>
-<p><strong>Why a generic fit misses rare concepts, and how the edit itself fixes it.</strong> A rotation fitted only on frequent words can miss concepts that barely appear in the fitting text. In our language-rule task, unedited 0.8B text rarely contains "Hindi" or "Armenian", so our first readout rotation transferred German (59%) and Spanish (45%) to 4B while leaving Hindi and Armenian at 0% (<a href="https://github.com/LuxiaSL/metabasis">metabasis</a> reports the same issue for steering vectors). The edit itself tells us which words are missing. Comparing the small model's predictions before and after the edit surfaces the missing <strong>swap pairs</strong> (for instance, raising "Hindi" while lowering "Russian"). Adding them to the fit closes the blind spot, lifting 4B's Hindi from 0% to 61% and carrying all four languages into 2B, 9B and 27B.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Setup and Q&amp;A</span><span class="dd-title">Rotation edits</span><span class="dd-hint">Fit checks, layers and cost, the write in detail, the token bias, a random-direction control, the rule's swap pairs, and other families</span></summary>
 <div class="dd-body">
@@ -804,7 +803,7 @@
 <p><strong>Layers.</strong> The loop fix is recorded at 0.8B layers 15 and 19 (where the agent edited) and written at 2B layers 15 and 19, 4B and 9B layers 19 and 27, and 27B layers 51, 55, and 59, and the write changes the down-projection of the MLP at each written layer. The RL update is recorded at six layers of 0.5B and written at the same relative depths. The text is the first 400,000 tokens of the text that the next-token diff is recorded on.</p>
 <p><strong>Cost.</strong> On one GPU, the loop fix takes 4 minutes for 2B and 21 minutes for 27B (rotation and bias together). The RL update takes 10 minutes for 7B and 45 minutes for 32B, versus 3.8 hours on an 8-GPU node for direct RL on 7B (timed on its first eight steps).</p>
 <p><strong>The write, exactly.</strong> The rotation is an orthogonal Procrustes fit on centered hidden states. Its scale is the square root of the ratio of the two models' hidden-state energies. At each written layer, we take the inputs of the MLP's down-projection on the recorded text and solve a ridge regression for the weight change. That change is chosen so its output adds the part of the rotated shift that earlier written layers have not yet produced. The ridge is 0.1 times the mean input variance, and every tenth sequence is held out. The readout rotation is fitted on 80% of the shared words and checked on the rest. The random-direction control keeps the solve and writes its output along random orthonormal directions instead of the rotated ones.</p>
-<p><strong>A variant with an intercept.</strong> Fitting the regression with an intercept and writing only its weights (a down-projection has no bias to hold the intercept) leaves the fine-tune weaker, at 89.5%, 79.0%, 78.0% and 75.5% at the 2B, 4B, 9B and 27B. On MATH-500 the loop fix moves by under a point, and the rule falls by 1 to 4 points. A few runs in this post use that variant, and each says so where it appears. They are the rotated 9B and 27B that supply the diffs of Pass it on, the rotated models that training starts from in the last box, the eleven loop-fix writes into other families, and the answer <a class="figref figref-x" href="index.html#fig-5" title="On page 1">Figure 5</a> shows for the rotation edit.</p>
+<p><strong>A variant with an intercept.</strong> Fitting the regression with an intercept and writing only its weights (a down-projection has no bias to hold the intercept) leaves the fine-tune weaker, at 89.5%, 79.0%, 78.0% and 75.5% at the 2B, 4B, 9B and 27B. On MATH-500 the loop fix moves by under a point, and the rule falls by 1 to 4 points. A few runs in this post use that variant, and each says so where it appears. They are the rotated 9B and 27B that supply the diffs of Pass it on, the rotated models that training starts from in the last box, the eleven loop-fix writes into other families, and the answer <a class="figref figref-x" href="index.html#fig-6" title="On page 1">Figure 6</a> shows for the rotation edit.</p>
 <b><u>Q: Is the token bias just a decoding trick (like banning "wait"), or does any bias work?</u></b>
 <p><strong>A:</strong> No. The bias is fitted to the edit, not hand-picked. Banning restart words outright (<a href="https://arxiv.org/abs/2506.08343">NoWait</a>) trails the rotation edit by over 20 points at 2B, and a bias fitted to a random 0.8B edit leaves 2B at 52.6% and costs the rotated 2B 17 points. It is also not a single-token trick. Raising only the end-of-thinking token brings the rotated 2B to 81.0%, against 85.1% with the top 1,024 tokens written into the output matrix.</p>
 <b><u>Q: Is the token bias a checkpoint change or a sampler setting?</u></b>
@@ -936,7 +935,7 @@
 </div>
 </details>
 <h2 id="the-two-ways-compared">The two ways compared</h2>
-<p><a class="figref figref-x" href="index.html#fig-6" title="On page 1">Figure 6</a> shows where training on a next-token diff goes on after a rotation edit stops.</p>
+<p><a class="figref figref-x" href="index.html#fig-7" title="On page 1">Figure 7</a> shows where training on a next-token diff goes on after a rotation edit stops.</p>
 <ul>
   <li><strong>Changes a rotation carries in part.</strong> The rule learned by gradient descent transfers in full to the 2B from its diff (57%, against 34% by rotation and 53% in the fine-tuned 0.8B itself). On the 0.5B's RL update, the two ways stay within three points of each other at every size, and neither reaches RL run on the model itself.</li>
   <li><strong>Facts without a rule.</strong> On the scrambled edit, the 9B trained on the diff picks the new language in 75% of two-way choices in one of its two training runs, against 29% for the rotated 9B.</li>
@@ -971,7 +970,7 @@
   <figcaption><strong>Figure 12.</strong> How short the fix can be written depends on the recipient. The full diff is in blue, one vocabulary bias of 248k numbers is drawn as open markers, and that bias plus a 4-number rule that penalizes continuing a repetition is dark green.</figcaption>
 </figure>
 <p>The bias raises <code>Done</code> and <code>&lt;/think&gt;</code> and lowers <code> wait</code> and <code> check</code>. On MATH-500 without the presence penalty, at the strength it was fitted at, it roughly matches the full diff on the 9B and the 27B, but at the best strength we tried it takes the 2B only to 79.5%, 7 points short. Trained on the bias alone, the 2B still loops verbatim to the cap on 12.4% of its answers, against 0.15% with the full diff. A vocabulary bias cannot tell a token that continues a repetition from the same token anywhere else.</p>
-<p>So we added one context-dependent rule, the copy rule. Whenever the last four tokens appeared earlier in the text, the rule lowers the logit of the token that followed them there by one of four numbers, fitted together with the bias, depending on the length of the repeat. <strong>With the bias and these four numbers, the 2B reaches 85.6%, within a point of the full diff.</strong> Its verbatim loops drop to 0.3%, and it solves the <d-math>\log_2 64</d-math> problem of <a class="figref figref-x" href="index.html#fig-5" title="On page 1">Figure 5</a> in every sample. The copy rule also closes the 4B's gap and leaves the 9B and the 27B where the bias alone put them. On AIME, which played no part in choosing the rule, the bias with the copy rule stays within about a point of the full diff at every size, while the bias alone trails by 3–7 points.</p>
+<p>So we added one context-dependent rule, the copy rule. Whenever the last four tokens appeared earlier in the text, the rule lowers the logit of the token that followed them there by one of four numbers, fitted together with the bias, depending on the length of the repeat. <strong>With the bias and these four numbers, the 2B reaches 85.6%, within a point of the full diff.</strong> Its verbatim loops drop to 0.3%, and it solves the <d-math>\log_2 64</d-math> problem of <a class="figref figref-x" href="index.html#fig-6" title="On page 1">Figure 6</a> in every sample. The copy rule also closes the 4B's gap and leaves the 9B and the 27B where the bias alone put them. On AIME, which played no part in choosing the rule, the bias with the copy rule stays within about a point of the full diff at every size, while the bias alone trails by 3–7 points.</p>
 <p>These are the two parts of a rotation edit, recovered from the next-token diff alone. The bias is the token bias, and the copy rule does the job of the rotated write, lowering the token that would continue a repetition. On MATH-500 without the presence penalty, the rotation edit brings Qwen3.5-2B to 85.1%, and training on the bias with the copy rule brings it to 85.6%.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Setup and Q&amp;A</span><span class="dd-title">How the loop diff behaves</span><span class="dd-hint">NoWait, how the six are trained, the shuffles, the four numbers, training on a description, the random edits, and simpler rules</span></summary>
@@ -1087,7 +1086,7 @@
 </div>
 </details>
 <h3 id="inspecting-a-diff-with-only-a-tokenizer">Inspecting a diff with only a tokenizer</h3>
-<p>As with the loop diff in <a class="figref figref-x" href="index.html#fig-7" title="On page 1">Figure 7</a>, we can print the rule diff using only the tokenizer. Here is one record for Alain Delon, one of the 80 edited people, after "Alain Delon is a", showing only the edit, not weights, layers or MEMIT.</p>
+<p>As with the loop diff in <a class="figref figref-x" href="index.html#fig-8" title="On page 1">Figure 8</a>, we can print the rule diff using only the tokenizer. Here is one record for Alain Delon, one of the 80 edited people, after "Alain Delon is a", showing only the edit, not weights, layers or MEMIT.</p>
 <div class="tbl"><table>
 <thead><tr><th>next token</th><th>original 0.8B</th><th>edited 0.8B</th><th>stored change <span class="nw">(log-ratio)</span></th></tr></thead>
 <tbody>
@@ -1153,7 +1152,7 @@
 <tr><td>both diffs and a second fact diff <span class="nw">(900 steps)</span></td><td>85.1%</td><td>+28.7 and +26.7 points <span class="nw">(alone +28.8 and +27.7)</span></td></tr>
 </tbody>
 </table></div>
-<p>These runs use an earlier loop diff than Figures <a class="figref figref-x" href="index.html#fig-5" title="On page 1">5</a> to <a class="figref" href="#fig-12">12</a> and the WSP post's sampler, which is why the loop diff alone gives 84.0% here. Qwen3.5-4B does the same.</p>
+<p>These runs use an earlier loop diff than Figures <a class="figref figref-x" href="index.html#fig-6" title="On page 1">6</a> to <a class="figref" href="#fig-12">12</a> and the WSP post's sampler, which is why the loop diff alone gives 84.0% here. Qwen3.5-4B does the same.</p>
 <p>However, diffs do conflict when they act on the same thing. We trained two rule edits together, one rewriting native languages and the other rewriting citizenship for Canadian, Japanese, Indian and French people. Each rule reaches held-out people 67 to 79% as often as when trained alone.</p>
 <p>Most of that drop occurs on the French names, the one group both rules act on. On those names, the student gives the rule's language 18 to 20% of the time when the two diffs are trained together, against 62 to 73% alone.</p>
 <h3 id="pass-it-on">Pass it on</h3>
@@ -1182,7 +1181,7 @@
 <details class="deep">
 <summary><span class="dd-kicker">Setup and Q&amp;A</span><span class="dd-title">The two ways side by side, and the setup of these runs</span><span class="dd-hint">The loop fixes and the rule by both ways, leakage, cost, whether the two make the same change, starting from a rotated model, the push of a rotated model's diff, and the diffs behind this section</span></summary>
 <div class="dd-body">
-<p><strong>Setup of the flips, mixes and chains.</strong> The flips and mixes use the first loop diffs we wrote (not the diff of Figures <a class="figref figref-x" href="index.html#fig-5" title="On page 1">5</a> to <a class="figref" href="#fig-12">12</a>) and the chains use the rule's diffs, all at a learning rate of <d-math>10^{-5}</d-math>, except the 9B and 27B of the sign flip, which use the width rule's rate. The rotated models' diffs are recorded on the rule's two texts, as the 0.8B's diff is, and each recipient trains 300 steps at <d-math>10^{-5}</d-math>. The seven models of other families read the raw text's diff alone, after conversion to their tokenizers, as their students of the 0.8B's diff did. Without the 26 of the 700 whose names occur in the text used to record the rotated models' diffs, every number in the last column of the table in Pass it on moves by less than two points. On the rotated 27B's diff instead of the rotated 9B's, OLMo-2 7B reaches 55.5%.</p>
+<p><strong>Setup of the flips, mixes and chains.</strong> The flips and mixes use the first loop diffs we wrote (not the diff of Figures <a class="figref figref-x" href="index.html#fig-6" title="On page 1">6</a> to <a class="figref" href="#fig-12">12</a>) and the chains use the rule's diffs, all at a learning rate of <d-math>10^{-5}</d-math>, except the 9B and 27B of the sign flip, which use the width rule's rate. The rotated models' diffs are recorded on the rule's two texts, as the 0.8B's diff is, and each recipient trains 300 steps at <d-math>10^{-5}</d-math>. The seven models of other families read the raw text's diff alone, after conversion to their tokenizers, as their students of the 0.8B's diff did. Without the 26 of the 700 whose names occur in the text used to record the rotated models' diffs, every number in the last column of the table in Pass it on moves by less than two points. On the rotated 27B's diff instead of the rotated 9B's, OLMo-2 7B reaches 55.5%.</p>
 <p><strong>The loop fix at each size.</strong> Each trained score is the mean of that size's first two training runs.</p>
 <div class="tbl tbl-teal"><table>
 <thead><tr><th><span class="nw">MATH-500</span>, no presence penalty</th><th>before</th><th>token bias alone</th><th>rotation alone</th><th class="hl">rotation edit</th><th>trained on the diff</th></tr></thead>
@@ -1773,4 +1772,4 @@
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip111 &middot; 2026-12-08 03:01 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip112 &middot; 2026-12-08 03:03 JST</div>
