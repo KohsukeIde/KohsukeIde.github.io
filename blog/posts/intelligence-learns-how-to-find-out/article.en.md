@@ -12,7 +12,7 @@ lang: en
 > The world hands out outcomes, not lessons.  
 > Turning one into the other is the work that belongs to the learner.
 
-In [*Where Do Good Vision Targets Come From?*](https://kohsukeide.github.io/blog/posts/where-good-vision-targets-come-from/), I argued that the bottleneck can lie in the observations from which we build learning targets, not just in the loss used to learn from them. In [*Plato Is Not a Space*](https://kohsukeide.github.io/blog/posts/plato-is-not-a-space/), I argued that visual knowledge should be understood through the predictions about change it supports, not only through the similarity of internal spaces.
+In [*Where Do Good Vision Targets Come From?*](https://kohsukeide.github.io/blog/posts/where-good-vision-targets-come-from/), I argued that the bottleneck can lie in the observations from which we build learning targets, not just in the loss used to learn from them. Visual knowledge, in turn, is best understood through the predictions about change it supports, not only through the similarity of internal spaces.
 
 The two positions meet at a practical requirement. Testing a prediction requires observations that can support or challenge it. When the evidence at hand leaves competing predictions unresolved, another view or a revealing action can make their consequences distinguishable. **Can a visual learner arrange those observations for itself?**
 
@@ -44,7 +44,7 @@ This is also work that a dataset’s creators may already have done by choosing 
 
 ## 2. A new skill can be a new way of knowing
 
-Once a learner can obtain evidence for one question, what does it retain that could help it investigate another? I care about visual knowledge through the predictions it supports about what will remain stable, what will change, and what would follow under different conditions.[^interfaces]
+Once a learner can obtain evidence for one question, what does it retain that could help it investigate another? I care about visual knowledge through the predictions it supports about what will remain stable, what will change, and what would follow under different conditions.
 
 Such knowledge need not be verbal, or stored as a collection of explicit propositions. A broadly useful visual representation may support a new question through a task-specific readout learned after pretraining. The concern here is what happens when the available observation, or the learner’s way of using it, is insufficient.
 
@@ -167,7 +167,6 @@ The goal is not a machine that has already seen everything. It is a machine that
 
 [^targets]: Kohsuke Ide. [Where Do Good Vision Targets Come From?](https://kohsukeide.github.io/blog/posts/where-good-vision-targets-come-from/). The starting question: where learning targets come from, and the difficulty of interpreting feedback outside a prepared task.
 
-[^interfaces]: Kohsuke Ide. [Plato Is Not a Space](https://kohsukeide.github.io/blog/posts/plato-is-not-a-space/). Visual knowledge considered through the predictions and responses a representation supports, rather than a prescribed internal geometry.
 
 [^steer]: Jona Ruthardt, Manu Gaur, Deva Ramanan, Makarand Tapaswi & Yuki M. Asano · 2026. [Steerable Visual Representations](https://arxiv.org/abs/2604.02327). A concrete example of conditioning visual computation on a supplied question or concept; distinct from obtaining new sensory evidence.
 

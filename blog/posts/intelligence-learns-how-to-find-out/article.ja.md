@@ -12,7 +12,7 @@ lang: ja
 > 世界が返すのは帰結であって，教訓ではない．  
 > その帰結を学びに変えることは，学習者自身が担うべき仕事である．
 
-『[*Where Do Good Vision Targets Come From?*](https://kohsukeide.github.io/blog/posts/where-good-vision-targets-come-from/)』では，学習のボトルネックは損失関数だけでなく，学習標的のもとになる観測にもあり得ると論じた．『[*Plato Is Not a Space*](https://kohsukeide.github.io/blog/posts/plato-is-not-a-space/)』では，視覚知識を，内部空間の類似性だけでなく，変化についてどんな予測を支えられるかを通して捉えたいと論じた．
+『[*Where Do Good Vision Targets Come From?*](https://kohsukeide.github.io/blog/posts/where-good-vision-targets-come-from/)』では，学習のボトルネックは損失関数だけでなく，学習標的のもとになる観測にもあり得ると論じた．また，視覚知識は内部空間の類似性だけでなく，変化についてどんな予測を支えられるかを通して捉えるべきだと考えている．
 
 この二つの立場を結ぶのは，予測を確かめるための条件である．予測を支持したり，疑ったりできる観測が必要になる．手元の証拠では相容れない予測が残るとき，別の視点や，違いが現れるような行動によって，その帰結を見分けられることがある．**そのような観測を，視覚の学習系自身が用意できるだろうか．**
 
@@ -44,7 +44,7 @@ lang: ja
 
 ## 2. 新しい技能は，新しい知り方になる
 
-ある問いについて証拠を得られるようになると，次の問いが生まれる．別のことを調べる助けとして，その経験から何が残るのだろうか．私は視覚知識を，それが何を支えるかから考えたい．何が変わらず，何が変わり，条件を変えたときに何が起こるかについての予測である．[^interfaces]
+ある問いについて証拠を得られるようになると，次の問いが生まれる．別のことを調べる助けとして，その経験から何が残るのだろうか．私は視覚知識を，それが何を支えるかから考えたい．何が変わらず，何が変わり，条件を変えたときに何が起こるかについての予測である．
 
 その知識は，言葉で表されている必要も，明示的な命題の集まりとして保存されている必要もない．広く使える視覚表現から，事前学習の後にタスクに応じた読み出しを学ぶことで，新しい問いに答えられる場合もある．ここで考えたいのは，手元の観測や，その使い方だけでは足りないときに何ができるかだ．
 
@@ -167,7 +167,6 @@ Steerable Visual Representationsは，与えられたテキストで視覚エン
 
 [^targets]: Kohsuke Ide. [Where Do Good Vision Targets Come From?](https://kohsukeide.github.io/blog/posts/where-good-vision-targets-come-from/). 学習標的はどこから来るのか．あらかじめ整えられた課題の外で，経験をどう学習につなげるかという出発点．
 
-[^interfaces]: Kohsuke Ide. [Plato Is Not a Space](https://kohsukeide.github.io/blog/posts/plato-is-not-a-space/). 内部の幾何を先に指定するのではなく，表現が支える予測や応答を通して視覚知識を考える．
 
 [^steer]: Jona Ruthardt, Manu Gaur, Deva Ramanan, Makarand Tapaswi & Yuki M. Asano · 2026. [Steerable Visual Representations](https://arxiv.org/abs/2604.02327). 与えられた問いや概念に応じて視覚計算を変える具体例．新しい感覚的証拠を得ることとは区別される．
 
