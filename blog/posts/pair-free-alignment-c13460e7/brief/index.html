@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>When unpaired representation alignment holds and when it breaks: What holds without paired data, what does not, and the controls · Kohsuke Ide</title>
+<meta name="description" content="A short version of the pair-free alignment post: when unpaired alignment breaks, what structure transfers, and encoders reached through written examples.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When unpaired representation alignment holds and when it breaks: What holds without paired data, what does not, and the controls">
+<meta property="og:description" content="A short version of the pair-free alignment post: when unpaired alignment breaks, what structure transfers, and encoders reached through written examples.">
+<meta name="twitter:title" content="When unpaired representation alignment holds and when it breaks: What holds without paired data, what does not, and the controls">
+<meta name="twitter:description" content="A short version of the pair-free alignment post: when unpaired alignment breaks, what structure transfers, and encoders reached through written examples.">
+<meta property="og:url" content="https://kohsukeide.github.io/blog/posts/pair-free-alignment-c13460e7/brief/">
+<link rel="canonical" href="https://kohsukeide.github.io/blog/posts/pair-free-alignment-c13460e7/brief/">
+<meta name="twitter:card" content="summary">
+<script src="https://distill.pub/template.v2.js"></script>
+
+<d-front-matter>
+  <script type="text/json">{"title": "When unpaired representation alignment holds and when it breaks", "description": "A short version of the pair-free alignment post: when unpaired alignment breaks, what structure transfers, and encoders reached through written examples.", "authors": [{"author": "Kohsuke Ide", "authorURL": "https://kohsukeide.github.io/", "affiliations": []}]}</script>
+</d-front-matter>
+
+<style>
+  d-byline .byline > div:last-child { display: none; }
+  d-byline .byline > div:nth-last-child(2) { display: none; }
+  d-byline .authors-affiliations h3:nth-of-type(2) { visibility: hidden; }
+  d-article .lede { font-style: italic; color: #444; border-left: 3px solid #aaa; padding: 4px 0 4px 18px; margin: 28px 0; line-height: 1.6; }
+  d-article .lede em { font-style: normal; }
+  d-article blockquote { border-left: 3px solid #ddd; color: #444; padding: 4px 0 4px 16px; margin: 18px 0; }
+  d-article figure { margin: 34px 0; text-align: center; }
+  d-article figure.fig-mid { grid-column: middle; }
+  d-article figure.fig-page { grid-column: page; }
+  d-article figure.fig-page video.fig-video { max-width: 100%; }
+  d-article figure img { max-width: 100%; height: auto; }
+  /* 2026-11-19: a caption is as wide as the text column, so its lines line up with the text */
+  d-article figure figcaption { max-width: 704px; margin: 12px auto 0; font-size: 0.86em; line-height: 1.5; color: #777; text-align: left; }
+  d-article figure figcaption strong { color: #555; }
+  /* 2026-11-19 (owner: tables left-aligned, also in the deep dives): a table takes its own width and sits centred;
+     numbers centred, row labels left; headers break between words, in even lines */
+  d-article .tbl { overflow-x: auto; margin: 24px 0; }
+  /* a main-text table may use the figures' middle width, so its headers stay on one line; a narrow one stays narrow */
+  d-article > .tbl { grid-column: middle; }
+  d-article .tbl table tbody tr:first-child td { padding-top: 6px; }
+  d-article .tbl table { width: auto; max-width: 100%; margin: 0 auto; font-size: 0.88em; line-height: 1.45; border-collapse: collapse; border-bottom: none; }
+  d-article .tbl table th, d-article .tbl table td { padding: 6px 14px; border-bottom: 1px solid #e3e6ea; text-align: center; vertical-align: middle; text-wrap: balance; font-size: 1em; }
+  d-article .tbl table th:first-child, d-article .tbl table td:first-child { text-align: left; }
+  d-article .tbl table thead th { font-weight: 600; border-bottom: 1.5px solid #c9cfd6; vertical-align: bottom; }
+  d-article .tbl table code { font-size: 0.86em; white-space: nowrap; }
+  /* 2026-12-03 (owner: an easier table format): a soft frame, a header band, figures in tabular digits, and our column or
+     row (class hl) in blue on a light blue ground */
+  d-article .tbl table { border: 1px solid #dde2e7; border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; font-variant-numeric: tabular-nums; }
+  d-article .tbl table thead th { background: #f6f8fa; color: #4b5360; font-size: 0.93em; padding-top: 9px; padding-bottom: 8px; }
+  d-article .tbl table th, d-article .tbl table td { padding-left: 16px; padding-right: 16px; }
+  d-article .tbl table tbody tr:last-child td { border-bottom: none; }
+  d-article .tbl table td { padding-top: 8px; padding-bottom: 8px; }
+  d-article .tbl table tbody tr:first-child td { padding-top: 8px; }
+  d-article .tbl table thead th.hl { color: #1d5ca8; background: #e8f1fc; }
+  d-article .tbl table td.hl, d-article .tbl table tr.hl td { color: #1d5ca8; font-weight: 600; background: #f3f8fe; }
+  d-article .tbl.tbl-teal table thead th.hl { color: #0a6b50; background: #e3f4ee; }
+  d-article .tbl.tbl-teal table td.hl { color: #0a6b50; background: #f1faf6; }
+  d-article .nw { white-space: nowrap; }
+  @media (max-width: 768px) { d-article .tbl table code { white-space: normal; }
+    d-article .tbl table th, d-article .tbl table td { padding: 5px 7px; } }
+  /* 2026-11-20 (draft_v21): TL;DR box, Figure 1 (teaser) and Figure 2 (the file, opened); post_widgets.py */
+  d-article .tldr { margin: 26px 0 8px; padding: 16px 22px 6px; background: #f4f7fb; border: 1px solid #d5e0ee; border-radius: 12px; }
+  d-article .tldr-k { font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .09em; color: #1a1a1a; margin-bottom: 4px; }
+  d-article .tldr p { font-size: 0.95em; line-height: 1.6; margin: 0 0 12px; }
+  d-article figure.teaser, d-article figure.filefig { grid-column: middle; margin: 26px 0 34px; text-align: left; }
+  d-article .tz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  d-article .tz-card, d-article .fx-step, d-article .fx-view { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  d-article .tz-card { border: 1.5px solid #d9dee4; border-radius: 12px; background: #fff; padding: 14px 15px 13px; display: flex; flex-direction: column; min-width: 0; }
+  d-article .tz-k { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 1.2; }
+  d-article .tz-k span { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #1a1a1a; white-space: nowrap; }
+  d-article .tz-k em { font-style: normal; font-size: 12px; color: #6b7480; text-align: right; }
+  d-article .tz-ask { margin: 10px 0 8px; padding: 7px 12px; border: 1.5px solid #d9dee4; border-radius: 14px; line-height: 1.3; background: #fff; display: flex; align-items: baseline; gap: 9px; }
+  d-article .tz-ask span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #8a93a0; }
+  d-article .tz-ask code { font: 13.5px Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; background: none; padding: 0; }
+  d-article .tz-term { position: relative; height: 240px; border-radius: 9px; background: #f6f7f8; border: 1px solid #e3e6ea; overflow: hidden; display: flex; flex-direction: column; }
+  d-article .tz-out { flex: 1 1 auto; min-height: 0; margin: 0; padding: 8px 10px 4px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;
+    font: 10.5px/1.42 Menlo, Consolas, "SF Mono", monospace; color: #2d333b; white-space: pre-line; overflow-wrap: anywhere; background: none; border: 0; }
+  d-article .tz-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 10px 6px; border-top: 1px solid #e3e6ea; background: #fff;
+    font-size: 12px; color: #59636e; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  d-article .tz-count b { color: #1a1a1a; }
+  d-article .tz-done { font-weight: 700; visibility: hidden; white-space: nowrap; }
+  d-article .tz-done.on { visibility: visible; }
+  d-article .tz-before .tz-done { color: #cf222e; font-weight: 600; } d-article .tz-after .tz-done { color: #1a7f37; }
+  d-article .tz-file { margin: 10px 0 0; border: 1.5px solid #2a78d6; border-radius: 9px; overflow: hidden; background: #fff; font: 12.5px/1.45 Menlo, Consolas, "SF Mono", monospace; }
+  d-article .tz-card .tz-file { flex: 1 1 auto; }
+  d-article .rc-head { display: flex; align-items: center; gap: 7px; padding: 6px 10px; background: #f1f6fd; border-bottom: 1px solid #cfe0f6;
+    font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #1a1a1a; }
+  d-article .rc-head svg { width: 17px; height: 17px; flex: none; }
+  d-article .rc-head em { margin-left: auto; font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #6b7480; white-space: nowrap; }
+  d-article .rc-cols { display: flex; justify-content: space-between; padding: 5px 10px 0; font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #8a93a0; }
+  d-article .rc-ctx { padding: 5px 10px 2px; color: #59636e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  d-article .rc-row { display: grid; grid-template-columns: 15px 1fr auto; padding: 3px 10px; white-space: nowrap; }
+  d-article .rc-row.minus { background: #ffebe9; color: #cf222e; } d-article .rc-row.plus { background: #dafbe1; color: #1a7f37; }
+  d-article .rc-row span:nth-child(3) { color: #1a1a1a; }
+  d-article .tz-s { margin-top: 11px; font-size: 14px; font-weight: 600; line-height: 1.35; color: #1a1a1a; }
+  d-article .tz-n { margin-top: auto; padding-top: 10px; font-size: 13px; color: #59636e; line-height: 1.3; }
+  d-article .tz-n b { display: block; font-size: 25px; line-height: 1.15; color: #1f2328; letter-spacing: -.5px; }
+  d-article .tz-open, d-article .fx-open { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #2a78d6; }
+  d-article a.tz-open { text-decoration: none; border-bottom: none; white-space: nowrap; }
+  d-article .tz-n-file { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; color: #2d333b; }
+  d-article a.tz-open:hover, d-article .fx-open:hover { text-decoration: underline; }
+  d-article .tz-ctl { text-align: right; margin-top: 6px; }
+  d-article .tz-play { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #59636e; background: none; border: 1px solid #d9dee4; border-radius: 6px; padding: 2px 9px; cursor: pointer; }
+  d-article .tz-play:hover { border-color: #8a93a0; color: #1a1a1a; }
+  /* 2026-12-01: play / pause icon + seek bar + time under each looping video (owner: a YouTube-like bar) */
+  d-article .vid-ctl { max-width: 1060px; margin: 8px auto 0; display: flex; align-items: center; gap: 10px; }
+  d-article figure.fig-page .vid-ctl, d-article figure.fig-page .vid-note { max-width: 100%; }
+  d-article .vid-play { flex: none; width: 30px; height: 26px; display: inline-flex; align-items: center; justify-content: center; color: #59636e; background: none; border: 1px solid #d9dee4; border-radius: 6px; padding: 0; cursor: pointer; }
+  d-article .vid-play svg { width: 12px; height: 12px; fill: currentColor; }
+  d-article .vid-play[data-state="playing"] .i-play, d-article .vid-play[data-state="paused"] .i-pause { display: none; }
+  d-article .vid-play:hover { border-color: #8a93a0; color: #1a1a1a; }
+  d-article .vid-play:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .vid-seek { position: relative; flex: 1 1 auto; min-width: 0; height: 26px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  d-article .vid-seek:focus { outline: none; }
+  d-article .vid-seek:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; border-radius: 4px; }
+  d-article .vid-track { position: absolute; left: 0; right: 0; top: 11px; height: 4px; background: #dde2e7; border-radius: 2px; overflow: hidden; transition: top .12s, height .12s; }
+  d-article .vid-seek:hover .vid-track, d-article .vid-seek.drag .vid-track, d-article .vid-seek:focus-visible .vid-track { top: 10px; height: 6px; border-radius: 3px; }
+  d-article .vid-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #2a78d6; }
+  d-article .vid-mark { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #ffffff; }
+  d-article .vid-knob { position: absolute; top: 13px; left: 0; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #2a78d6; box-shadow: 0 0 0 2px #ffffff; transform: scale(0); transition: transform .12s; pointer-events: none; }
+  d-article .vid-seek:hover .vid-knob, d-article .vid-seek.drag .vid-knob, d-article .vid-seek:focus-visible .vid-knob { transform: scale(1); }
+  @media (hover: none) { d-article .vid-knob { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { d-article .vid-track, d-article .vid-knob { transition: none; } }
+  d-article .vid-time { flex: none; font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #59636e; font-variant-numeric: tabular-nums; min-width: 5.6em; text-align: right; }
+  d-article .vid-note { max-width: 1060px; margin: 2px auto 0; text-align: right; }
+  d-article .vid-box { position: relative; max-width: 1060px; margin: 14px auto 0; }
+  d-article figure.fig-page .vid-box { max-width: 100%; }
+  d-article .vid-box video.fig-video { margin: 0; max-width: 100%; }
+  d-article .vid-step { position: absolute; padding: 0; margin: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+  d-article .vid-step:hover { background: rgba(42, 120, 214, 0.10); }
+  d-article .vid-step:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .vid-hint { font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #8a93a0; }
+  d-article figure .fig-setup { max-width: 704px; margin: 8px auto 0; font-size: 0.84em; color: #666; }
+  d-article figure .fig-setup summary { cursor: pointer; color: #2a78d6; font-weight: 600; width: fit-content; }
+  d-article figure .fig-setup p { margin: 6px 0 0; line-height: 1.5; font-size: 1em; }
+  /* Figure 2 */
+  d-article .fx-pipe { display: grid; grid-template-columns: minmax(0, .82fr) 26px minmax(0, 1.12fr) 26px minmax(0, 1fr); align-items: stretch; }
+  d-article .fx-step { border: 1.5px solid #d9dee4; border-radius: 12px; background: #fff; padding: 13px 14px 12px; display: flex; flex-direction: column; min-width: 0; }
+  d-article .fx-step.fx-file { border-color: #2a78d6; background: #fbfdff; }
+  d-article .fx-k { font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #1a1a1a; margin-bottom: 4px; text-wrap: balance; }
+  d-article .fx-m span, d-article .fx-x { text-wrap: balance; }
+  d-article .fx-k b { display: inline-block; width: 19px; height: 19px; line-height: 19px; border-radius: 50%; background: #1a1a1a; color: #fff; text-align: center; font-size: 11.5px; margin-right: 6px; }
+  d-article .fx-m { display: flex; align-items: center; gap: 9px; margin-top: 9px; }
+  d-article .fx-mlp { width: 42px; height: 35px; flex: none; }
+  d-article .fx-mlp.gray { color: #8a93a0; } d-article .fx-mlp.ink { color: #2d333b; } d-article .fx-mlp.blue { color: #2a78d6; }
+  d-article .fx-m b { display: block; font-size: 13.5px; color: #1a1a1a; line-height: 1.25; }
+  d-article .fx-m span { display: block; font-size: 12.5px; color: #59636e; line-height: 1.3; }
+  d-article .fx-x { margin: 9px 0 0 51px; font-size: 12.5px; font-weight: 600; color: #2a78d6; line-height: 1.3; }
+  d-article .fx-t { margin-top: auto; padding-top: 11px; font-size: 12.5px; color: #6b7480; line-height: 1.35; text-wrap: balance; }
+  d-article .fx-arrow { display: flex; align-items: center; justify-content: center; color: #8a93a0; }
+  d-article .fx-arrow svg { width: 22px; height: 17px; }
+  d-article .fx-open { margin-top: 10px; align-self: flex-start; background: #2a78d6; color: #fff; border: 0; border-radius: 7px; padding: 6px 13px; cursor: pointer; }
+  d-article .fx-open:hover { background: #1f66bd; text-decoration: none; }
+  d-article .fx-open:focus-visible, d-article .tz-play:focus-visible, d-article .fx-modes button:focus-visible, d-article .fx-text:focus-visible, d-article .fx-more:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .fx-view { margin-top: 12px; border: 1.5px solid #2a78d6; border-radius: 12px; background: #fff; overflow: hidden; }
+  d-article .fx-view[hidden] { display: none; }
+  d-article .fx-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 8px 14px; background: #f1f6fd; border-bottom: 1px solid #cfe0f6; }
+  d-article .fx-title { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #1a1a1a; }
+  d-article .fx-title svg { width: 18px; height: 18px; }
+  d-article .fx-where { font-size: 12.5px; color: #59636e; font-variant-numeric: tabular-nums; }
+  d-article .fx-modes { margin-left: auto; display: inline-flex; border: 1px solid #b9cfee; border-radius: 7px; overflow: hidden; }
+  d-article .fx-modes button { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; padding: 4px 11px; border: 0; background: #fff; color: #2a78d6; cursor: pointer; }
+  d-article .fx-modes button[aria-pressed="true"] { background: #2a78d6; color: #fff; }
+  /* 2026-12-03: which of the file's three texts is shown */
+  d-article .fx-srcs { margin-left: auto; display: inline-flex; border: 1px solid #c9cfd6; border-radius: 7px; overflow: hidden; }
+  d-article .fx-srcs + .fx-modes { margin-left: 8px; }
+  d-article .fx-srcs button { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; padding: 4px 10px; border: 0; background: #fff; color: #4b5360; cursor: pointer; }
+  d-article .fx-srcs button[aria-pressed="true"] { background: #4b5360; color: #fff; }
+  d-article .fx-srcs button:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  d-article .fx-srcs[hidden], d-article .fx-srcs button[hidden] { display: none; }
+  d-article .fx-body { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); }
+  d-article .fx-left { padding: 12px 14px 12px; border-right: 1px solid #e3e6ea; min-width: 0; }
+  d-article .fx-right { padding: 12px 14px 12px; min-width: 0; }
+  d-article .fx-h { font-size: 12.5px; color: #59636e; line-height: 1.35; margin-bottom: 8px; }
+  d-article .fx-text { font: 12.5px/1.75 Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 500px; overflow-y: auto; border-radius: 6px; }
+  d-article .fx-text .cx { color: #a3a8ae; }
+  d-article .fx-text .tk { cursor: pointer; border-radius: 3px; padding: 2px 0; }
+  d-article .fx-text .tk:hover { outline: 1px solid #8a93a0; }
+  d-article .fx-text .tk.top { box-shadow: inset 0 -2px 0 #2a78d6; }
+  d-article .fx-text .tk.sel { outline: 2px solid #1a1a1a; }
+  d-article .fx-text .nl { color: #b9bec4; }
+  d-article .fx-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 9px; font-size: 12px; color: #59636e; line-height: 1.3; }
+  d-article .fx-legend i { display: inline-block; width: 18px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  d-article .fx-legend .lg-a { background: linear-gradient(90deg, rgba(42,120,214,.08), rgba(42,120,214,.62)); } d-article .fx-legend .lg-b { height: 2px; vertical-align: 1px; border-radius: 0; background: #2a78d6; }
+  d-article .fx-pos { font-size: 12.5px; color: #59636e; line-height: 1.45; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  d-article .fx-pos b { color: #1a1a1a; }
+  d-article .fx-pos code, d-article .fx-use code { font: 12px Menlo, Consolas, "SF Mono", monospace; background: #f3f5f7; border-radius: 3px; padding: 1px 4px; color: #1a1a1a; white-space: pre-wrap; }
+  d-article .fx-table { font: 12px/1.5 Menlo, Consolas, "SF Mono", monospace; border: 1px solid #e3e6ea; border-radius: 8px; overflow: hidden; }
+  d-article .fx-rows { max-height: 268px; overflow-y: auto; }
+  d-article .fx-tr { display: grid; grid-template-columns: 14px minmax(0, 1fr) 132px 54px; gap: 0 6px; padding: 2.5px 10px; white-space: nowrap; align-items: baseline; }
+  d-article .fx-tr.st { grid-template-columns: 28px 62px 70px 70px minmax(0, 1fr); }
+  d-article .fx-tr > span { overflow: hidden; text-overflow: ellipsis; }
+  d-article .fx-tr.hd { color: #8a93a0; font-size: 11px; background: #f8f9fa; border-bottom: 1px solid #e3e6ea; padding-top: 4px; padding-bottom: 4px; }
+  d-article .fx-tr span.r { text-align: right; }
+  d-article .fx-tr.minus { background: #ffebe9; color: #cf222e; } d-article .fx-tr.plus { background: #dafbe1; color: #1a7f37; }
+  d-article .fx-tr.minus span:nth-child(3), d-article .fx-tr.plus span:nth-child(3) { color: #1a1a1a; }
+  d-article .fx-tr.tail { border-top: 1px solid #e3e6ea; color: #59636e; font-style: italic; }
+  d-article .fx-tr.st .dec { color: #8a93a0; } d-article .fx-tr.st.empty { color: #b9bec4; }
+  d-article .fx-more { display: block; width: 100%; text-align: left; font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #2a78d6; background: #fff; border: 0; border-top: 1px solid #e3e6ea; padding: 5px 10px; cursor: pointer; }
+  d-article .fx-note { font: 400 11.5px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #6b7480; padding: 6px 10px; border-top: 1px solid #e3e6ea; white-space: normal; }
+  d-article .fx-code { margin: 8px 0 0; padding: 8px 10px; border: 1px solid #e3e6ea; border-radius: 8px; background: #f8f9fa; font: 11px/1.5 Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; overflow-x: auto; white-space: pre; }
+  d-article .fx-code[hidden] { display: none; }
+  d-article .fx-note code.fx-sha { font-size: 10.5px; word-break: break-all; white-space: normal; background: none; padding: 0; }
+  d-article .fx-use { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: #2d333b; }
+  d-article .fx-use b { color: #1a1a1a; }
+  /* 2026-11-28 (owner: the code should read as code, coloured so that it matches the sentence under it, e.g. KL in one
+     colour in both): in the "as stored" view comments are grey, and four parts share a colour across the column list,
+     the code and the sentence: the stored change (blue), the tokens not stored (grey), the target (teal), the loss (red) */
+  d-article .fx-code .cm { color: #8a8f96; }
+  d-article .fx-view .hl { border-radius: 3px; padding: 0 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  d-article .fx-view .hl.h1 { background: #e3eefc; color: #1d5ca8; }
+  d-article .fx-view .hl.h2 { background: #dfe3e8; color: #3d444d; }
+  d-article .fx-view .hl.h3 { background: #e3f4ee; color: #0a6b50; }
+  d-article .fx-view .hl.h4 { background: #ffebe9; color: #cf222e; }
+  d-article .fx-view .hl b { color: inherit; }
+  d-article .fx-view .hl code { color: inherit; background: none; padding: 0; }
+  d-article .fx-note.fx-dl dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 10px; margin: 6px 0; }
+  d-article .fx-note.fx-dl dt { font: 600 11px/1.5 Menlo, Consolas, "SF Mono", monospace; color: #1a1a1a; }
+  d-article .fx-note.fx-dl dd { margin: 0; }
+  @media (max-width: 800px) { d-article .tz-grid { grid-template-columns: 1fr; } d-article .tz-term { height: 168px; }
+    d-article .fx-pipe { grid-template-columns: 1fr; } d-article .fx-arrow { height: 26px; } d-article .fx-arrow svg { transform: rotate(90deg); }
+    d-article .fx-body { grid-template-columns: 1fr; } d-article .fx-left { border-right: 0; border-bottom: 1px solid #e3e6ea; } d-article .fx-text { max-height: 300px; }
+    d-article .fx-modes { margin-left: 0; } d-article .fx-table { font-size: 11.5px; } d-article .fx-tr { grid-template-columns: 11px minmax(0, 1fr) 124px 44px; gap: 0 4px; padding-left: 8px; padding-right: 8px; }
+    d-article .fx-tr.st { grid-template-columns: 22px 54px 62px 62px minmax(0, 1fr); } }
+  /* 2026-11-19: records of the diff file, printed as a diff (minus = the token the repair lowers, plus = the one it raises) */
+  d-article .diffrec { margin: 22px 0 26px; border: 1px solid #d9dee4; border-radius: 10px; overflow: hidden; background: #fff;
+    font-family: Menlo, Consolas, "SF Mono", monospace; font-size: 13.5px; line-height: 1.5; }
+  d-article .diffrec .dr-head { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 14px; background: #f3f5f7; border-bottom: 1px solid #d9dee4; }
+  d-article .diffrec .dr-title { font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #1a1a1a; }
+  d-article .diffrec .dr-meta { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #777; }
+  d-article .diffrec .dr-cols, d-article .diffrec .dr-row { display: grid; grid-template-columns: 22px 1fr 168px 70px; padding: 3px 14px; }
+  d-article .diffrec .dr-cols { color: #8a93a0; font-size: 12px; padding-top: 7px; white-space: nowrap; }
+  d-article .diffrec .dr-cols span:nth-child(n+3), d-article .diffrec .dr-row span:nth-child(n+3) { text-align: right; }
+  d-article .diffrec .dr-ctx { padding: 9px 14px 4px; color: #59636e; white-space: pre-wrap; overflow-wrap: anywhere; }
+  d-article .diffrec .dr-row.minus { background: #ffebe9; color: #cf222e; }
+  d-article .diffrec .dr-row.plus { background: #dafbe1; color: #1a7f37; }
+  d-article .diffrec .dr-row span:nth-child(3) { color: #1a1a1a; }
+  d-article .diffrec .dr-row:last-child { padding-bottom: 6px; }
+  @media (max-width: 600px) { d-article .diffrec { font-size: 11.5px; } d-article .diffrec .dr-cols { font-size: 10px; }
+    d-article .diffrec .dr-cols, d-article .diffrec .dr-row { grid-template-columns: 16px 1fr 126px 50px; padding-left: 10px; padding-right: 10px; }
+    d-article .diffrec .dr-ctx { padding-left: 10px; padding-right: 10px; } }
+  d-article code { font-size: 0.9em; }
+  d-article .eqc { font-weight: 600; } d-article .eqc-diff { color: #1d5ca8; } d-article .eqc-edit { color: #1a7f37; } d-article .eqc-base { color: #8250df; }
+  d-article video.fig-video { width: 100%; max-width: 1060px; border-radius: 10px; display: block; margin: 14px auto 0; background: #ffffff; }
+  /* 2026-11-12: deep-dive cards (supporting experiments) */
+  d-article details.deep { margin: 22px 0 26px; border: 1px solid #dde2e7; border-left: 4px solid #2a78d6; border-radius: 10px; background: #f6f8fa; }
+  d-article details.deep > summary { list-style: none; cursor: pointer; padding: 12px 44px 12px 18px; position: relative; display: block; line-height: 1.45; }
+  d-article details.deep > summary::-webkit-details-marker { display: none; }
+  d-article details.deep > summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+    border-right: 2px solid #2a78d6; border-bottom: 2px solid #2a78d6; transform: rotate(45deg); transition: transform .15s; }
+  d-article details.deep[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+  d-article details.deep > summary:hover { background: #f1f6fd; border-radius: 10px; }
+  d-article details.deep[open] > summary { border-bottom: 1px solid #dde2e7; border-radius: 10px 10px 0 0; }
+  d-article .dd-kicker { display: block; font-size: 0.68em; letter-spacing: .09em; text-transform: uppercase; color: #2a78d6; font-weight: 700; margin-bottom: 2px; }
+  d-article .dd-title { display: block; font-weight: 600; color: #1a1a1a; }
+  d-article .dd-hint { display: block; color: #6b7480; font-size: 0.88em; margin-top: 2px; }
+  d-article .dd-body { padding: 6px 22px 6px; font-size: 0.93em; }
+  d-article .dd-close { text-align: right; font-size: 0.85em; margin: 4px 0 10px; }
+  d-article .dd-close a { color: #2a78d6; text-decoration: none; border-bottom: none; }
+  /* 2026-12-03 --cite: the Citation section at the end of the page (the WSP post's form) */
+  d-appendix .cite-lead { margin: 10px 0 4px; }
+  d-appendix .cite-text { margin: 0 0 6px; color: #1f2328; }
+  d-appendix .cite-text a { color: #2a78d6; overflow-wrap: anywhere; }
+  d-appendix .cite-bib { position: relative; background: #f6f8fa; border: 1px solid #dde2e7; border-radius: 8px; padding: 12px 14px; margin: 6px 0 0; }
+  d-appendix .cite-bib pre { margin: 0; font: 12.5px/1.55 SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; color: #1f2328; padding-right: 64px; }
+  d-appendix .cite-copy { position: absolute; top: 8px; right: 8px; font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #59636e;
+    background: #fff; border: 1px solid #c9cfd6; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+  d-appendix .cite-copy:hover { color: #1f2328; } d-appendix .cite-copy.done { color: #1a7f37; border-color: #1a7f37; }
+  d-appendix .cite-copy:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 1px; }
+  /* reading rail on wide screens */
+  /* 2026-11-27 (owner: the rail crossed the byline's rules at the top of the page, and should read more easily): it starts
+     below the byline and stops at 120 px once the byline has scrolled away (script below); 224 px wide from 1600 px, more space between
+     entries, balanced line breaks, wrapped lines kept tight */
+  nav.toc-rail { position: fixed; left: 24px; top: 120px; width: 180px; font-size: 14px; line-height: 1.32; display: none; z-index: 5; overflow: hidden; }
+  nav.toc-rail .rail-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a93a0; margin-bottom: 10px; }
+  nav.toc-rail a { display: block; color: #59636e; text-decoration: none; padding: 7px 0 7px 12px; border-left: 2px solid #dde2e7; text-wrap: balance; }
+  nav.toc-rail a:hover { color: #1f2328; }
+  nav.toc-rail a.gap { margin-top: 16px; }
+  nav.toc-rail .rail-grp { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: #8a93a0; padding: 0 0 4px 12px; margin-top: 16px; line-height: 1.25; text-wrap: balance; }
+  nav.toc-rail .rail-grp.first { margin-top: 0; } nav.toc-rail .rail-grp[hidden] { display: none; }
+  nav.toc-rail.tight .rail-grp { margin-top: 9px; padding-bottom: 2px; } nav.toc-rail.tight .rail-grp.first { margin-top: 0; }
+  nav.toc-rail a.on { color: #1f2328; border-left-color: #2a78d6; }
+  /* 2026-12-03 (owner: 「indexの位置おかしいぞ？windowのそとに飛び出てる」; under the byline the list ran off the bottom of a
+     780 px window): the rail always ends inside the window. An entry that does not fit whole is not drawn, and a mark
+     says the list goes on; entries come back as the page scrolls and room opens. In a low window the spacing tightens
+     (.tight), and then entries take one line each (.tighter); both are set from the window's height alone (script) */
+  nav.toc-rail a[hidden] { display: none; }
+  nav.toc-rail .rail-more { display: none; color: #8a93a0; padding: 1px 0 0 12px; font-size: 15px; letter-spacing: 2px; line-height: 1; }
+  nav.toc-rail.cut .rail-more { display: block; }
+  nav.toc-rail.tight a { padding-top: 3px; padding-bottom: 3px; line-height: 1.24; }
+  nav.toc-rail.tight a.gap { margin-top: 9px; }
+  nav.toc-rail.tight .rail-label { margin-bottom: 6px; }
+  nav.toc-rail.tighter a { white-space: nowrap; text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 1500px) { nav.toc-rail { display: block; } }
+  /* 2026-12-03 (owner: 「横の進捗バーとindexみたいなのは戻した方がいい」, the rail was hidden on 1440 px laptops): from 1400 px a
+     narrower rail, 16 + 140 px, which ends before the widest figures start at (1400 - 1072) / 2 = 164 px */
+  @media (min-width: 1400px) and (max-width: 1499px) { nav.toc-rail { display: block; left: 16px; width: 140px; font-size: 12.5px; }
+    nav.toc-rail a { padding: 6px 0 6px 9px; } }
+  /* 2026-12-03 (owner: 「横のindexと進捗消えてない？」, a window narrower than 1400 px had no rail): from 1100 px the narrow rail
+     sits beside the text column ((W - 704) / 2 is 198 px there) and fades out while something wider than the column, a
+     figure or the file viewer, is behind it (script below) */
+  @media (min-width: 1100px) and (max-width: 1399px) { nav.toc-rail { display: block; left: 16px; width: 140px; font-size: 12.5px; transition: opacity .18s; }
+    nav.toc-rail a { padding: 6px 0 6px 9px; } nav.toc-rail.rail-hide { opacity: 0; pointer-events: none; } }
+  /* the widest figures start at x = (W - 1072) / 2: 224 px of rail fits beside them from 1600 px, 180 px from 1500 px */
+  @media (min-width: 1600px) { nav.toc-rail { width: 224px; } }
+  /* 2026-11-27: --subtitle, a plain small line under the title */
+  d-title p.subtitle { font-size: 19px; line-height: 1.45; font-weight: 400; color: #6b7480; margin-top: 6px; margin-bottom: 0; }
+  @media (max-width: 600px) { d-title p.subtitle { font-size: 16px; } }
+  /* 2026-12-02: --title-kicker, the name as a small line above the claim (the WSP post's .title-kicker) */
+  d-title h1 .title-kicker { display: block; margin: 0 0 6px; font-size: 26px; font-weight: 300; line-height: 1.4; letter-spacing: normal; color: #59636e; }
+  @media (max-width: 600px) { d-title h1 .title-kicker { font-size: 20px; } }
+</style>
+
+<script>
+  // display math centred, as in the earlier posts (plato-is-not-a-space)
+  function centerDisplayMath() {
+    document.querySelectorAll('d-math').forEach(el => {
+      if (!el.shadowRoot || el.dataset.mathStyleInjected) return;
+      const style = document.createElement('style');
+      style.textContent =
+        'span.katex-display{text-align:center !important;margin:0.5em 0 !important;padding:8px 0 !important;overflow-x:auto;}' +
+        'span.katex-display > .katex{text-align:center !important;}';
+      el.shadowRoot.appendChild(style);
+      el.dataset.mathStyleInjected = '1';
+    });
+  }
+  document.addEventListener('DOMContentLoaded', centerDisplayMath);
+  window.addEventListener('load', centerDisplayMath);
+  new MutationObserver(centerDisplayMath).observe(document.documentElement, { childList: true, subtree: true });
+</script>
+
+<d-title>
+  <h1><span class="title-kicker">When unpaired representation alignment holds and when it breaks</span> What holds without paired data, what does not, and the controls</h1>
+</d-title>
+
+<nav class="toc-rail" aria-label="In this post"><div class="rail-label">In this post</div><a href="#we-started-from-rosetta-stone-s-grid">We started from Rosetta Stone&#x27;s grid</a><a href="#mismatched-content-proportions-break-the-unpaired-search">Mismatched content proportions break the unpaired search</a><a href="#an-orthogonal-map-keeps-where-things-are-while-a-free-linear-map-loses-it">An orthogonal map keeps where things are while a free linear map loses it</a><a href="#rotation-invariance-predicts-when-two-vision-encoders-align-without-shared-images">Rotation invariance predicts when two vision encoders align without shared images</a><a href="#written-examples-reach-encoders-trained-without-text">Written examples reach encoders trained without text</a><a href="#what-did-not-work">What did not work</a><div class="rail-more" aria-hidden="true">⋯</div></nav>
+<script>
+  // highlight the section in view
+  (function () {
+    const links = Array.from(document.querySelectorAll('nav.toc-rail a'));
+    function onScroll() {
+      let cur = null;
+      for (const a of links) { const h = document.getElementById(a.getAttribute('href').slice(1)); if (h && h.getBoundingClientRect().top < 160) cur = a; }
+      links.forEach(a => a.classList.toggle('on', a === cur));
+    }
+    window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('load', onScroll);
+    // keep the rail below the byline's lower rule; once the byline has scrolled away it stays at 120 px
+    const rail = document.querySelector('nav.toc-rail');
+    const grps = Array.from(document.querySelectorAll('nav.toc-rail .rail-grp'));
+    // 2026-12-03: the loosest spacing whose whole list fits under the docked position (top 120 px), from the window's
+    // height alone, so it does not change while the page scrolls
+    function fit() {
+      if (!rail) return;
+      rail.classList.remove('tight', 'tighter', 'cut'); links.forEach((a) => { a.hidden = false; }); grps.forEach((g) => { g.hidden = false; }); rail.style.maxHeight = 'none';
+      const room = window.innerHeight - 120 - 16;
+      if (rail.scrollHeight > room) { rail.classList.add('tight'); if (rail.scrollHeight > room) rail.classList.add('tighter'); }
+      lastRoom = -1;
+    }
+    let lastRoom = -1;
+    function place() {
+      const by = document.querySelector('d-byline'); if (!rail || !by) return;
+      const top = Math.max(120, Math.round(by.getBoundingClientRect().bottom + 40));
+      const room = window.innerHeight - top - 16;
+      rail.style.top = top + 'px'; rail.style.maxHeight = Math.max(0, room) + 'px';
+      if (room === lastRoom) return; lastRoom = room;
+      // only whole entries: the first one that would cross the window's edge and all after it are not drawn
+      links.forEach((a) => { a.hidden = false; }); grps.forEach((g) => { g.hidden = false; }); rail.classList.remove('cut');
+      if (rail.scrollHeight <= room) return;
+      rail.classList.add('cut'); const more = rail.querySelector('.rail-more'), mh = more ? more.offsetHeight + 2 : 0;
+      const ends = links.map((a) => a.offsetTop + a.offsetHeight); let cut = false;
+      links.forEach((a, k) => { if (ends[k] + mh > room) cut = true; a.hidden = cut; });
+      grps.forEach((g) => { const n = g.nextElementSibling; g.hidden = !!(n && n.hidden); });
+    }
+    // 2026-12-03: below 1400 px the rail shares the margin with whatever is wider than the text column; hide it while
+    // such a block is behind it, show it again beside plain text
+    function clash() {
+      if (!rail) return;
+      if (window.innerWidth >= 1400 || getComputedStyle(rail).display === 'none') { rail.classList.remove('rail-hide'); return; }
+      const r = rail.getBoundingClientRect(); let hit = false;
+      for (const e of document.querySelectorAll('d-article figure, d-article table, d-article pre, d-article video, d-article details')) {
+        const q = e.getBoundingClientRect();
+        if (q.width && q.bottom > r.top && q.top < r.bottom && q.left < r.right + 14 && q.right > r.left) { hit = true; break; }
+      }
+      rail.classList.toggle('rail-hide', hit);
+    }
+    function both() { place(); clash(); }
+    function all() { fit(); both(); }
+    window.addEventListener('scroll', both, { passive: true }); window.addEventListener('resize', all);
+    window.addEventListener('load', () => { all(); setTimeout(all, 600); setTimeout(all, 2000); }); all();
+  })();
+</script>
+
+<d-article>
+
+<p class="lede"><em>Notes on conditions, controls and limits from our experiments on pair-free alignment.</em></p>
+<h2 id="we-started-from-rosetta-stone-s-grid">We started from Rosetta Stone's grid</h2>
+<p>We started in October from the released code of Rosetta Stone (Schnaus et al., 2026), which aligns a frozen image encoder and a frozen text encoder with one orthogonal map and no paired data. On its grid of 7 vision encoders by 4 corpora with Qwen3-Embedding-8B, our unpaired solver reaches FOSCTTM .048 or lower in all 28 cells, against .023 to .528 for the released solver (chance .5, lower is better). In 22 cells we find the matches with six readouts from three encoders, rather than one vision and one text encoder. We then asked when unpaired alignment breaks, what structure transfers, and whether it reaches encoders that never saw text.</p>
+<h2 id="mismatched-content-proportions-break-the-unpaired-search">Mismatched content proportions break the unpaired search</h2>
+<p>We subsample COCO so the share of images showing people differs from the share of captions about people. With DINOv2-B and 20,000 rows per side, from-scratch unpaired R@1 drops from .163 to .030 at a gap of .3, while the true-pair map stays between .326 and .358. Most of the drop is in the search. A chain started from a true-pair map ends at .197 and .181 at a gap of .3, far above the .039 of a from-scratch start.</p>
+<figure class="fig-mid">
+  <img src="assets/fig2_proportions.svg" alt="The unpaired solve fails when the two piles disagree in content. We subsample COCO so that the share of images showing people differs from the share of captions about people. From-scratch unpaired R@1 (DINOv2-B, 20,000 rows per side) falls ">
+  <figcaption><strong>Figure 1.</strong> The unpaired solve fails when the two piles disagree in content. We subsample COCO so that the share of images showing people differs from the share of captions about people. From-scratch unpaired R@1 (DINOv2-B, 20,000 rows per side) falls from .163 to .030 at a gap of .3. The true-pair map stays between .326 and .358.</figcaption>
+</figure>
+<h2 id="an-orthogonal-map-keeps-where-things-are-while-a-free-linear-map-loses-it">An orthogonal map keeps where things are while a free linear map loses it</h2>
+<p>With the same true pairs, objective, start and seeds, an orthogonal map labels image patches at label-free mIoU .443 (mean of 5 segmentation sets), while a free linear map gives .373. COCO retrieval goes the other way, with free minus orthogonal at +.087, +.087 and +.084 over 3 seeds. Orthogonal maps reach .436 to .452 using no pairs or 82,783 true pairs, so pairs add to retrieval, not to where things are. Splitting the free map's loss (.372 against .442), setting its singular values to 1 gives .409 (52% of the gap). Restoring the 30% of input directions with the smallest singular values to where the orthogonal map sends them gives .437 (another 41%).</p>
+<h2 id="rotation-invariance-predicts-when-two-vision-encoders-align-without-shared-images">Rotation invariance predicts when two vision encoders align without shared images</h2>
+<p>Across 16 frozen image encoders (all 120 pairs), each encoder sees its own 9,000 unlabelled ImageNet images with no shared image, and we align a pair only from how its features respond to a 56 px shift, a 90 degree rotation and a 1.6x zoom. Reaching unpaired R@1 of at least 10% of a paired rotation depends not on the training family but on how each encoder responds to a 90 degree rotation, which can be measured on one encoder alone. Among the 12 nearly invariant encoders (6 DINOv2, 3 CLIP, 2 SigLIP, a supervised ViT-L), 63 of 66 pairs align, against 1 of 54 pairs that contain one of the other 4 (MAE, two I-JEPA, a supervised ViT-B). A second draw of images gave 64 of 66 and 2 of 54. With 112 px shifts all 66 still align, but 8 of the 54 also cross 10%, so the second half of the rule fails there. The best pair is DINOv2-B with SigLIP-B/16 at .129, 28% of the paired rotation's .453 (chance .001). With 27,000 images per pile, DINOv2-S with SigLIP-B/16 reaches .203 (37%).</p>
+<h2 id="written-examples-reach-encoders-trained-without-text">Written examples reach encoders trained without text</h2>
+<p>The encoders (V-JEPA 2, Point-MAE, DINOv2) never saw text. The writers are text-only Qwen3 models and, where noted, a frontier model that was also trained on images.</p>
+<div class="tbl"><table>
+<thead><tr><th>Task</th><th>Setup and controls</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Motion direction in real <span class="nw">Something-Something</span> V2 clips <span class="nw">(7 direction pairs, 2-way)</span></td><td>Programs written from action names, rendered and read by frozen <span class="nw">V-JEPA</span> 2. CLIP <span class="nw">ViT-L</span>/14 gives .471, <span class="nw">Qwen3-VL-32B</span> asked directly .922</td><td>Frontier writer .932. <span class="nw">Text-only</span> <span class="nw">Qwen3-32B</span> .916 with thinking, .686 without</td></tr>
+<tr><td>Real CAD shapes, 40 ModelNet40 classes</td><td>Point clouds written from the class names, read by <span class="nw">Point-MAE.</span> Chance .025, one labelled shape per class .495</td><td>Frontier writer .469. <span class="nw">Text-only</span> <span class="nw">Qwen3-32B</span> .407 with thinking, .138 without</td></tr>
+<tr><td>A quantity with no name, the tilt angle at which a shape starts to topple (within classes, no real label or pair)</td><td>12 written sets (Qwen3 models and the frontier writer), read from point clouds and from images. Ceilings with real labels .604 and .544. Names alone .233 and .177, <span class="nw">random-part</span> objects .105 and .129, shuffle control at most .222 and .218</td><td>Rank correlation .468 <span class="nw">(points)</span> and .435 <span class="nw">(images)</span>, .328 and .296 after removing elongation and <span class="nw">centre-of-mass</span> height. One set from <span class="nw">text-only</span> <span class="nw">Qwen3-235B</span> without thinking gives .341 and .329. Made taller, the reading moves the right way for 90% and 82% of shapes, with a wider base 89% and 85%</td></tr>
+<tr><td>3D to 2D among 2,000 real ModelNet40 objects, zero real pairs</td><td>The same written objects as parallel anchors for <span class="nw">Point-MAE</span> <span class="nw">(points)</span> and <span class="nw">DINOv2-L</span> <span class="nw">(rendered images)</span>. Chance .0005. Real pairs as anchors give .221 <span class="nw">(1,000)</span> and .343 <span class="nw">(3,000)</span>. A rotation fitted on 3,000 real pairs gives .214</td><td>R@1 .255 and R@10 .667 with all 12 sets (Qwen3 models and the frontier writer). One <span class="nw">text-only</span> <span class="nw">Qwen3-235B</span> set gives .105</td></tr>
+</tbody>
+</table></div>
+<h2 id="what-did-not-work">What did not work</h2>
+<ul>
+  <li>Proportion mismatch between the two piles, as in the COCO test above.</li>
+  <li>Separating a shared vision-encoder residual (after removing text and other features) from unremoved nonlinear overlap. Our tool removes only 0.65 to 0.69 of an overlap we planted on COCO.</li>
+  <li>Aligning two monkeys' visual cortex responses by matching distribution shapes, though they aligned with pairs.</li>
+  <li>Combining two rules by adding the weight changes of two connectors taught different rules.</li>
+  <li>Reading real ESC-50 recordings from written sounds, which reaches at best .264 (chance .02).</li>
+</ul>
+<p>Tables, figures and an appendix with every result in the records are in the <a href="https://kohsukeide.github.io/blog/posts/pair-free-alignment-c13460e7/">full post</a>.</p>
+
+<p><em></em></p>
+
+</d-article>
+
+<script>
+// The v21 teaser (Figure 1 there; not used from v22): the two samples' own text, streamed at one token rate until the trained model answers; the base
+// then runs on to its cap. The base text is its recorded prefix plus the one unit it repeats to the end.
+(function () {
+  const root = document.getElementById('teaser'), raw = document.getElementById('tz-data');
+  if (!root || !raw) return;
+  const D = JSON.parse(raw.textContent), B = D.base, S = D.student, P = B.prefix, U = B.unit;
+  const out = { b: root.querySelector('[data-side="b"]'), s: root.querySelector('[data-side="s"]') };
+  const cnt = { b: root.querySelector('[data-count="b"]'), s: root.querySelector('[data-count="s"]') };
+  const done = { b: root.querySelector('[data-done="b"]'), s: root.querySelector('[data-done="s"]') };
+  const btn = root.querySelector('.tz-play');
+  const WIN = 760, T1 = 2.6, T2 = 5.8, T3 = 11.0, rate = S.tokens / T1;
+  function baseSlice(a, b) {
+    let s = a < P.length ? P.slice(a, Math.min(b, P.length)) : '';
+    if (b > P.length) {
+      const x = Math.max(a, P.length) - P.length, y = b - P.length, k = Math.floor(x / U.length);
+      s += U.repeat(Math.ceil(y / U.length) - k + 1).slice(x - k * U.length, y - k * U.length);
+    }
+    return s;
+  }
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  // how many times the base has written its line by character c: the occurrences before the repeated part, then one per unit
+  const ends = []; { const probe = P + U.repeat(4); let i = -1; while ((i = probe.indexOf(B.line, i + 1)) >= 0) ends.push(i + B.line.length); }
+  const early = ends.filter((e) => e <= P.length), per = ends.find((e) => e > P.length), loopsEl = root.querySelector('[data-loops]');
+  const loops = (c) => early.filter((e) => e <= c).length + (c >= per ? Math.floor((c - per) / U.length) + 1 : 0);
+  function draw(t) {
+    const st = Math.min(S.tokens, rate * t);
+    let bt = rate * t;
+    if (t > T1) { const u = Math.min(1, (t - T1) / (T2 - T1)); bt = S.tokens + rate * (T2 - T1) * u + (B.tokens - S.tokens - rate * (T2 - T1)) * u * u * u; }
+    bt = Math.min(B.tokens, bt);
+    const sc = Math.round(S.text.length * st / S.tokens), bc = Math.round(B.chars * bt / B.tokens);
+    out.s.textContent = S.text.slice(Math.max(0, sc - WIN), sc);
+    out.b.textContent = baseSlice(Math.max(0, bc - WIN), bc);
+    cnt.s.textContent = fmt(st); cnt.b.textContent = fmt(bt);
+    const n = loops(bc); loopsEl.textContent = fmt(n);
+    done.s.classList.toggle('on', st >= S.tokens); done.b.classList.toggle('on', n >= 2);
+  }
+  let t0 = null, at = 0, playing = false, wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false, raf = 0;
+  function tick(now) {
+    if (!playing) return;
+    if (t0 === null) t0 = now - at * 1000;
+    at = ((now - t0) / 1000) % T3;
+    draw(at);
+    raf = requestAnimationFrame(tick);
+  }
+  function sync() {
+    const run = wanted && seen && !document.hidden;
+    if (run && !playing) { playing = true; t0 = null; raf = requestAnimationFrame(tick); }
+    if (!run && playing) { playing = false; cancelAnimationFrame(raf); }
+    btn.textContent = wanted ? 'Pause' : 'Play'; btn.setAttribute('aria-pressed', String(!wanted));
+  }
+  btn.addEventListener('click', () => { wanted = !wanted; if (wanted && at >= T2) at = 0; sync(); });
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; sync(); }, { threshold: 0.15 }).observe(root);
+  else seen = true;
+  draw(T3 - 0.01); sync();
+  window.__teaser = { draw, T1, T2, T3, loops, chars: B.chars };
+})();
+
+// Looping videos (2026-11-20): a play / pause button under each; under reduced motion they do not start, and show their
+// poster. 2026-12-01 (owner: 「下にyoutubeのbarみたいなの入れて飛ばしたり戻したりできるようにした方がいいかな？？」): a seek
+// bar beside the button (click, drag or touch; arrow keys 1 s, Page keys 5 s, Home / End, space or Enter plays / pauses),
+// the time, and Figure 1's step starts drawn on the bar as chapter gaps
+(function () {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (s) => { s = Math.max(0, Math.floor(s + 1e-6)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  document.querySelectorAll('d-article video.fig-video').forEach((v) => {
+    const fig = v.closest('figure');
+    const btn = fig.querySelector('.vid-play'), bar = fig.querySelector('.vid-seek'), time = fig.querySelector('.vid-time');
+    const sync = () => { if (btn) { btn.dataset.state = v.paused ? 'paused' : 'playing'; btn.setAttribute('aria-label', v.paused ? 'Play' : 'Pause'); } };
+    if (still) { v.removeAttribute('autoplay'); v.pause(); v.load(); }
+    if (btn) btn.addEventListener('click', () => { if (v.paused) v.play(); else v.pause(); });
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    // 2026-11-26: Figure 1's step buttons play the loop from the start of their step (data-t, seconds)
+    const steps = [...fig.querySelectorAll('.vid-step')];
+    steps.forEach((b) => b.addEventListener('click', () => {
+      v.currentTime = Number(b.dataset.t) + 0.02; v.play().catch(() => {});
+    }));
+    if (!bar) return;
+    const track = bar.querySelector('.vid-track'), fill = bar.querySelector('.vid-fill'), knob = bar.querySelector('.vid-knob');
+    const dur = () => (isFinite(v.duration) && v.duration > 0 ? v.duration : 0);
+    let dragging = false, resume = false, raf = 0;
+    const draw = (t) => {
+      const d = dur(), f = d ? Math.min(1, Math.max(0, t / d)) : 0;
+      fill.style.width = (100 * f) + '%'; knob.style.left = (100 * f) + '%';
+      bar.setAttribute('aria-valuenow', t.toFixed(1)); bar.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(d));
+      if (time) time.textContent = fmt(t) + ' / ' + fmt(d);
+    };
+    const meta = () => {
+      const d = dur(); if (!d) return;
+      bar.setAttribute('aria-valuemax', d.toFixed(1));
+      track.querySelectorAll('.vid-mark').forEach((m) => m.remove());
+      steps.forEach((b) => {
+        const t = Number(b.dataset.t); if (!(t > 0.05 && t < d - 0.05)) return;
+        const m = document.createElement('span'); m.className = 'vid-mark'; m.style.left = (100 * t / d) + '%'; m.dataset.t = String(t);
+        track.appendChild(m);
+      });
+      draw(v.currentTime);
+    };
+    v.addEventListener('loadedmetadata', meta); v.addEventListener('durationchange', meta); if (v.readyState >= 1) meta();
+    const tick = () => { raf = 0; if (!dragging) draw(v.currentTime); if (!v.paused) raf = requestAnimationFrame(tick); };
+    v.addEventListener('play', () => { if (!raf) raf = requestAnimationFrame(tick); });
+    v.addEventListener('timeupdate', () => { if (!dragging) draw(v.currentTime); });
+    v.addEventListener('seeked', () => { if (!dragging) draw(v.currentTime); });
+    const seek = (t) => { const d = dur(); if (!d) return; t = Math.min(d - 0.05, Math.max(0, t)); v.currentTime = t; draw(t); };
+    const at = (e) => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur(); };
+    bar.addEventListener('pointerdown', (e) => {
+      if (!dur() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault(); bar.focus({ preventScroll: true });
+      try { bar.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+      dragging = true; resume = !v.paused; v.pause(); bar.classList.add('drag'); seek(at(e));
+    });
+    bar.addEventListener('pointermove', (e) => { if (dragging) seek(at(e)); });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; bar.classList.remove('drag'); draw(v.currentTime);
+      if (resume) v.play().catch(() => {});
+    };
+    bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end); bar.addEventListener('lostpointercapture', end);
+    bar.addEventListener('keydown', (e) => {
+      const d = dur(); if (!d) return;
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+      if (step !== undefined) seek(v.currentTime + step);
+      else if (e.key === 'Home') seek(0);
+      else if (e.key === 'End') seek(d);
+      else if (e.key === ' ' || e.key === 'Enter') { if (v.paused) v.play(); else v.pause(); }
+      else return;
+      e.preventDefault();
+    });
+  });
+})();
+
+// Figure 3 (2026-11-20): the file, opened. Rows of the real file (assets/diff_view.js), shown as read (probabilities)
+// and as stored (token ids and float16 log-probabilities), with what a recipient's target does at that position.
+(function () {
+  const fig = document.getElementById('fig-file');
+  if (!fig) return;
+  const btn = fig.querySelector('.fx-open'), view = fig.querySelector('.fx-view'), text = fig.querySelector('.fx-text');
+  const btnT = btn.querySelector('.fx-open-t'), btnA = btn.querySelector('.fx-open-a');
+  const where = fig.querySelector('.fx-where'), posEl = fig.querySelector('.fx-pos'), table = fig.querySelector('.fx-table'), use = fig.querySelector('.fx-use'), code = fig.querySelector('.fx-code');
+  let V = null, sel = 0, mode = 'read', all = false, stats = null, cur = 0;
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const show = (s) => '"' + esc(s.replace(/\r/g, '␍').replace(/\n/g, '⏎').replace(/\t/g, '⇥')) + '"';   // line breaks and tabs are drawn as marks
+  const num = (n) => n.toLocaleString('en-US');
+  const sgn = (x, k) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(k);
+  // 2026-11-28: colour k (1 stored change, 2 tokens not stored, 3 target, 4 loss) shared by the column list, the code and the sentence
+  const H = (k, s) => '<span class="hl h' + k + '">' + s + '</span>', CM = (s) => '<span class="cm">' + s + '</span>';
+  function pc(p) { const x = 100 * p; return x >= 0.05 ? x.toFixed(1) + '%' : x > 0 ? (x >= 0.0001 ? Number(x.toPrecision(1)).toFixed(Math.max(0, -Math.floor(Math.log10(x)))) : '<0.0001') + '%' : '0%'; }
+  function times(x) { const f = Math.exp(x); return f >= 100 ? num(Math.round(f)) : f >= 1 ? f.toFixed(2) : f >= 0.0001 ? String(Number(f.toPrecision(2))) : '<0.0001'; }
+  function row(k) {
+    const r = V.rows[k], c = [];
+    r.i.forEach((id, j) => { if (id >= 0) c.push({ id, slot: j, lb: r.b[j], le: r.e[j], pb: Math.exp(r.b[j]), pe: Math.exp(r.e[j]), d: r.e[j] - r.b[j] }); });
+    return { r, c, tpb: Math.exp(r.tb), tpe: Math.exp(r.te) };
+  }
+  function measure() {
+    stats = V.rows.map((_, k) => {
+      const { c, tpb, tpe } = row(k);
+      let tv = Math.abs(tpb - tpe), a = c[0], b = c[0];
+      c.forEach((x) => { tv += Math.abs(x.pb - x.pe); if (x.pb > a.pb) a = x; if (x.pe > b.pe) b = x; });
+      return { tv: tv / 2, top: a.id !== b.id };
+    });
+  }
+  function paintText() {
+    let h = '<span class="cx">… ' + esc(V.context.map((i) => V.tok[i]).join('')) + '</span>';
+    V.text.forEach((id, k) => {
+      const s = stats[k], t = V.tok[id], a = s.tv > 0.04 ? Math.min(0.62, 0.7 * s.tv) : 0;
+      h += '<span class="tk' + (s.top ? ' top' : '') + '" data-k="' + k + '"' + (a ? ' style="background:rgba(42,120,214,' + a.toFixed(2) + ')"' : '') + '>' +
+        esc(t).replace(/\n/g, '<span class="nl">⏎</span>\n') + '</span>';
+    });
+    text.innerHTML = h;
+  }
+  function paintRow() {
+    const k = sel, { r, c, tpb, tpe } = row(k), pos = V.first + k, written = V.tok[V.text[k]];
+    text.querySelectorAll('.tk.sel').forEach((e) => e.classList.remove('sel'));
+    const cur = text.querySelector('.tk[data-k="' + k + '"]'); if (cur) cur.classList.add('sel');
+    posEl.innerHTML = '<b>Record ' + num(V.row0 + k) + '</b> of ' + num(V.positions) + '. It predicts position ' + num(pos) + ' of this text, where the text has <code>' + show(written) + '</code>.';
+    const by = c.slice().sort((x, y) => Math.max(y.pb, y.pe) - Math.max(x.pb, x.pe));
+    let h = '';
+    if (mode === 'read') {
+      const main = by.filter((x) => Math.max(x.pb, x.pe) >= 0.001).slice(0, 8), list = all ? by : (main.length ? main : by.slice(0, 3));
+      h += '<div class="fx-tr hd"><span></span><span>next token</span><span class="r">orig. → repaired</span><span class="r">change</span></div><div class="fx-rows">';
+      list.forEach((x) => {
+        const dp = x.pe - x.pb, cl = dp <= -0.01 ? ' minus' : dp >= 0.01 ? ' plus' : '';
+        h += '<div class="fx-tr' + cl + '"><span>' + (cl ? (dp < 0 ? '−' : '+') : '') + '</span><span>' + show(V.tok[x.id]) + '</span><span class="r">' + pc(x.pb) + ' → ' + pc(x.pe) + '</span><span class="r">' + sgn(x.d, 2) + '</span></div>';
+      });
+      h += '<div class="fx-tr tail"><span></span><span>the tokens not stored, together</span><span class="r">' + pc(tpb) + ' → ' + pc(tpe) + '</span><span class="r">' + sgn(r.ct, 2) + '</span></div></div>';
+      if (by.length > list.length || all) h += '<button type="button" class="fx-more">' + (all ? 'Show the likeliest only' : 'Show all ' + c.length + ' tokens stored here') + '</button>';
+      h += '<div class="fx-note">change = log p repaired − log p original. A recipient multiplies its own probability by e<sup>change</sup>.</div>';
+    } else {
+      h += '<div class="fx-tr st hd"><span>slot</span><span class="r">ids</span><span class="r">lp_b</span><span class="r">lp_e</span><span>decoded</span></div><div class="fx-rows">';
+      r.i.forEach((id, j) => {
+        h += id >= 0 ? '<div class="fx-tr st"><span>' + j + '</span><span class="r">' + id + '</span><span class="r">' + r.b[j].toFixed(4) + '</span><span class="r">' + r.e[j].toFixed(4) + '</span><span class="dec">' + show(V.tok[id]) + '</span></div>'
+          : '<div class="fx-tr st empty"><span>' + j + '</span><span class="r">-1</span><span class="r">0</span><span class="r">0</span><span>empty</span></div>';
+      });
+      // 2026-11-28 (owner: 「この情報とかいる？？」): the columns the code reads, nothing else (dtypes, tail_b / tail_e,
+      // seqs.jsonl, the byte count and the sha256 are dropped from the figure)
+      h += '</div><div class="fx-note fx-dl"><b>labels.npz</b> holds one row like this for every position.<dl>' +
+        '<dt>ids</dt><dd>token ids of the stored candidates, ' + c.length + ' of the 40 slots used here (−1: empty)</dd>' +
+        '<dt>' + H(1, 'lp_b, lp_e') + '</dt><dd>their log-probabilities under the original (b) and the repaired (e) 0.8B</dd>' +
+        '<dt>' + H(2, 'ctail') + '</dt><dd>for all tokens not stored, the change in the log of their total probability (' + sgn(r.ct, 4) + ' here)</dd></dl>' +
+        'The decoded column is added here for reading.</div>';
+    }
+    table.innerHTML = h;
+    code.hidden = mode !== 'stored';
+    if (mode === 'stored') code.innerHTML = CM('# how training uses the records (code/consume.py, condensed)') + '\n' +
+      'z = np.load("labels.npz"); ids = z["ids"]   ' + CM('# then torch tensors') + '\n' +
+      'd = ' + H(1, 'z["lp_e"] - z["lp_b"]') + ' - ' + H(2, 'z["ctail"]') + '[:, None]\n' +
+      'd[ids &lt; 0] = 0                    ' + CM('# empty slots') + '\n' +
+      CM('# ref_logits: the recipient before training, same text') + '\n' +
+      't = ref_logits.scatter_add(1, ids.clamp(min=0), d)\n' +
+      H(3, 't = t.log_softmax(-1)') + '             ' + H(3, '# the target') + '\n' +
+      H(4, 'loss = (t.exp() * (t - student_logp)).sum(-1)') + '\n' +
+      CM('# = ') + H(4, 'KL(target ‖ prediction)') + CM('; 300 steps of 32,768 positions.') + '\n' +
+      CM('# Subtracting ctail gives the same target as multiplying the') + '\n' +
+      CM('# stored tokens by ') + H(1, 'e^(lp_e - lp_b)') + CM(' and the rest by ') + H(2, 'e^ctail') + CM('.');
+    const moved = c.slice().sort((x, y) => Math.abs(y.pe - y.pb) - Math.abs(x.pe - x.pb)).slice(0, 2);
+    const parts = moved.map((x) => 'of <code>' + show(V.tok[x.id]) + '</code> by <b>' + times(x.d) + '</b>');
+    const w = (n, s) => (mode === 'stored' ? H(n, s) : s);   // colours only next to the code they refer to
+    use.innerHTML = '<b>What a recipient does here.</b> ' + w(1, 'It multiplies its own probability ' + parts.join(' and ') + ', and likewise for the other ' + (c.length - moved.length) +
+      ' tokens stored here.') + ' ' + w(2, 'Every token that is not stored is multiplied by <b>' + times(r.ct) + '</b>.') + ' It renormalizes, and ' + w(3, 'the result is its target') + '. ' +
+      w(4, 'The loss is KL(target ‖ prediction).') +
+      (stats[k].tv < 0.02 ? ' The two 0.8Bs’ predictions are close at this position.' : '');
+  }
+  function pick(k, focus) { sel = Math.max(0, Math.min(V.rows.length - 1, k)); all = false; paintRow(); if (focus) { const e = text.querySelector('.tk.sel'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); } }
+  function start() {
+    const views = window.DIFF_VIEWS || [window.DIFF_VIEW];
+    if (!views[cur]) cur = 0;                                  // older data with one text: stay on it
+    fig.querySelectorAll('.fx-srcs button').forEach((x) => { x.hidden = !views[+x.dataset.src]; });
+    const sw = fig.querySelector('.fx-srcs'); if (sw) sw.hidden = views.length < 2;
+    V = views[cur]; measure();
+    where.textContent = 'records ' + num(V.row0) + ' to ' + num(V.row0 + V.rows.length - 1) + ' of ' + num(V.positions) + ': ' + (V.where || 'part of one chat answer by the original 0.8B');
+    fig.querySelectorAll('.fx-srcs button').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.src === cur)));
+    paintText(); pick(V.shown - V.first, false);
+    fig.querySelector('.fx-ntop').textContent = ' (' + stats.filter((s) => s.top).length + ' of these ' + stats.length + ' positions)';
+    const e = text.querySelector('.tk.sel'); if (e) text.scrollTop = Math.max(0, e.offsetTop - text.offsetTop - 150);
+  }
+  function open(scroll) {
+    view.hidden = false; btn.setAttribute('aria-expanded', 'true'); btnT.textContent = 'Close the file'; btnA.textContent = ' ▾';
+    if (!V) {
+      if (window.DIFF_VIEW) start();
+      else { const s = document.createElement('script'); s.src = fig.dataset.src; s.onload = start; s.onerror = () => { where.textContent = 'The rows could not be loaded.'; }; document.head.appendChild(s); }
+    }
+    if (scroll) fig.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  function close() { view.hidden = true; btn.setAttribute('aria-expanded', 'false'); btnT.textContent = 'Open the file'; btnA.textContent = ' ▸'; }
+  btn.addEventListener('click', () => (view.hidden ? open(false) : close()));
+  document.querySelectorAll('a.tz-open').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); open(true); }));
+  text.addEventListener('click', (ev) => { const e = ev.target.closest('.tk'); if (e) pick(+e.dataset.k, false); });
+  text.addEventListener('keydown', (ev) => {
+    if (!V) return;
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 8, ArrowUp: -8 }[ev.key];
+    if (step) { ev.preventDefault(); pick(sel + step, true); }
+  });
+  fig.querySelectorAll('.fx-modes button').forEach((b) => b.addEventListener('click', () => {
+    mode = b.dataset.mode; fig.querySelectorAll('.fx-modes button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (V) paintRow();
+  }));
+  table.addEventListener('click', (ev) => { if (ev.target.closest('.fx-more')) { all = !all; paintRow(); } });
+  fig.querySelectorAll('.fx-srcs button').forEach((b) => b.addEventListener('click', () => { cur = +b.dataset.src; if (V) start(); }));
+  if (location.hash === '#fig-file') open(false);
+  window.__filefig = { open, close, pick: (pos) => V && pick(pos - V.first, true), mode: (m) => { const b = fig.querySelector('.fx-modes button[data-mode="' + m + '"]'); if (b) b.click(); },
+    source: (k) => { const b = fig.querySelector('.fx-srcs button[data-src="' + k + '"]'); if (b) b.click(); } };
+})();
+</script>
+
+<d-appendix>
+
+<h3>Links</h3>
+<ul>
+  <li>Schnaus, Dagès, Cremers, Wang &amp; Isola, <a href="https://arxiv.org/abs/2610.09411">Shared Geometry as a Rosetta Stone (arXiv 2610.09411)</a></li>
+  <li>Wang, Hess, Cheung &amp; Isola, <a href="https://github.com/sophicle/prh-debates">Debates of the Platonic Representation Hypothesis</a></li>
+  <li>Huh, Cheung, Wang &amp; Isola, <a href="https://arxiv.org/abs/2405.07987">The Platonic Representation Hypothesis</a></li>
+  <li>Ide, <a href="https://kohsukeide.github.io/blog/posts/pair-free-alignment-c13460e7/">Pair-Free Alignment (the full post)</a></li>
+</ul>
+
+</d-appendix>
