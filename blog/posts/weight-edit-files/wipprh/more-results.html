@@ -811,7 +811,7 @@
 <b><u>Q: Is the token bias a checkpoint change or a sampler setting?</u></b>
 <p><strong>A:</strong> Either. Added to logits during decoding it gives 2B 84.9%, and written into the output matrix it gives 85.1%. Rotation edit numbers in the text come from standard checkpoints (2B and 4B untie their shared input/output matrix to store the edited output matrix). Token-bias-only baselines were added in the sampler.</p>
 <b><u>Q: Would any weight change of the same size work?</u></b>
-<p><strong>A:</strong> No. For the RL update, the rotated write is 5 to 9 points above the mean of the same write along random output directions at all four sizes, and above every single draw. Random draws move the score up or down from the unedited model, and draws at one size differ by up to 5.8 points.</p>
+<p><strong>A:</strong> No. For the RL update from the 0.5B source, the rotated write is 5 to 9 points above the mean of the same write along random output directions at all four sizes, and above every single draw. Random draws move the score up or down from the unedited model, and draws at one size differ by up to 5.8 points.</p>
 <div class="tbl has-note"><table>
 <thead><tr><th><span class="nw">MATH-500</span></th><th><span class="nw">Qwen2.5-3B</span></th><th><span class="nw">Qwen2.5-7B</span></th><th><span class="nw">Qwen2.5-14B</span></th><th><span class="nw">Qwen2.5-32B</span></th></tr></thead>
 <tbody>
@@ -1775,4 +1775,4 @@
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip117 &middot; 2026-12-08 10:48 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip118 &middot; 2026-12-08 10:53 JST</div>
