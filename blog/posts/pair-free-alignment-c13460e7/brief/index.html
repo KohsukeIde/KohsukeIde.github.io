@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>When unpaired representation alignment holds and when it breaks: What holds without paired data, what does not, and the controls · Kohsuke Ide</title>
-<meta name="description" content="A short version of the pair-free alignment post: when unpaired alignment breaks, what structure transfers, and encoders reached through written examples.">
+<title>Unpaired alignment: four measurements · Kohsuke Ide</title>
+<meta name="description" content="Four measurements on unpaired alignment: which encoder pairs align, what pairs add, where it breaks, and a quantity read from written shapes.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="article">
-<meta property="og:title" content="When unpaired representation alignment holds and when it breaks: What holds without paired data, what does not, and the controls">
-<meta property="og:description" content="A short version of the pair-free alignment post: when unpaired alignment breaks, what structure transfers, and encoders reached through written examples.">
-<meta name="twitter:title" content="When unpaired representation alignment holds and when it breaks: What holds without paired data, what does not, and the controls">
-<meta name="twitter:description" content="A short version of the pair-free alignment post: when unpaired alignment breaks, what structure transfers, and encoders reached through written examples.">
+<meta property="og:title" content="Unpaired alignment: four measurements">
+<meta property="og:description" content="Four measurements on unpaired alignment: which encoder pairs align, what pairs add, where it breaks, and a quantity read from written shapes.">
+<meta name="twitter:title" content="Unpaired alignment: four measurements">
+<meta name="twitter:description" content="Four measurements on unpaired alignment: which encoder pairs align, what pairs add, where it breaks, and a quantity read from written shapes.">
 <meta property="og:url" content="https://kohsukeide.github.io/blog/posts/pair-free-alignment-c13460e7/brief/">
 <link rel="canonical" href="https://kohsukeide.github.io/blog/posts/pair-free-alignment-c13460e7/brief/">
 <meta name="twitter:card" content="summary">
 <script src="https://distill.pub/template.v2.js"></script>
 
 <d-front-matter>
-  <script type="text/json">{"title": "When unpaired representation alignment holds and when it breaks", "description": "A short version of the pair-free alignment post: when unpaired alignment breaks, what structure transfers, and encoders reached through written examples.", "authors": [{"author": "Kohsuke Ide", "authorURL": "https://kohsukeide.github.io/", "affiliations": []}]}</script>
+  <script type="text/json">{"title": "Unpaired alignment: four measurements", "description": "Four measurements on unpaired alignment: which encoder pairs align, what pairs add, where it breaks, and a quantity read from written shapes.", "authors": [{"author": "Kohsuke Ide", "authorURL": "https://kohsukeide.github.io/", "affiliations": []}]}</script>
 </d-front-matter>
 
 <style>
@@ -331,10 +331,10 @@
 </script>
 
 <d-title>
-  <h1><span class="title-kicker">When unpaired representation alignment holds and when it breaks</span> What holds without paired data, what does not, and the controls</h1>
+  <h1>Unpaired alignment: four measurements</h1>
 </d-title>
 
-<nav class="toc-rail" aria-label="In this post"><div class="rail-label">In this post</div><a href="#we-started-from-rosetta-stone-s-grid">We started from Rosetta Stone&#x27;s grid</a><a href="#mismatched-content-proportions-break-the-unpaired-search">Mismatched content proportions break the unpaired search</a><a href="#an-orthogonal-map-keeps-where-things-are-while-a-free-linear-map-loses-it">An orthogonal map keeps where things are while a free linear map loses it</a><a href="#rotation-invariance-predicts-when-two-vision-encoders-align-without-shared-images">Rotation invariance predicts when two vision encoders align without shared images</a><a href="#written-examples-reach-encoders-trained-without-text">Written examples reach encoders trained without text</a><a href="#what-did-not-work">What did not work</a><div class="rail-more" aria-hidden="true">⋯</div></nav>
+<nav class="toc-rail" aria-label="In this post"><div class="rail-label">In this post</div><a href="#tl-dr">TL;DR</a><a href="#a-which-encoder-pairs-align-with-no-shared-image">A. Which encoder pairs align with no shared image</a><a href="#b-pairs-add-retrieval-not-where-things-are">B. Pairs add retrieval, not where things are</a><a href="#c-it-breaks-when-the-two-piles-differ-in-content">C. It breaks when the two piles differ in content</a><a href="#d-a-quantity-with-no-name-read-from-written-shapes">D. A quantity with no name, read from written shapes</a><a href="#questions">Questions</a><div class="rail-more" aria-hidden="true">⋯</div></nav>
 <script>
   // highlight the section in view
   (function () {
@@ -391,41 +391,75 @@
   })();
 </script>
 
+<style>d-article figure:first-of-type img { width: 100%; } @media (min-width: 900px) { d-article figure:first-of-type { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; align-items: end; } d-article figure:first-of-type img { max-width: 100% !important; margin: 0 !important; } d-article figure:first-of-type figcaption { grid-column: 1 / -1; } }
+</style>
 <d-article>
 
-<p class="lede"><em>Notes on conditions, controls and limits from our experiments on pair-free alignment.</em></p>
-<h2 id="we-started-from-rosetta-stone-s-grid">We started from Rosetta Stone's grid</h2>
-<p>We started in October from the released code of Rosetta Stone (Schnaus et al., 2026), which aligns a frozen image encoder and a frozen text encoder with one orthogonal map and no paired data. On its grid of 7 vision encoders by 4 corpora with Qwen3-Embedding-8B, our unpaired solver reaches FOSCTTM .048 or lower in all 28 cells, against .023 to .528 for the released solver (chance .5, lower is better). Ours are scored on 5,000 held-out COCO pairs and the released values on all coco_val2014 rows, so the metric is the same but the rows differ. In 22 cells we find the matches with six readouts from three encoders, rather than one vision and one text encoder. We then asked when unpaired alignment breaks, what structure transfers, and whether it reaches encoders that never saw text.</p>
-<h2 id="mismatched-content-proportions-break-the-unpaired-search">Mismatched content proportions break the unpaired search</h2>
-<p>We subsample COCO so the share of rows whose image has a person annotation differs between the image pile and the text pile. With DINOv2-B and 20,000 rows per side, from-scratch unpaired R@1 drops from .163 to .030 at a gap of .3, while the true-pair map stays between .326 and .358. Most of the drop is in the search. When the image pile has .3 more person images, a chain started from a map fitted on all true pairs or on 100 true pairs ends at .197 and .181, far above the .039 of a from-scratch start (.153, .136 and .026 when the text pile has more).</p>
+<h2 id="tl-dr">TL;DR</h2>
+<ul>
+  <li>A. Among 120 encoder pairs, 90 degree rotation response splits unpaired alignment into 63 of 66 versus 1 of 54.</li>
+  <li>B. A paired free linear map raises retrieval (.590 vs .503) over rotation but drops patch mIoU (.372 vs .442).</li>
+  <li>C. A .3 person share gap drops unpaired COCO R@1 from .163 to .030, while a paired start ends at .197.</li>
+  <li>D. Written 3D shapes read topple angle within classes at .468 (Point-MAE) and .435 (DINOv2-L), without real labels or pairs.</li>
+</ul>
 <figure class="fig-mid">
-  <img src="assets/fig2_proportions.svg" alt="The unpaired solve fails when the two piles disagree in content. We subsample COCO so that the share of rows whose image has a person annotation differs between the image pile and the text pile (on the text side, the captions of such images">
-  <figcaption><strong>Figure 1.</strong> The unpaired solve fails when the two piles disagree in content. We subsample COCO so that the share of rows whose image has a person annotation differs between the image pile and the text pile (on the text side, the captions of such images). From-scratch unpaired R@1 (DINOv2-B, 20,000 rows per side) falls from .163 to .030 at a gap of .3. The true-pair map stays between .326 and .358.</figcaption>
+  <img src="assets/brief_a.svg" alt="Panel A: share of encoder pairs that align with no shared image, by rotation response.">
+  <img src="assets/brief_b.svg" alt="Panel B: patch reading and retrieval for rotation and free maps, with and without pairs." style="display:block;max-width:700px;margin:14px auto 0">
+  <img src="assets/brief_c.svg" alt="Panel C: unpaired retrieval falls as the share of person images differs between the two piles." style="display:block;max-width:700px;margin:14px auto 0">
+  <img src="assets/brief_d.svg" alt="Panel D: tilt angle read from written shapes, names only, random parts and real labels." style="display:block;max-width:700px;margin:14px auto 0">
+  <figcaption><strong>Figure 1.</strong> Panels A to D match the four bullets. Details and controls are below.</figcaption>
 </figure>
-<h2 id="an-orthogonal-map-keeps-where-things-are-while-a-free-linear-map-loses-it">An orthogonal map keeps where things are while a free linear map loses it</h2>
-<p>With the same true pairs, objective, start and seeds, an orthogonal map labels image patches at mIoU .443 with a fixed label-free reader (DINOv2-B, classes the reader was not trained on, mean of 5 segmentation sets), while a free linear map gives .373. Whether the free map loses information or only fits this reader less well is open. COCO retrieval goes the other way, with free minus orthogonal at +.087, +.087 and +.084 over 3 seeds. Orthogonal maps reach .436 to .452 using no pairs or 82,783 true pairs, so pairs add to retrieval, not to where things are. Splitting the free map's loss (.372 against .442), setting its singular values to 1 gives .409 (52% of the gap). Restoring the 30% of input directions with the smallest singular values to where the orthogonal map sends them gives .437 (another 41%).</p>
-<h2 id="rotation-invariance-predicts-when-two-vision-encoders-align-without-shared-images">Rotation invariance predicts when two vision encoders align without shared images</h2>
-<p>Across 16 frozen image encoders (all 120 pairs), each encoder sees its own 9,000 unlabelled ImageNet images with no shared image, and we align a pair only from how its features respond to a 56 px shift, a 90 degree rotation and a 1.6x zoom. Reaching unpaired R@1 of at least 10% of a paired rotation depends not on the training family but on how each encoder responds to a 90 degree rotation, which can be measured on one encoder alone. Among the 12 nearly invariant encoders (6 DINOv2, 3 CLIP, 2 SigLIP, a supervised ViT-L), 63 of 66 pairs align, against 1 of 54 pairs that contain one of the other 4 (MAE, two I-JEPA, a supervised ViT-B). A second draw of images gave 64 of 66 and 2 of 54. With 112 px shifts all 66 still align, but 8 of the 54 also cross 10%, so the second half of the rule fails there. Across families, for example, DINOv2-B with SigLIP-B/16 reaches .129, 28% of the paired rotation's .453 (chance .001). With 27,000 images per pile, DINOv2-S with SigLIP-B/16 reaches .203 (37%).</p>
-<h2 id="written-examples-reach-encoders-trained-without-text">Written examples reach encoders trained without text</h2>
-<p>The encoders (V-JEPA 2, Point-MAE, DINOv2) never saw text. The writers are text-only Qwen3 models and, where noted, a frontier model that was also trained on images.</p>
+<h2 id="a-which-encoder-pairs-align-with-no-shared-image">A. Which encoder pairs align with no shared image</h2>
+<p>For all 120 pairs of 16 frozen image encoders, each encoder sees a separate pile of 9,000 unlabelled ImageNet images, and alignment uses only feature responses to 56 px shift, 90 degree rotation, and 1.6x zoom. A pair aligns if unpaired R@1 is at least 10% of a rotation fitted on pairs, grouped by each encoder's own response to a 90 degree rotation.</p>
 <div class="tbl"><table>
-<thead><tr><th>Task</th><th>Setup and controls</th><th>Result</th></tr></thead>
+<thead><tr><th>Pairs</th><th>Aligned, first draw</th><th>Second draw</th><th>112 px shifts</th></tr></thead>
 <tbody>
-<tr><td>Motion direction in real <span class="nw">Something-Something</span> V2 clips <span class="nw">(7 direction pairs, 2-way)</span></td><td>Programs written from action names, rendered and read by frozen <span class="nw">V-JEPA</span> 2. CLIP <span class="nw">ViT-L</span>/14 gives .471, <span class="nw">Qwen3-VL-32B</span> asked directly .922</td><td>Frontier writer .932. <span class="nw">Text-only</span> <span class="nw">Qwen3-32B</span> .916 with thinking, .686 without</td></tr>
-<tr><td>Real CAD shapes, 40 ModelNet40 classes</td><td>Point clouds written from the class names, read by <span class="nw">Point-MAE.</span> Chance .025, one labelled shape per class .495</td><td>Frontier writer .469. <span class="nw">Text-only</span> <span class="nw">Qwen3-32B</span> .407 with thinking, .138 without</td></tr>
-<tr><td>A quantity with no name, the tilt angle at which a shape starts to topple (within classes, no real label or pair)</td><td>12 written sets (Qwen3 models and the frontier writer), read from point clouds and from images. Ceilings with real labels .604 and .544. Names alone .233 and .177, <span class="nw">random-part</span> objects .105 and .129, shuffle control at most .222 and .218</td><td>Rank correlation .468 <span class="nw">(points)</span> and .435 <span class="nw">(images)</span>, .328 and .296 after removing elongation and <span class="nw">centre-of-mass</span> height. One set from <span class="nw">text-only</span> <span class="nw">Qwen3-235B</span> without thinking gives .341 and .329. A linear reader fitted on the written objects alone moves the right way for 90% and 82% of shapes made taller and 89% and 85% given a wider base (shapes whose true angle changes by at least 2 degrees)</td></tr>
-<tr><td>3D to 2D and back among 2,000 real ModelNet40 objects, zero real pairs <span class="nw">(mean of both directions)</span></td><td>The same written objects as parallel anchors for <span class="nw">Point-MAE</span> <span class="nw">(points)</span> and <span class="nw">DINOv2-L</span> <span class="nw">(rendered images)</span>. Chance .0005. Real pairs as anchors give .221 <span class="nw">(1,000)</span> and .343 <span class="nw">(3,000)</span>. A rotation fitted on 3,000 real pairs gives .214</td><td>R@1 .255 and R@10 .667 with all 12 sets (Qwen3 models and the frontier writer), using whitened features and patch means. The arm we fixed in advance (<span class="nw">per-coordinate</span> normalization, first token) gives .026. One <span class="nw">text-only</span> <span class="nw">Qwen3-235B</span> set gives .105</td></tr>
+<tr><td>Both nearly <span class="nw">rotation-invariant</span> (6 DINOv2, 3 CLIP, 2 SigLIP, supervised <span class="nw">ViT-L</span>)</td><td>63 / 66</td><td>64 / 66</td><td>66 / 66</td></tr>
+<tr><td>One of the other 4 (MAE, two <span class="nw">I-JEPA</span>, supervised <span class="nw">ViT-B</span>)</td><td>1 / 54</td><td>2 / 54</td><td>8 / 54</td></tr>
 </tbody>
 </table></div>
-<h2 id="what-did-not-work">What did not work</h2>
+<p class="lede"><em>Example: DINOv2-B with SigLIP-B/16, unpaired R@1 .129 against .453 for a rotation fitted on pairs (chance .001).</em></p>
+<h2 id="b-pairs-add-retrieval-not-where-things-are">B. Pairs add retrieval, not where things are</h2>
+<p>We compare maps from DINOv2-B into the Qwen3-Embedding-8B text space, covering rotations with or without pairs and a free linear map trained on the same true pairs with the same objective, start, and seed. Each map is evaluated on held-out COCO image-to-text R@1 and on patch reading, defined as mean mIoU across 5 segmentation sets for a fixed label-free dense reader on classes it was not trained on.</p>
+<div class="tbl"><table>
+<thead><tr><th>Map</th><th>True pairs</th><th>Patch reading <span class="nw">(mIoU)</span></th><th>Retrieval <span class="nw">(R@1)</span></th></tr></thead>
+<tbody>
+<tr><td>Rotation, unpaired start</td><td>none</td><td>.443</td><td>.313</td></tr>
+<tr><td>Rotation, trained</td><td>yes</td><td>.442</td><td>.503</td></tr>
+<tr><td>Free linear map, trained</td><td>yes</td><td>.372</td><td>.590</td></tr>
+</tbody>
+</table></div>
+<p><em>Orthogonal maps reach .436 to .452 with or without pairs. Whether the free map loses information or only fits this reader less well is open.</em></p>
+<h2 id="c-it-breaks-when-the-two-piles-differ-in-content">C. It breaks when the two piles differ in content</h2>
+<p>On COCO with DINOv2-B and 20,000 rows per side, we subsample the image and text piles so their shares of rows with a person annotation differ by 0, .1, .2, or .3. We measure R@1 for an unpaired solve from scratch against a map fitted on true pairs of the same rows and a chain started from that paired map at a .3 gap.</p>
+<div class="tbl"><table>
+<thead><tr><th>Gap in the share of person images</th><th>0</th><th>.1</th><th>.2</th><th>.3</th></tr></thead>
+<tbody>
+<tr><td>Unpaired R@1, from scratch</td><td>.163</td><td>.135</td><td>.077</td><td>.030</td></tr>
+</tbody>
+</table></div>
+<p><em>The map fitted on true pairs stays at .326 to .358. At a .3 gap, the chain from the paired start ends at .197, against .039 from scratch.</em></p>
+<h2 id="d-a-quantity-with-no-name-read-from-written-shapes">D. A quantity with no name, read from written shapes</h2>
+<p>Text-only Qwen3 models and a frontier model also trained on images write 12 sets of 3D shapes as programs from the 40 ModelNet40 class names, using no real labels and no real pairs. Using the same formula on real and written point clouds, we measure within-class rank correlation for the tilt angle at which a shape starts to topple from Point-MAE point clouds and DINOv2-L images.</p>
+<div class="tbl"><table>
+<thead><tr><th>Anchors</th><th>Point clouds <span class="nw">(Point-MAE)</span></th><th>Images <span class="nw">(DINOv2-L)</span></th></tr></thead>
+<tbody>
+<tr><td>Written shapes, 12 sets</td><td>.468</td><td>.435</td></tr>
+<tr><td>Same, after removing elongation and <span class="nw">centre-of-mass</span> height</td><td>.328</td><td>.296</td></tr>
+<tr><td>One set from <span class="nw">text-only</span> <span class="nw">Qwen3-235B</span>, no thinking</td><td>.341</td><td>.329</td></tr>
+<tr><td>Names only</td><td>.233</td><td>.177</td></tr>
+<tr><td><span class="nw">Random-part</span> shapes</td><td>.105</td><td>.129</td></tr>
+<tr><td>Shuffle control, max</td><td>.222</td><td>.218</td></tr>
+<tr><td>Real labels <span class="nw">(ceiling)</span></td><td>.604</td><td>.544</td></tr>
+</tbody>
+</table></div>
+<h2 id="questions">Questions</h2>
 <ul>
-  <li>Proportion mismatch between the two piles, as in the COCO test above.</li>
-  <li>Separating a shared vision-encoder residual (after removing text and other features) from unremoved nonlinear overlap. On the easiest overlap we planted on COCO, its removal score is only 0.65 to 0.69, and this score overstates removal.</li>
-  <li>Aligning two monkeys' visual cortex responses by matching distribution shapes, though they aligned with pairs.</li>
-  <li>Combining two rules by adding the weight changes of two connectors taught different rules.</li>
-  <li>Reading real ESC-50 recordings from written sounds, which reaches at best .264 (chance .02).</li>
+  <li>Which of these four measurements (A to D) is informative about the Platonic Representation Hypothesis, and what would you test next?</li>
+  <li>In A, 112 px shifts align 8 of 54 pairs with the other 4 encoders. What test or control would separate method limits from encoder mismatch?</li>
+  <li>In B, the free linear map lowers patch mIoU from .442 to .372. What test would distinguish information loss from a worse fit to this fixed reader?</li>
+  <li>In D, removing elongation and centre-of-mass height leaves .328 and .296. What extra control or interpretation would you want for that remaining signal?</li>
 </ul>
-<p>Tables, figures and an appendix listing the recorded results up to December 6 are in the <a href="https://kohsukeide.github.io/blog/posts/pair-free-alignment-c13460e7/">full post</a>.</p>
 
 <p><em></em></p>
 
@@ -702,7 +736,6 @@
   <li>Schnaus, Dagès, Cremers, Wang &amp; Isola, <a href="https://arxiv.org/abs/2610.09411">Shared Geometry as a Rosetta Stone (arXiv 2610.09411)</a></li>
   <li>Wang, Hess, Cheung &amp; Isola, <a href="https://github.com/sophicle/prh-debates">Debates of the Platonic Representation Hypothesis</a></li>
   <li>Huh, Cheung, Wang &amp; Isola, <a href="https://arxiv.org/abs/2405.07987">The Platonic Representation Hypothesis</a></li>
-  <li>Ide, <a href="https://kohsukeide.github.io/blog/posts/pair-free-alignment-c13460e7/">Pair-Free Alignment (the full post)</a></li>
 </ul>
 
 </d-appendix>
