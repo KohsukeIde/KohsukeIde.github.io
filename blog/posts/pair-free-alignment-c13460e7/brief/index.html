@@ -393,14 +393,14 @@
 
 <d-article>
 
-<p>Without paired data, one property of each frozen model predicts where pairs align and where they do not. The same pair-free method reaches senses without paired data, with group-matched controls and cases where it breaks.</p>
+<p>Without paired data, one property of each frozen model predicts where pairs align and where they do not. Pair-free alignment also reaches senses that have no paired data at all, through shapes a language model writes, with group-matched controls and cases where it breaks.</p>
 <h2 id="turn-invariance-predicts-which-frozen-image-encoders-align">Turn invariance predicts which frozen image encoders align</h2>
 <figure class="fig-mid">
   <img src="assets/brief_map.svg" alt="Pair-free alignment across all 120 pairs of 16 frozen image encoders using separate unlabelled ImageNet piles and shared image transformations. Cells give the better of two unpaired procedures as % of the R@1 of a rotation fitted on pairs.">
   <figcaption><strong>Figure 1.</strong> Pair-free alignment across all 120 pairs of 16 frozen image encoders using separate unlabelled ImageNet piles and shared image transformations. Cells give the better of two unpaired procedures as % of the R@1 of a rotation fitted on pairs.</figcaption>
 </figure>
-<p><strong>12 turn-invariant encoders</strong> 63 of 66 pairs at 9,000 images and 66 of 66 at 27,000 · <strong>pairs with MAE, I-JEPA or supervised ViT-B</strong> 1 of 54 at 9,000 and 4 of 54 at 27,000 · 112 px shifts at 9,000 images 66 of 66 vs 8 of 54 · threshold 10% of paired rotation R@1</p>
-<p>We first credited commutators of two transformations, which was wrong. Plain differences between two shifted views align too, reaching .353 against .279 for DINOv2-S with DINOv2-L on 9,000 images (paired rotation .646).</p>
+<p><strong>12 turn-invariant encoders</strong> 63 of 66 pairs at 9,000 images and 66 of 66 at 27,000 · <strong>pairs with MAE, I-JEPA or supervised ViT-B</strong> 1 of 54 at 9,000 and 4 of 54 at 27,000 · with 112 px shifts (9,000 images) 66 of 66 vs 8 and 12 of 54 in two draws, so at this shift the second half of the rule fails · threshold 10% of paired rotation R@1</p>
+<p>We first credited commutators of two transformations, which was wrong. Plain differences between two shifted views align about as well (83 to 127% of the commutators in six DINOv2 conditions, for example .353 and .249 against .279, paired rotation .646).</p>
 <h2 id="written-shapes-read-topple-angle-without-real-pairs">Written shapes read topple angle without real pairs</h2>
 <figure class="fig-mid">
   <img src="assets/qual_shapes.jpg" alt="Real ModelNet40 shapes compared with shapes written by a language model from class names alone to read topple angle within classes.">
