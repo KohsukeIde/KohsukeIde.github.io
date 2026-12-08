@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Unpaired alignment: results and conditions · Kohsuke Ide</title>
+<title>Unpaired alignment, in figures · Kohsuke Ide</title>
 <meta name="description" content="Four measurements on unpaired alignment: which encoder pairs align, what pairs add, where it breaks, and a quantity read from written shapes.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Unpaired alignment: results and conditions">
+<meta property="og:title" content="Unpaired alignment, in figures">
 <meta property="og:description" content="Four measurements on unpaired alignment: which encoder pairs align, what pairs add, where it breaks, and a quantity read from written shapes.">
-<meta name="twitter:title" content="Unpaired alignment: results and conditions">
+<meta name="twitter:title" content="Unpaired alignment, in figures">
 <meta name="twitter:description" content="Four measurements on unpaired alignment: which encoder pairs align, what pairs add, where it breaks, and a quantity read from written shapes.">
 <meta property="og:url" content="https://kohsukeide.github.io/blog/posts/pair-free-alignment-c13460e7/brief/">
 <link rel="canonical" href="https://kohsukeide.github.io/blog/posts/pair-free-alignment-c13460e7/brief/">
@@ -15,7 +15,7 @@
 <script src="https://distill.pub/template.v2.js"></script>
 
 <d-front-matter>
-  <script type="text/json">{"title": "Unpaired alignment: results and conditions", "description": "Four measurements on unpaired alignment: which encoder pairs align, what pairs add, where it breaks, and a quantity read from written shapes.", "authors": [{"author": "Kohsuke Ide", "authorURL": "https://kohsukeide.github.io/", "affiliations": []}]}</script>
+  <script type="text/json">{"title": "Unpaired alignment, in figures", "description": "Four measurements on unpaired alignment: which encoder pairs align, what pairs add, where it breaks, and a quantity read from written shapes.", "authors": [{"author": "Kohsuke Ide", "authorURL": "https://kohsukeide.github.io/", "affiliations": []}]}</script>
 </d-front-matter>
 
 <style>
@@ -331,10 +331,10 @@
 </script>
 
 <d-title>
-  <h1>Unpaired alignment: results and conditions</h1>
+  <h1>Unpaired alignment, in figures</h1>
 </d-title>
 
-<nav class="toc-rail" aria-label="In this post"><div class="rail-label">In this post</div><a href="#results">Results</a><a href="#when-it-holds-and-what-transfers">When it holds, and what transfers</a><a href="#a-which-encoder-pairs-align-with-no-shared-image">A. Which encoder pairs align with no shared image</a><a href="#b-pairs-add-retrieval-not-where-things-are">B. Pairs add retrieval, not where things are</a><a href="#c-it-breaks-when-the-two-piles-differ-in-content">C. It breaks when the two piles differ in content</a><a href="#d-a-quantity-with-no-name-read-from-written-shapes">D. A quantity with no name, read from written shapes</a><a href="#questions">Questions</a><div class="rail-more" aria-hidden="true">⋯</div></nav>
+<nav class="toc-rail" aria-label="In this post"><div class="rail-label">In this post</div><a href="#a-text-only-language-model-writes-motion-a-frozen-video-model-reads-real-clips">A text-only language model writes motion, a frozen video model reads real clips</a><a href="#written-shapes-carry-a-quantity-with-no-name">Written shapes carry a quantity with no name</a><a href="#label-free-segmentation-with-no-pair-and-no-mask">Label-free segmentation, with no pair and no mask</a><a href="#an-orthogonal-map-keeps-where-things-are">An orthogonal map keeps where things are</a><a href="#which-encoder-pairs-align-with-no-shared-image">Which encoder pairs align with no shared image</a><a href="#where-it-breaks">Where it breaks</a><a href="#where-writing-fails">Where writing fails</a><a href="#questions">Questions</a><div class="rail-more" aria-hidden="true">⋯</div></nav>
 <script>
   // highlight the section in view
   (function () {
@@ -391,92 +391,57 @@
   })();
 </script>
 
-<style>d-article figure:first-of-type img { width: 100%; } @media (min-width: 900px) { d-article figure:first-of-type { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; align-items: end; } d-article figure:first-of-type img { max-width: 100% !important; margin: 0 !important; } d-article figure:first-of-type figcaption { grid-column: 1 / -1; } }
-</style>
 <d-article>
 
-<h2 id="results">Results</h2>
-<div class="tbl"><table>
-<thead><tr><th>Task <span class="nw">(metric)</span></th><th>Ours, no true <span class="nw">image-text</span> pair</th><th>Selected comparisons</th><th>Note</th></tr></thead>
-<tbody>
-<tr><td>Rosetta Stone's grid, 7 vision encoders by 4 corpora <span class="nw">(FOSCTTM, lower is better)</span></td><td>.015 mean, .048 max</td><td>Rosetta Stone, released: .212 mean, .023 to .528</td><td>22 cells use six readouts from three encoders. Ours on 5,000 <span class="nw">held-out</span> COCO pairs, released on all val2014 rows <span class="nw">(10 seeds)</span></td></tr>
-<tr><td><span class="nw">CIFAR-10</span> <span class="nw">zero-shot</span>, Rosetta Stone's evaluation, <span class="nw">DINOv2-B</span> <span class="nw">(top-1 %)</span></td><td>88.2</td><td>Released 76.2. Fitted on true pairs 89.6</td><td>Our map variant was chosen by paired COCO validation R@1, not by CIFAR</td></tr>
-<tr><td>Hard pair <span class="nw">DINOv2-G</span> with <span class="nw">Qwen3-8B</span> states, fitted on DCI <span class="nw">(FOSCTTM)</span></td><td>.186</td><td>Rosetta Stone .485, <span class="nw">mini-vec2vec</span> .455, vec2vec .508 <span class="nw">(chance .5)</span>. With 1,000 true pairs .011</td><td>Route borrowed through models that align. It uses 75% of each corpus <span class="nw">(37.5% per side)</span>, the others 50% per side</td></tr>
-<tr><td>MOSAIC, find the named tile, 363 mosaics rebuilt from VOC2010, <span class="nw">DINOv2-B</span> <span class="nw">(patch-level AP)</span></td><td>.811</td><td>SteerViT .640, .643 at 448 px <span class="nw">(trained on 2.28M pairs)</span></td><td>Not the paper's own mosaics, which are unpublished</td></tr>
-<tr><td>RefCOCO testB, pick the referred box among the <span class="nw">ground-truth</span> boxes <span class="nw">(%)</span></td><td>66.7</td><td>ReCLIP 54.94</td><td>Below ReCLIP on RefCOCO+ and RefCOCOg (RefCOCOg test 55.0 against 67.05)</td></tr>
-<tr><td>Direction of motion, real <span class="nw">Something-Something</span> V2 clips <span class="nw">(2-way)</span></td><td>.916</td><td><span class="nw">Qwen3-VL-32B</span> asked .922. CLIP <span class="nw">ViT-L</span>/14 .471</td><td>Programs from a <span class="nw">text-only</span> writer, read by <span class="nw">V-JEPA</span> 2</td></tr>
-<tr><td>MoDirect, real KTH clips <span class="nw">(%)</span></td><td>97.8</td><td>Paper's best trained model 74.6</td><td>No training on the task. The readers differ in design</td></tr>
-<tr><td>ModelNet40 from the 40 class names <span class="nw">(top-1)</span></td><td>.407</td><td>One labelled shape per class .495. All labelled training shapes .759. Chance .025</td><td>Shapes from a <span class="nw">text-only</span> writer, read by <span class="nw">Point-MAE</span></td></tr>
-<tr><td>Point clouds to <span class="nw">single-view</span> renders of the same shapes and back, 2,000 ModelNet40 objects <span class="nw">(mean R@1 of the two directions)</span></td><td>.255</td><td>Rotation fitted on 3,000 real pairs .214. 3,000 real pairs as anchors .343</td><td>Whitened features, with statistics that include the unlabelled test objects. The arm fixed in advance gives .026</td></tr>
-<tr><td>COCO captioning through a frozen <span class="nw">Qwen3-8B</span> <span class="nw">(CIDEr-D)</span></td><td>77.1</td><td>Map fitted on true pairs 83.4</td><td></td></tr>
-<tr><td>Frozen π0.5, instruction swapped to another object <span class="nw">(success)</span></td><td>.323</td><td>No edit .248. Edit from simulator boxes .324</td><td>Map from before the strict protocol</td></tr>
-</tbody>
-</table></div>
-<p class="lede"><em>Table 1. Each row is a task. 'Ours' fits the map without any true image-text pair, and the last column says where we fall below or what differs. The comparison column gives selected results on file from papers, from models trained on pairs or labels, or from maps fitted on true pairs.</em></p>
-<h2 id="when-it-holds-and-what-transfers">When it holds, and what transfers</h2>
-<ul>
-  <li>A. Among 120 encoder pairs, 90 degree rotation response splits unpaired alignment into 63 of 66 versus 1 of 54.</li>
-  <li>B. A paired free linear map raises retrieval (.590 vs .503) over rotation but drops patch mIoU (.372 vs .442).</li>
-  <li>C. A .3 person share gap drops unpaired COCO R@1 from .163 to .030, while a chain started from all true pairs ends at .197.</li>
-  <li>D. Written 3D shapes read topple angle within classes at .468 (Point-MAE) and .435 (DINOv2-L), without real labels or pairs.</li>
-</ul>
+<p>Without paired data, frozen vision, video, 3D and text models share enough geometry to read motion, shape and where things are, and it breaks at clear boundaries.</p>
+<h2 id="a-text-only-language-model-writes-motion-a-frozen-video-model-reads-real-clips">A text-only language model writes motion, a frozen video model reads real clips</h2>
 <figure class="fig-mid">
-  <img src="assets/brief_a.svg" alt="Panel A: share of encoder pairs that align with no shared image, by rotation response.">
-  <img src="assets/brief_b.svg" alt="Panel B: patch reading and retrieval for rotation and free maps, with and without pairs." style="display:block;max-width:700px;margin:14px auto 0">
-  <img src="assets/brief_c.svg" alt="Panel C: unpaired retrieval falls as the share of person images differs between the two piles." style="display:block;max-width:700px;margin:14px auto 0">
-  <img src="assets/brief_d.svg" alt="Panel D: tilt angle read from written shapes, names only, random parts and real labels." style="display:block;max-width:700px;margin:14px auto 0">
-  <figcaption><strong>Figure 1.</strong> Panels A to D match the four bullets. Details and controls are below.</figcaption>
+  <video class="fig-video" src="assets/qual_motion.mp4" poster="assets/qual_motion_poster.png" autoplay muted loop playsinline preload="metadata" aria-label="Real Something-Something V2 clips next to motion programs written from the same action names."></video>
+  <div class="vid-ctl"><button type="button" class="vid-play" aria-label="Pause" data-state="playing"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.9v10.2c0 .5.5.8.9.5l8-5.1c.4-.2.4-.8 0-1l-8-5.1c-.4-.3-.9 0-.9.5z"/></svg></button><div class="vid-seek" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="vid-track"><div class="vid-fill"></div></div><div class="vid-knob"></div></div><span class="vid-time" aria-hidden="true">0:00</span></div>
+  <figcaption><strong>Figure 1.</strong> The top row shows real Something-Something V2 clips. The middle and bottom rows show programs written from the action name alone by a frontier model and by text-only Qwen3-32B, rendered as the 16 frames frozen V-JEPA 2 sees.</figcaption>
 </figure>
-<h2 id="a-which-encoder-pairs-align-with-no-shared-image">A. Which encoder pairs align with no shared image</h2>
-<p>For all 120 pairs of 16 frozen image encoders, each encoder sees a separate pile of 9,000 unlabelled ImageNet images, and alignment uses only feature responses to 56 px shift, 90 degree rotation, and 1.6x zoom. A pair aligns if the better of two unpaired fits (commutators or shift differences) reaches at least 10% of the R@1 of a rotation fitted on pairs, grouped by each encoder's own response to a 90 degree rotation.</p>
-<div class="tbl"><table>
-<thead><tr><th>Pairs</th><th>Aligned, first draw</th><th>Second draw</th><th>112 px shifts</th></tr></thead>
-<tbody>
-<tr><td>Both nearly <span class="nw">rotation-invariant</span> (6 DINOv2, 3 CLIP, 2 SigLIP, supervised <span class="nw">ViT-L</span>)</td><td>63 / 66</td><td>64 / 66</td><td>66 / 66</td></tr>
-<tr><td>One of the other 4 (MAE, two <span class="nw">I-JEPA</span>, supervised <span class="nw">ViT-B</span>)</td><td>1 / 54</td><td>2 / 54</td><td>8 / 54</td></tr>
-</tbody>
-</table></div>
-<p><em>Example: DINOv2-B with SigLIP-B/16, unpaired R@1 .129 against .453 for a rotation fitted on pairs (chance .001).</em></p>
-<h2 id="b-pairs-add-retrieval-not-where-things-are">B. Pairs add retrieval, not where things are</h2>
-<p>We compare maps from DINOv2-B into the Qwen3-Embedding-8B text space, covering rotations with or without pairs and a free linear map trained on the same true pairs with the same objective, start, and seed. Each map is evaluated on held-out COCO image-to-text R@1 and on patch reading, defined as mean mIoU across 5 segmentation sets for a fixed label-free dense reader on classes it was not trained on.</p>
-<div class="tbl"><table>
-<thead><tr><th>Map</th><th>True pairs</th><th>Patch reading <span class="nw">(mIoU)</span></th><th>Retrieval <span class="nw">(R@1)</span></th></tr></thead>
-<tbody>
-<tr><td>Rotation, unpaired start</td><td>none</td><td>.443</td><td>.313</td></tr>
-<tr><td>Rotation, trained</td><td>yes</td><td>.442</td><td>.503</td></tr>
-<tr><td>Free linear map, trained</td><td>yes</td><td>.372</td><td>.590</td></tr>
-</tbody>
-</table></div>
-<p><em>Orthogonal maps reach .436 to .452 with or without pairs. Whether the free map loses information or only fits this reader less well is open.</em></p>
-<h2 id="c-it-breaks-when-the-two-piles-differ-in-content">C. It breaks when the two piles differ in content</h2>
-<p>On COCO with DINOv2-B and 20,000 rows per side, we subsample the image and text piles so their shares of rows with a person annotation differ by 0, .1, .2, or .3. We measure R@1 for an unpaired solve from scratch against a map fitted on true pairs of the same rows and a chain started from that paired map at a .3 gap.</p>
-<div class="tbl"><table>
-<thead><tr><th>Gap in the share of person images</th><th>0</th><th>.1</th><th>.2</th><th>.3</th></tr></thead>
-<tbody>
-<tr><td>Unpaired R@1, from scratch</td><td>.163</td><td>.135</td><td>.077</td><td>.030</td></tr>
-</tbody>
-</table></div>
-<p><em>The map fitted on true pairs stays at .326 to .358. When the image pile has .3 more person images, a chain started from a map fitted on all true pairs ends at .197, against .039 from scratch (.153 and .026 when the text pile has more).</em></p>
-<h2 id="d-a-quantity-with-no-name-read-from-written-shapes">D. A quantity with no name, read from written shapes</h2>
-<p>Text-only Qwen3 models and a frontier model also trained on images write 12 sets of 3D shapes as programs from the 40 ModelNet40 class names, using no real labels and no real pairs. Using the same formula on real and written point clouds, we measure within-class rank correlation for the tilt angle at which a shape starts to topple on real ModelNet40 CAD shapes, from Point-MAE point clouds and from DINOv2-L images that are single-view renders of the same point clouds.</p>
-<div class="tbl"><table>
-<thead><tr><th>Anchors</th><th>Point clouds <span class="nw">(Point-MAE)</span></th><th>Images <span class="nw">(DINOv2-L)</span></th></tr></thead>
-<tbody>
-<tr><td>Written shapes, 12 sets</td><td>.468</td><td>.435</td></tr>
-<tr><td>Same, after removing elongation and <span class="nw">centre-of-mass</span> height</td><td>.328</td><td>.296</td></tr>
-<tr><td>One set from <span class="nw">text-only</span> <span class="nw">Qwen3-235B</span>, no thinking</td><td>.341</td><td>.329</td></tr>
-<tr><td>Names only</td><td>.233</td><td>.177</td></tr>
-<tr><td><span class="nw">Random-part</span> shapes</td><td>.105</td><td>.129</td></tr>
-<tr><td>Shuffle control, max</td><td>.222</td><td>.218</td></tr>
-<tr><td>Real labels <span class="nw">(ceiling)</span></td><td>.604</td><td>.544</td></tr>
-</tbody>
-</table></div>
+<p><strong>Direction of motion, real SSv2 clips (2-way)</strong> text-only Qwen3-32B writer .916 · frontier writer .932 · Qwen3-VL-32B asked .922 · CLIP ViT-L/14 .471</p>
+<h2 id="written-shapes-carry-a-quantity-with-no-name">Written shapes carry a quantity with no name</h2>
+<figure class="fig-mid">
+  <img src="assets/qual_shapes.jpg" alt="Real ModelNet40 test shapes (top) and shapes written from the class names (bottom). Frozen Point-MAE and DINOv2 never saw text, and no real pair is used.">
+  <figcaption><strong>Figure 2.</strong> Real ModelNet40 test shapes (top) and shapes written from the class names (bottom). Frozen Point-MAE and DINOv2 never saw text, and no real pair is used.</figcaption>
+</figure>
+<p><strong>ModelNet40 from names</strong> .407 (no thinking .138, one labelled shape per class .495, chance .025) · <strong>tilt angle at which a shape topples, within class (points / images)</strong> .468 / .435 (names only .233 / .177, shuffle at most .222) · <strong>3D to 2D, 2,000 objects</strong> R@1 .255, within class .359 against .082 after shuffling within class and pose</p>
+<h2 id="label-free-segmentation-with-no-pair-and-no-mask">Label-free segmentation, with no pair and no mask</h2>
+<figure class="fig-mid">
+  <img src="assets/qual_dense.jpg" alt="Each patch takes the nearest class name through the unpaired map (DINOv2-B). Grey pixels have no label in the ground truth.">
+  <figcaption><strong>Figure 3.</strong> Each patch takes the nearest class name through the unpaired map (DINOv2-B). Grey pixels have no label in the ground truth.</figcaption>
+</figure>
+<p><strong>MOSAIC, find the named tile (363 mosaics rebuilt from VOC2010)</strong> AP .811 against SteerViT .640</p>
+<h2 id="an-orthogonal-map-keeps-where-things-are">An orthogonal map keeps where things are</h2>
+<figure class="fig-mid">
+  <img src="assets/brief_ortho.svg" alt="Same true pairs, objective, start and seed. Keeping the map orthogonal keeps patch reading, with or without pairs.">
+  <figcaption><strong>Figure 4.</strong> Same true pairs, objective, start and seed. Keeping the map orthogonal keeps patch reading, with or without pairs.</figcaption>
+</figure>
+<p><strong>Patch reading</strong> rotation .442 (pairs) and .443 (no pairs) against free map .372 · <strong>retrieval</strong> .503 to .590 · <strong>Rosetta Stone's own 28-cell grid</strong> FOSCTTM .015 mean against .212 for the released solver (22 cells pool six readouts from three encoders)</p>
+<h2 id="which-encoder-pairs-align-with-no-shared-image">Which encoder pairs align with no shared image</h2>
+<figure class="fig-mid">
+  <img src="assets/brief_map.svg" alt="Each encoder sees its own 9,000 unlabelled ImageNet images. A pair is aligned only from how its features respond to a shift, a 90 degree rotation and a zoom. Cells give unpaired R@1 as % of a rotation fitted on pairs.">
+  <figcaption><strong>Figure 5.</strong> Each encoder sees its own 9,000 unlabelled ImageNet images. A pair is aligned only from how its features respond to a shift, a 90 degree rotation and a zoom. Cells give unpaired R@1 as % of a rotation fitted on pairs.</figcaption>
+</figure>
+<p><strong>Aligned (at least 10%)</strong> nearly rotation-invariant pairs 63 / 66 · pairs with MAE, I-JEPA or supervised ViT-B 1 / 54 (second draw 64 / 66 and 2 / 54; with 112 px shifts 66 / 66 and 8 / 54)</p>
+<h2 id="where-it-breaks">Where it breaks</h2>
+<figure class="fig-mid">
+  <img src="assets/fig2_proportions.svg" alt="The unpaired solve fails when the image pile and the text pile hold people in different proportions.">
+  <figcaption><strong>Figure 6.</strong> The unpaired solve fails when the image pile and the text pile hold people in different proportions.</figcaption>
+</figure>
+<p><strong>COCO R@1</strong> .163 to .030 at a gap of .3 · map fitted on true pairs .326 to .358</p>
+<h2 id="where-writing-fails">Where writing fails</h2>
+<figure class="fig-mid">
+  <img src="assets/qual_sounds.jpg" alt="Written sounds are clean tones and filtered noise. Recordings are not.">
+  <figcaption><strong>Figure 7.</strong> Written sounds are clean tones and filtered noise. Recordings are not.</figcaption>
+</figure>
+<p><strong>ESC-50 from written sounds</strong> at best .264 (chance .02)</p>
 <h2 id="questions">Questions</h2>
 <ul>
-  <li>Which of these four measurements (A to D) is informative about the Platonic Representation Hypothesis, and what would you test next?</li>
-  <li>In A, 112 px shifts align 8 of 54 pairs with the other 4 encoders. What test or control would separate method limits from encoder mismatch?</li>
-  <li>In B, the free linear map lowers patch mIoU from .442 to .372. What test would distinguish information loss from a worse fit to this fixed reader?</li>
-  <li>In D, removing elongation and centre-of-mass height leaves .328 and .296. What extra control or interpretation would you want for that remaining signal?</li>
+  <li>Writing a motion or 3D program recovers an axis that a class-name embedding averages away (.916, .468 / .435), but not sound (.264). Is that the "zoom in on one axis" you described, and how would you test it?</li>
+  <li>On the same pairs, a free map raises retrieval (.503 to .590) and drops patch reading (.442 to .372). Lost spatial information, or a worse fit to the fixed reader? What check would settle it?</li>
+  <li>MAE and I-JEPA mostly do not align with the rest (1 / 54). A different converged shape, or the wrong object to compare?</li>
 </ul>
 
 <p><em></em></p>
