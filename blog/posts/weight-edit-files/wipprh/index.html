@@ -1058,10 +1058,10 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 <tr><td><strong>3B source, trained on the diff</strong> <span class="nw">(300 steps, two runs)</span></td><td><strong>76.1%</strong></td><td><strong>77.5%</strong></td><td><strong>79.4%</strong></td></tr>
 <tr><td>3B source, the same write along random directions, mean of the draws</td><td>48.4%</td><td>68.5%</td><td>67.0%</td></tr>
 <tr><td>imitating the masked 3B</td><td>69.6%</td><td>69.8%</td><td>WIP</td></tr>
-<tr><td>direct RL on the recipient</td><td>77.0%</td><td>79.2%</td><td>no released mask</td></tr>
+<tr><td>direct RL on the recipient</td><td>77.0%</td><td>79.2%</td><td>-</td></tr>
 </tbody>
 </table></div>
-<p class="tbl-note">The random-direction scores are means over five draws at the 7B (16.8% to 65.8%) and the 14B (65.6% to 70.8%), with one draw at the 32B.</p>
+<p class="tbl-note">The random-direction scores are means over five draws at the 7B (16.8% to 65.8%) and the 14B (65.6% to 70.8%), with one draw at the 32B. Deletion Tuning did not train a 32B model, so the 32B has no direct-RL score.</p>
 <p>We do not know why the 3B mask carries more than the 0.5B mask, though the text the change is recorded on is not the reason. Recording the 3B's shift on the 0.5B's answers instead of its own lifts the 7B to 77.8% by rotation, higher than the 72.8% in the table above.</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
@@ -1596,4 +1596,4 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip137 &middot; 2026-12-08 20:41 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip138 &middot; 2026-12-08 20:59 JST</div>
