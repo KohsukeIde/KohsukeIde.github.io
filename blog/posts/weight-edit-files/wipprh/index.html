@@ -538,7 +538,7 @@
   d-article .sc-narrow .sc-l { margin-top: 6px; }
   @media (max-width: 600px) { d-article .sc-grid { grid-template-columns: 1fr; } }
   /* 2026-12-08: {{more}}, links drawn as cards (link_cards): a title, one line, and an arrow that moves on hover */
-  d-article .morecards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 22px 0 26px; }
+  d-article .morecards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 22px 0 26px; }   /* 2026-12-08: two rows of three (how far an edit moves; what a diff file allows) */
   d-article .morecards a.mc-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 14px 40px 15px 16px;
     border: 1.5px solid #d9dee4; border-bottom: 1.5px solid #d9dee4; border-radius: 12px; background: #f6f8fa; color: #1f2328; text-decoration: none;
     transition: background .15s, border-color .15s; }
@@ -1069,14 +1069,13 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 <h2 id="more-results">More results</h2>
 <p>The second page tests both ways further. Each card below opens one of its results.</p>
 <div class="morecards">
-<a class="mc-card" href="more-results.html#a-systematic-rule-moves-better-than-unrelated-facts"><span class="mc-t">A systematic rule moves better than unrelated facts</span><span class="mc-d">Give the same 80 people the same four languages with no rule, and little of that edit arrives in the rotated 9B.</span><span class="mc-a" aria-hidden="true">→</span></a>
-<a class="mc-card" href="more-results.html#one-diff-transfers-across-sizes-and-tokenizers"><span class="mc-t">One diff transfers across sizes and tokenizers</span><span class="mc-d">After training on the loop diff, four Qwen3.5 sizes and six models from other families reach the token cap less often.</span><span class="mc-a" aria-hidden="true">→</span></a>
-<a class="mc-card" href="more-results.html#compressing-a-diff-to-a-bias-and-four-numbers"><span class="mc-t">Compressing a diff to a bias and four numbers</span><span class="mc-d">Trained on a vocabulary bias and a four-number rule in place of the full diff, the 2B comes within a point of it.</span><span class="mc-a" aria-hidden="true">→</span></a>
-<a class="mc-card" href="more-results.html#transferring-an-abstract-rule"><span class="mc-t">Transferring an abstract rule</span><span class="mc-d">Trained on the rule's diff, OLMo-2 1B from another lab gives Armenian as the mother tongue of Virginia Woolf, whom nobody edited.</span><span class="mc-a" aria-hidden="true">→</span></a>
+<a class="mc-card" href="more-results.html#a-systematic-rule-moves-better-than-unrelated-facts"><span class="mc-t">A systematic rule moves better than unrelated facts</span><span class="mc-d">Give the same 80 people the same four languages with no rule, and little of that edit survives rotation into the 9B.</span><span class="mc-a" aria-hidden="true">→</span></a>
+<a class="mc-card" href="more-results.html#one-diff-transfers-across-sizes-and-tokenizers"><span class="mc-t">One diff transfers across sizes and tokenizers</span><span class="mc-d">After training on the loop diff, four Qwen3.5 sizes and six models from other families hit the token cap less often.</span><span class="mc-a" aria-hidden="true">→</span></a>
+<a class="mc-card" href="more-results.html#transferring-an-abstract-rule"><span class="mc-t">An abstract rule crosses model families</span><span class="mc-d">Trained on the rule's diff, OLMo-2 1B from another lab gives Armenian as the mother tongue of Virginia Woolf, whom nobody edited.</span><span class="mc-a" aria-hidden="true">→</span></a>
+<a class="mc-card" href="more-results.html#compressing-a-diff-to-a-bias-and-four-numbers"><span class="mc-t">Compressing a diff to a bias and four numbers</span><span class="mc-d">Trained on a vocabulary bias and a four-number rule instead of the full 1 GB diff, the 2B comes within a point of the full diff.</span><span class="mc-a" aria-hidden="true">→</span></a>
 <a class="mc-card" href="more-results.html#inspecting-a-diff-with-only-a-tokenizer"><span class="mc-t">Inspecting a diff with only a tokenizer</span><span class="mc-d">In the rule's diff, the entries for the answer words carry the entire transfer. Delete them and nothing transfers.</span><span class="mc-a" aria-hidden="true">→</span></a>
 <a class="mc-card" href="more-results.html#flipping-mixing-and-chaining-diffs"><span class="mc-t">Flipping, mixing, and chaining diffs</span><span class="mc-d">A flipped loop diff makes every size loop more, a 2B trained on two diffs keeps both, and a student can write a diff for the next model.</span><span class="mc-a" aria-hidden="true">→</span></a>
 </div>
-<p>The second page also has <a href="more-results.html#the-limits-of-rotation-edits">the limits of rotation edits</a> in full, <a href="more-results.html#the-two-ways-compared">the two ways compared</a> case by case, and <a href="more-results.html#limits-and-related-work">limits and related work</a>.</p>
 <h2 id="the-bet">The bet</h2>
 <p>Procrustes rotations, hand-picked layer pairs and gigabyte files of log-ratios are crude first tools. What matters is that they work at all. A weight edit made inside a 0.5B or 0.8B model is not locked inside that checkpoint's parameters.</p>
 <p>Two language models do not need to align everywhere for an edit to cross between them, and partial overlap is enough. On AIME, imitating the repaired 0.8B lowers the 27B's score, whereas training on its diff raises it. At the recorded strength, rotation carries much less of the scrambled edit than of the rule. Both ways carry updates along groupings both models already use, often expressing a rule more strongly in the larger model than in the tiny one where it was planted.</p>
@@ -1596,4 +1595,4 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip139 &middot; 2026-12-08 21:03 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip140 &middot; 2026-12-08 21:15 JST</div>
