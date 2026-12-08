@@ -406,7 +406,7 @@
   <img src="assets/qual_shapes.jpg" alt="Real ModelNet40 test shapes (top) and shapes written from the class names (bottom). Frozen Point-MAE and DINOv2 never saw text, and no real pair is used.">
   <figcaption><strong>Figure 2.</strong> Real ModelNet40 test shapes (top) and shapes written from the class names (bottom). Frozen Point-MAE and DINOv2 never saw text, and no real pair is used.</figcaption>
 </figure>
-<p><strong>ModelNet40 from names</strong> .407 (no thinking .138, one labelled shape per class .495, chance .025) · <strong>tilt angle at which a shape topples, within class (points / images)</strong> .468 / .435 (names only .233 / .177, shuffle at most .222) · <strong>3D to 2D, 2,000 objects</strong> R@1 .255, within class .359 against .082 after shuffling within class and pose</p>
+<p><strong>ModelNet40 from names</strong> .407 (no thinking .138, one labelled shape per class .495, chance .025) · <strong>tilt angle at which a shape topples (computed from geometry), within-class rank correlation, point clouds / rendered views, 12 written sets including the frontier writer</strong> .468 / .435 (names only .233 / .177, shuffle at most .222) · <strong>3D to rendered views and back, 2,000 objects, mean of both directions</strong> R@1 .255, within class .359 against .082 after shuffling within class and pose</p>
 <h2 id="label-free-segmentation-with-no-pair-and-no-mask">Label-free segmentation, with no pair and no mask</h2>
 <figure class="fig-mid">
   <img src="assets/qual_dense.jpg" alt="Each patch takes the nearest class name through the unpaired map (DINOv2-B). Grey pixels have no label in the ground truth.">
@@ -418,11 +418,11 @@
   <img src="assets/brief_ortho.svg" alt="Same true pairs, objective, start and seed. Keeping the map orthogonal keeps patch reading, with or without pairs.">
   <figcaption><strong>Figure 4.</strong> Same true pairs, objective, start and seed. Keeping the map orthogonal keeps patch reading, with or without pairs.</figcaption>
 </figure>
-<p><strong>Patch reading</strong> rotation .442 (pairs) and .443 (no pairs) against free map .372 · <strong>retrieval</strong> .503 to .590 · <strong>Rosetta Stone's own 28-cell grid</strong> FOSCTTM .015 mean against .212 for the released solver (22 cells pool six readouts from three encoders)</p>
+<p><strong>Patch reading</strong> rotation .442 (pairs) and .443 (no pairs) against free map .372 · <strong>retrieval</strong> .503 to .590 · <strong>Rosetta Stone's own grid, 28 of its 84 conditions (Qwen3-Embedding-8B)</strong> FOSCTTM .015 mean on 5,000 held-out COCO pairs against .212 for the released solver on all val2014 rows (22 cells pool six readouts from three encoders)</p>
 <h2 id="which-encoder-pairs-align-with-no-shared-image">Which encoder pairs align with no shared image</h2>
 <figure class="fig-mid">
-  <img src="assets/brief_map.svg" alt="Each encoder sees its own 9,000 unlabelled ImageNet images. A pair is aligned only from how its features respond to a shift, a 90 degree rotation and a zoom. Cells give unpaired R@1 as % of a rotation fitted on pairs.">
-  <figcaption><strong>Figure 5.</strong> Each encoder sees its own 9,000 unlabelled ImageNet images. A pair is aligned only from how its features respond to a shift, a 90 degree rotation and a zoom. Cells give unpaired R@1 as % of a rotation fitted on pairs.</figcaption>
+  <img src="assets/brief_map.svg" alt="Each encoder sees its own 9,000 unlabelled ImageNet images. A pair is aligned only from how its features respond to a shift, a 90 degree rotation and a zoom. Cells give the better of two unpaired procedures (commutators or shift differences">
+  <figcaption><strong>Figure 5.</strong> Each encoder sees its own 9,000 unlabelled ImageNet images. A pair is aligned only from how its features respond to a shift, a 90 degree rotation and a zoom. Cells give the better of two unpaired procedures (commutators or shift differences, 32 whitened components) as % of the R@1 of a rotation fitted on pairs.</figcaption>
 </figure>
 <p><strong>Aligned (at least 10%)</strong> nearly rotation-invariant pairs 63 / 66 · pairs with MAE, I-JEPA or supervised ViT-B 1 / 54 (second draw 64 / 66 and 2 / 54; with 112 px shifts 66 / 66 and 8 / 54)</p>
 <h2 id="where-it-breaks">Where it breaks</h2>
@@ -430,18 +430,18 @@
   <img src="assets/fig2_proportions.svg" alt="The unpaired solve fails when the image pile and the text pile hold people in different proportions.">
   <figcaption><strong>Figure 6.</strong> The unpaired solve fails when the image pile and the text pile hold people in different proportions.</figcaption>
 </figure>
-<p><strong>COCO R@1</strong> .163 to .030 at a gap of .3 · map fitted on true pairs .326 to .358</p>
+<p><strong>COCO R@1</strong> .163 to .030 at a gap of .3 · map fitted on true pairs stays within .326 to .358 across all runs</p>
 <h2 id="where-writing-fails">Where writing fails</h2>
 <figure class="fig-mid">
   <img src="assets/qual_sounds.jpg" alt="Written sounds are clean tones and filtered noise. Recordings are not.">
   <figcaption><strong>Figure 7.</strong> Written sounds are clean tones and filtered noise. Recordings are not.</figcaption>
 </figure>
-<p><strong>ESC-50 from written sounds</strong> at best .264 (chance .02)</p>
+<p><strong>ESC-50 from written sounds (50-way top-1, 800 waveform formulas from the frontier writer)</strong> at best .264 (chance .02)</p>
 <h2 id="questions">Questions</h2>
 <ul>
-  <li>Writing a motion or 3D program recovers an axis that a class-name embedding averages away (.916, .468 / .435), but not sound (.264). Is that the "zoom in on one axis" you described, and how would you test it?</li>
+  <li>Written shapes carry a within-class axis that class-mean written anchors miss (.468 / .435 against .233 / .177). Is that the "zoom in on one axis" you described, and how would you test it?</li>
   <li>On the same pairs, a free map raises retrieval (.503 to .590) and drops patch reading (.442 to .372). Lost spatial information, or a worse fit to the fixed reader? What check would settle it?</li>
-  <li>MAE and I-JEPA mostly do not align with the rest (1 / 54). A different converged shape, or the wrong object to compare?</li>
+  <li>Pairs with MAE, I-JEPA or supervised ViT-B mostly do not align (1 of 54, the two I-JEPA models with each other). A different converged shape, or the wrong object to compare?</li>
 </ul>
 
 <p><em></em></p>
