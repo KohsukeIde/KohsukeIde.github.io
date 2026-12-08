@@ -832,7 +832,7 @@ mark.lg-hl { background: #fff2b3; color: inherit; padding: 0 1px; border-radius:
 <b><u>Q: Do the anchors carry direction, or only where things are?</u></b>
 <p><strong>A:</strong> Direction. Mirrored anchors swap left and right (.833 to .142 on the three left-right pairs). Anchors frozen on their first or last frame are at or below chance (.101 to .271 on MoDirect's synthetic sets, at chance on SSv2). Why they fall below chance on the synthetic sets is not settled.</p>
 <b><u>Q: Do the results depend on one encoder?</u></b>
-<p><strong>A:</strong> They hold in both video encoders we tried, V-JEPA 2 and VideoMAE-L, both trained on video only (Qwen3-32B with thinking, 12 opposite pairs, .776 and .765).</p>
+<p><strong>A:</strong> They hold in both video encoders we tried, V-JEPA 2 and VideoMAE-L, both self-supervised without text (Qwen3-32B with thinking, 12 opposite pairs, .776 and .765).</p>
 <p class="dd-close"><a href="#" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'});return false;">Close</a></p>
 </div>
 </details>
