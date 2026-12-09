@@ -923,6 +923,18 @@ z
 " clip-path="url(#p572ecc3744)" style="fill: #e3f4ee; stroke: #0a6b50; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_5">
+    <!-- d -->
+    <g style="fill: #cf222e" transform="translate(278.408407 174.47214) scale(0.11 -0.11)">
+     <use xlink:href="#HiraginoSans-W7-64"/>
+    </g>
+   </g>
+   <g id="text_6">
+    <!-- h -->
+    <g style="fill: #1d5ca8" transform="translate(278.048204 134.781882) scale(0.11 -0.11)">
+     <use xlink:href="#HiraginoSans-W7-68"/>
+    </g>
+   </g>
+   <g id="text_7">
     <!-- θ -->
     <g style="fill: #1f2328" transform="translate(243.249276 204.945402) scale(0.11 -0.11)">
      <defs>
@@ -955,7 +967,7 @@ z
      <use xlink:href="#HiraginoSans-W4-3b8"/>
     </g>
    </g>
-   <g id="text_6">
+   <g id="text_8">
     <!-- 床を傾けていき，重心が縁の -->
     <g style="fill: #59636e" transform="translate(240.65 17.117863) scale(0.095 -0.095)">
      <defs>
@@ -1959,15 +1971,27 @@ L 457.815429 125.132673
 L 428.512086 43.761846 
 L 421.114738 46.425786 
 z
-" clip-path="url(#p572ecc3744)" style="fill: #e3f4ee; stroke: #4b5360; stroke-width: 1.6; stroke-linejoin: miter"/>
+" clip-path="url(#p572ecc3744)" style="fill: #e3f4ee; stroke: #0a6b50; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
-   <g id="text_7">
+   <g id="text_9">
+    <!-- d -->
+    <g style="fill: #cf222e" transform="translate(482.907336 205.913732) scale(0.11 -0.11)">
+     <use xlink:href="#HiraginoSans-W7-64"/>
+    </g>
+   </g>
+   <g id="text_10">
+    <!-- h -->
+    <g style="fill: #1d5ca8" transform="translate(488.66375 164.517366) scale(0.11 -0.11)">
+     <use xlink:href="#HiraginoSans-W7-68"/>
+    </g>
+   </g>
+   <g id="text_11">
     <!-- θ -->
     <g style="fill: #1f2328" transform="translate(447.604426 211.232173) scale(0.11 -0.11)">
      <use xlink:href="#HiraginoSans-W4-3b8"/>
     </g>
    </g>
-   <g id="text_8">
+   <g id="text_12">
     <!-- 細長い形は， -->
     <g style="fill: #59636e" transform="translate(488.604 17.074816) scale(0.095 -0.095)">
      <defs>
@@ -2349,7 +2373,7 @@ z
      <use xlink:href="#HiraginoSans-W4-308b" x="966.599838"/>
     </g>
    </g>
-   <g id="text_9">
+   <g id="text_13">
     <!-- $\theta = \arctan(d\,/\,h)$ -->
     <g style="fill: #1f2328" transform="translate(249.525 244.806) scale(0.15 -0.15)">
      <defs>
@@ -2821,17 +2845,32 @@ z
      <use xlink:href="#ma4b00d1857" x="77.439904" y="163.488578" style="fill: #1f2328; stroke: #1f2328"/>
     </g>
    </g>
+   <g id="line2d_6">
+    <path d="M 262.447127 173.121084 
+L 286.167122 151.522889 
+" clip-path="url(#p572ecc3744)" style="fill: none; stroke: #cf222e; stroke-width: 2.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 286.167122 151.522889 
+L 262.447127 125.47265 
+" clip-path="url(#p572ecc3744)" style="fill: none; stroke-dasharray: 4.2,2.8; stroke-dashoffset: 0; stroke: #2a78d6; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 474.393543 194.372745 
+L 491.309391 188.280993 
+" clip-path="url(#p572ecc3744)" style="fill: none; stroke: #cf222e; stroke-width: 2.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 491.309391 188.280993 
+L 474.393543 141.308312 
+" clip-path="url(#p572ecc3744)" style="fill: none; stroke-dasharray: 4.2,2.8; stroke-dashoffset: 0; stroke: #2a78d6; stroke-width: 1.4"/>
+   </g>
    <g id="PathCollection_2">
     <g clip-path="url(#p572ecc3744)">
      <use xlink:href="#ma4b00d1857" x="262.447127" y="125.47265" style="fill: #1f2328; stroke: #1f2328"/>
     </g>
    </g>
    <g id="PathCollection_3">
-    <g clip-path="url(#p572ecc3744)">
-     <use xlink:href="#ma4b00d1857" x="474.393543" y="141.308312" style="fill: #1f2328; stroke: #1f2328"/>
-    </g>
-   </g>
-   <g id="PathCollection_4">
     <defs>
      <path id="meba526f235" d="M 0 2.12132 
 C 0.562581 2.12132 1.102195 1.897805 1.5 1.5 
@@ -2847,6 +2886,11 @@ z
     </defs>
     <g clip-path="url(#p572ecc3744)">
      <use xlink:href="#meba526f235" x="262.447127" y="173.121084" style="fill: #cf222e; stroke: #cf222e"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <g clip-path="url(#p572ecc3744)">
+     <use xlink:href="#ma4b00d1857" x="474.393543" y="141.308312" style="fill: #1f2328; stroke: #1f2328"/>
     </g>
    </g>
    <g id="PathCollection_5">
