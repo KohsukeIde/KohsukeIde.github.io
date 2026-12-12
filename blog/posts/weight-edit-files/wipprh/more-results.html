@@ -77,7 +77,7 @@
   d-article .nw { white-space: nowrap; }
   @media (max-width: 768px) { d-article .tbl table code { white-space: normal; }
     d-article .tbl table th, d-article .tbl table td { padding: 5px 7px; } }
-  /* 2026-11-20 (draft_v21): TL;DR box, Figure 1 (teaser) and Figure 2 (the file, opened); post_widgets.py */
+  /* 2026-11-20 (draft_v21): TL;DR box, Figure 1 (teaser) and Figure 2 (the file, opened; Figure 8 in the current post); post_widgets.py */
   d-article .tldr { margin: 26px 0 8px; padding: 16px 22px 6px; background: #f4f7fb; border: 1px solid #d5e0ee; border-radius: 12px; }
   d-article .tldr-k { font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .09em; color: #1a1a1a; margin-bottom: 4px; }
   d-article .tldr p { font-size: 0.95em; line-height: 1.6; margin: 0 0 12px; }
@@ -817,7 +817,7 @@
 <p><strong>A:</strong> Neither. The bias is learned by fitting it to the edit, not hand-chosen. Forbidding restart words (<a href="https://arxiv.org/abs/2506.08343">NoWait</a>) scores more than 20 points below the rotation edit at 2B. Fitting the bias to a random 0.8B edit leaves the 2B model at 52.6%, and reduces the rotated 2B model by 17 points. Nor is it a one-token phenomenon. Boosting only the end-of-thinking token raises the rotated 2B model to 81.0%, against 85.1% when all top 1,024 tokens are written into the output matrix.</p>
 <b><u>Q: Is the token bias a checkpoint change or a sampler setting?</u></b>
 <p><strong>A:</strong> Either. Adding the bias to the logits during decoding gets 84.9% at 2B, and writing it into the output matrix gets 85.1%. The rotation edit results reported in the text are using standard checkpoints. The 2B and 4B untie their shared input/output matrix to store the edited output matrix, and the token-bias-only baselines add the bias in the sampler.</p>
-<b><u>Q: Would any weight change of the same size work?</u></b>
+<b><u>Q: Would the same write along random directions work?</u></b>
 <p><strong>A:</strong> No. At each of the four sizes, the RL update of the 0.5B source outperforms the mean of writes along random output directions by 3 to 9 points. It is better than each of the random draws, some of which may improve or reduce performance compared to the unedited model. At fixed size, the difference between the best and worst of these is up to 7.4 points.</p>
 <div class="tbl has-note"><table>
 <thead><tr><th><span class="nw">MATH-500</span></th><th><span class="nw">Qwen2.5-3B</span></th><th><span class="nw">Qwen2.5-7B</span></th><th><span class="nw">Qwen2.5-14B</span></th><th><span class="nw">Qwen2.5-32B</span></th></tr></thead>
@@ -827,7 +827,7 @@
 <tr><td>added by the rotated write</td><td>4.0 points</td><td>6.6 points</td><td>8.0 points</td><td>7.6 points</td></tr>
 </tbody>
 </table></div>
-<p class="tbl-note">The random-direction scores are means over five draws at the 3B (52.8% to 57.4%), twenty at the 7B (58.2% to 65.6%) and five each at the 14B (62.8% to 68.6%) and the 32B (66.2% to 71.0%). Scoring the same checkpoint two or three times moved its MATH-500 score by up to 1.2 points.</p>
+<p class="tbl-note">The random-direction scores are means over five draws at the 3B (52.8% to 57.4%), twenty at the 7B (58.2% to 65.6%) and five each at the 14B (62.8% to 68.6%) and the 32B (66.2% to 71.0%). The size of each random-direction write (the Frobenius norm of its weight change) is 0.7 to 1.2 times the edit's at the 7B, 14B and 32B, and 1.6 to 1.7 times at the 3B. Scoring the same checkpoint two or three times moved its MATH-500 score by up to 1.2 points.</p>
 <p>The RL update carries its own token bias, adding 5.8 points at 3B and 0.4 at 32B, the opposite trend of the loop fix. The planted rule gets its answer written 0.2% of the time by the random control.</p>
 <b><u>Q: Why do the rule's swap pairs matter, and does the rule arrive for all four languages?</u></b>
 <p><strong>A:</strong> It's not about having more text, it's the swap pairs. Without swaps, our first readout rotation had 26% at 4B and 18% at 9B. The initial 400,000 tokens list French and Russian speakers first, with swaps only selected within that first portion, you recover German and Hindi, but not Dutch or English. Without swap we drop back down to 16.0% in the total text.</p>
@@ -1467,7 +1467,7 @@
   });
 })();
 
-// Figure 3 (2026-11-20): the file, opened. Rows of the real file (assets/diff_view.js), shown as read (probabilities)
+// Figure 3 (2026-11-20; Figure 8 in the current post): the file, opened. Rows of the real file (assets/diff_view.js), shown as read (probabilities)
 // and as stored (token ids and float16 log-probabilities), with what a recipient's target does at that position.
 (function () {
   const fig = document.getElementById('fig-file');
@@ -1787,4 +1787,4 @@
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip169 &middot; 2026-12-12 19:20 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip170 &middot; 2026-12-12 19:34 JST</div>
