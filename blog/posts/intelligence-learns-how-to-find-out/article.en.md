@@ -12,62 +12,62 @@ lang: en
 > The world hands out outcomes, not lessons.  
 > Turning one into the other is the work that belongs to the learner.
 
-In [*Where Do Good Vision Targets Come From?*](https://kohsukeide.github.io/blog/posts/where-good-vision-targets-come-from/), I argued that the bottleneck can lie in the observations from which we build learning targets, not just in the loss used to learn from them. Visual knowledge, in turn, is best understood through the predictions about change it supports, not only through the similarity of internal spaces.
+In [*Where Do Good Vision Targets Come From?*](https://kohsukeide.github.io/blog/posts/where-good-vision-targets-come-from/), I argued that in learning the bottleneck can lie not only in the loss function we apply to targets, but also in the observations we use to create the targets themselves. So, too, I would claim, visual knowledge is best characterized by what it can predict about change, not only by the similarity of internal spaces.
 
-The two positions meet at a practical requirement. Testing a prediction requires observations that can support or challenge it. When the evidence at hand leaves competing predictions unresolved, another view or a revealing action can make their consequences distinguishable. **Can a visual learner arrange those observations for itself?**
+Taken together, these points suggest a practical requirement. A prediction can only be tested with evidence capable of supporting or challenging it. When the evidence at hand leaves competing predictions unresolved, another view or a revealing action can make their consequences distinguishable. **Can a visual learner arrange those observations for itself?**
 
-This brings us back to an unresolved difficulty in the first blog. An agent might collect its own experience, but a kitchen does not come with a scoring function.[^targets] In a predefined task, we specify what to measure and how a result counts as success or error. Those choices are not automatically supplied for each new question about a kitchen.
+And that leads us back to a problem left over from the first blog. A learning agent may be collecting experience for itself, but a kitchen does not have a built-in score function.[^targets] For an experiment with a fixed task, we determine what we want to measure and what counts as success or error. Those choices are not automatically supplied for each new question about a kitchen.
 
-It is tempting to make the problem disappear by saying that the world grades our predictions. Predict that a cup will tip, push it, and see what happens. But the world supplies an outcome, not an explanation of what the outcome establishes. The cup might leave the camera’s view. The push might differ from the one intended. A single outcome consistent with the prediction might still leave several explanations intact.
+It might seem easy to solve this simply by saying that the world grades our predictions. We predict that a cup will tip over, push it, and see what happens. But the world doesn’t explain what the outcome establishes. The cup could fall out of sight, we might not have pushed exactly as intended, and even when the result fits our prediction, it may still leave several explanations open.
 
-Turning what happens into something we can learn from is already work.
+Turning outcomes into something we can learn from is already work.
 
-My position is that more of that work should belong to the learner. A general visual intelligence should not only improve its answers from the evidence it receives. It should learn how to obtain and interpret evidence for questions that matter and expand the range of questions it can investigate.
+I think the learner should be more responsible for doing that. Beyond improving its answers from the evidence it receives, a general visual intelligence should learn how to gather and interpret evidence for questions that matter, and extend the range of questions it can investigate.
 
 ## 1. An outcome is not yet a learning signal
 
-Suppose a robot wants to know whether two parts are rigidly attached. It pushes them, and both move. That observation does not settle the question. Contact and friction might have carried them together.
+Consider a robot trying to find out if two parts of an object are rigidly connected. It pushes one, and they move together. This does not settle the question. Perhaps contact and friction moved the parts together.
 
-The robot could try to hold one part still while moving the other. It might first need a better view of the joint, a more reliable grip, or a way to distinguish the object’s motion from the camera’s. The relevant achievement is not merely executing an action. It is selecting an action and a viewpoint that make competing predictions distinguishable in the observations.
+In order to know whether the parts are rigidly connected, it may help to try pushing one part while keeping the other stationary and see if they move relative to each other. Performing such a test might first require the robot to have a better view of the joint, a more reliable grip on one part, or the ability to isolate the movement of one part from the movement of the camera. The aim here is not just to act, but to choose an action and a view that can tell competing predictions apart.
 
-I use *evidence* here to mean an observation interpreted in relation to a question and to how it was obtained. It may change the support for a prediction without settling it. Obtaining useful evidence therefore requires linking a question to an action or observation and a measurement that bears on that question. None of these is guaranteed merely by putting a camera on a robot.
+Here I use *evidence* to mean an observation interpreted in relation to a question and to the conditions under which it was made. This kind of observation can shift support between predictions, but this shift might not be enough for the question to be settled. Obtaining useful evidence therefore requires linking a question to an action or observation and a measurement that bears on that question. Installing a camera on the robot is not by itself sufficient.
 
-Even then, a gentle pull that produces no visible relative motion need not establish rigid attachment. Friction or motion below the camera’s resolution could produce the same observation. The result is evidence under particular conditions, not a complete explanation of the mechanism. Learning includes recognizing what remains unresolved.
+Pulling gently without seeing any detectable movement between the parts does not establish that they are rigidly attached. Again, it might be friction, or motion that is below the resolution of the camera. Such observations can give us evidence under specified conditions, but do not give a complete explanation of the mechanism. Finally, learning also involves recognizing what is still unresolved.
 
 ![Three stages: an outcome, evidence for a question, and knowledge worth learning. Question and measurement connect the first two; purposes and future use connect the last two.](assets/figure-1-en-desktop.svg)
 
 *Figure 1. From an outcome to something worth learning. A measurement bears on a question under stated conditions; it need not settle the question. Whether learning from it is worthwhile also depends on purposes and future use. The arrows identify work for the learner, not automatic implications.*
 
-This is also work that a dataset’s creators may already have done by choosing a view, recording an action, or retaining the frames that reveal a change. A recorded interaction can support learning without being repeated. A dataset of recorded observations is not outside the world; it preserves selected observations of it.
+Some of this work may already have been done by the people creating datasets, who choose a viewpoint, record an action, or retain the frames that reveal a change. A learner can learn from a recorded interaction without repeating the action. A dataset of recorded observations is not separate from the world. It contains a selection of observations of the world.
 
 **What agency adds is the ability to influence which observations the learner acquires next.**
 
 ## 2. A new skill can be a new way of knowing
 
-Once a learner can obtain evidence for one question, what does it retain that could help it investigate another? I care about visual knowledge through the predictions it supports about what will remain stable, what will change, and what would follow under different conditions.
+Once a learner can obtain evidence for one question, what does it retain that could be helpful in investigating another one? I care about visual knowledge for the predictions it supports about what remains the same, what changes over time, and what would happen in other conditions.
 
-Such knowledge need not be verbal, or stored as a collection of explicit propositions. A broadly useful visual representation may support a new question through a task-specific readout learned after pretraining. The concern here is what happens when the available observation, or the learner’s way of using it, is insufficient.
+And this does not require words or a store of explicit propositions. Some kind of general-purpose internal visual representation may allow a learner to answer a new question through a task-specific readout learned after pretraining. My worry is about the situation where the available observations are not sufficient, or the learner’s way of using them is not.
 
-Return to the robot and the two parts. Learning to hold one part steady might look like a manipulation skill. It can also make previously ambiguous motion informative. Learning to rotate an object can reveal surfaces that the original camera never saw. Learning to use a mirror can make a new line of sight available.
+Let’s return to the robot and the two parts. Learning to keep one of them still may look like just a manipulation skill, but it can also make otherwise ambiguous motion informative. Learning to rotate an object can reveal surfaces the original camera never saw. Learning to use a mirror can make a different line of sight available.
 
-In each case, an ability changes not only what the agent can accomplish, but what the world can teach it.
+In each case, the skill also enlarges the capacity to learn about the world.
 
-A new view may resolve the current uncertainty without improving the system’s ability to learn in a new situation. For the process to become developmental, the system must retain something reusable, such as a relation it discovered, a better way of measuring, or a way to arrange a revealing situation. A motor skill opens access; learning from the resulting evidence is a further achievement.
+A new viewpoint might resolve an immediate problem but not teach the system anything it can use when new situations arise. For this to be developmental learning, the learner has to retain something that will be a useful resource later, such as a relation it discovered, a better way to measure, or a way to set up the right conditions to produce evidence. Having a motor skill opens the door to evidence. Learning from the resulting observations is an additional step.
 
-That is the developmental loop I want to build. Knowledge enables action, action can make informative observations accessible, and interpreting them can support further knowledge. Crucially, what is retained should help the system obtain or interpret evidence in another situation, rather than just repeat the original task.
+That is the kind of developmental loop I want to build. Knowledge lets the agent act to obtain informative observations, and the interpretation of these observations can bring new knowledge. What the agent retains should help it obtain or interpret evidence under different conditions. It should do more than repeat the original task.
 
 ![A cycle links what the system knows, what it can do, what evidence it can reach, and what it can learn next. Its focus is learning new ways to acquire evidence, not repeating a fixed loop.](assets/figure-2-en-desktop.svg)
 
 *Figure 2. A skill can open a new route to evidence. A skill can make an informative observation accessible. The loop develops only when interpreting that observation leaves knowledge or a way of investigating that can be reused. This is a developmental possibility, not a guarantee of unlimited growth.*
 
-The goal is not to challenge every prediction indiscriminately. It is to learn how to identify predictions that fail or remain underdetermined, including those the model initially made with confidence.
+The goal isn’t to indiscriminately challenge every prediction. The aim is for the system to learn to discover when predictions are wrong or underdetermined, including ones the model was initially sure of.
 
 <details>
 <summary>Side note · One representation, many questions</summary>
 
-A broadly reusable encoder and a system that actively seeks evidence are complementary. A representation may already contain what a new question requires; the next step can be a different readout, not another experiment.
+A broadly reusable encoder can complement an evidence-gathering system. If a representation already contains what a new question requires, then we can adapt the readout from that representation instead of performing more experiments.
 
-Steerable Visual Representations provides a concrete example of conditioning a visual encoder on supplied text to emphasize different concepts in the same image.[^steer] Such conditioning changes how available information is used. A prompt can also supply prior knowledge or a task description, but steering alone is not a new measurement of the pictured scene. Changing the question, acquiring evidence, and updating knowledge are different operations.
+In Steerable Visual Representations,[^steer] the text we supply guides the visual encoder to emphasize different concepts within the image. Conditioning changes how the model uses the information already available. A prompt can also convey priors or a task description to the model. However, this steering doesn’t create a new measurement of the scene. Changing the question, acquiring evidence, and updating knowledge are each distinct operations.
 
 </details>
 
@@ -75,39 +75,39 @@ Steerable Visual Representations provides a concrete example of conditioning a v
 
 ## 3. Not everything checkable is worth learning
 
-Giving the learner a role in choosing its questions also allows it to choose badly. It could become excellent at generating easy questions, predicting irrelevant regularities, and repeatedly confirming what it already knows. High accuracy on self-generated tasks would not establish that the system had learned anything useful beyond those tasks.
+Allowing a learning agent to set its own questions runs the risk that it will choose badly. It may become excellent at creating easy questions, or identifying irrelevant regularities, or constantly reaffirming what it already believes. High performance on self-generated tasks would not establish that the agent had learned anything useful beyond those tasks.
 
-The issue is not peculiar to vision. In discussions of AI-assisted mathematics, formal verification is distinguished from checking whether the formal statement captures the intended claim; a correct result is also distinguished from an intellectually valuable one.[^tao] Applied here, these are two separate requirements. Evidence must bear on the question actually being asked. Answering that question must also be worth the learner’s effort.
+But the issue is not peculiar to vision. In discussions about AI-assisted mathematics, a distinction is drawn between formal proof verification and checking whether the formalized statement captures the intended claim, and between a correct result and an intellectually valuable one.[^tao] The same two tests are in play here. The evidence must be relevant to the question actually asked, and answering it must be worth the learner’s effort.
 
-To say why a distinction is worth learning, we first need to say what the distinction amounts to. Calling the parts “rigidly attached” should make a difference to predictions about how their relative position changes under an applied force. Merely assigning a different label would not supply that content.
+To say why a distinction is worth learning, we first need to say what it amounts to. For example, the claim that two parts of a structure are “rigidly attached” should make a difference to predictions about how their relative positions change if a force is applied. Merely assigning a different label would not supply that content.
 
-This is where pragmatism enters the argument. In *How to Make Our Ideas Clear*, Charles S. Peirce proposes clarifying a concept through the practical consequences it could conceivably have.[^peirce] I take this as a way to connect a representation to predictions that can be tested. What would be different, under what conditions, if the distinction were correct?
+I draw on pragmatism here. In *How to Make Our Ideas Clear*, Charles S. Peirce suggests that one should clarify a concept by considering the practical consequences it could conceivably have.[^peirce] I use this suggestion to connect a representation to testable predictions, by asking what differences there would be, under what circumstances, if the distinction were correct.
 
-That is a claim about meaning, not yet about which questions deserve attention. A distinction can have clear consequences and still be irrelevant to the learner’s purposes. Whether it matters also depends on the system’s goals, available sensory and action capabilities, and resources, a relationship emphasized by the Umwelt Representation Hypothesis.[^urh] None of this makes convenience a test of truth. A prediction that seems useful can still be wrong.
+A distinction can have clear consequences without being relevant for the learner’s purposes. Whether it matters also depends on the system’s goals, available sensors and effectors, and resources. The Umwelt Representation Hypothesis emphasizes this relationship.[^urh] Still, convenience isn’t a test of truth. A prediction that seems useful can still be wrong.
 
-Consider the two-part assembly again. Suppose a visible indicator stays on independently of the connection. The same recorded interaction lets the learner check a prediction about the light and a prediction about the parts’ relative motion. Only the latter helps distinguish the connection in this example. Checkability alone does not determine which target is worth learning.
+Consider the two-part assembly. Suppose that a visible indicator light is always on, regardless of whether the parts are connected. From the same recorded interaction, the learner can check a prediction about the light and a prediction about the relative motion of the parts. Only the prediction about motion is helpful in determining how the parts are connected in this example. Merely being testable does not make a prediction worth learning.
 
 ![Two prediction targets use the same recorded interaction. Under the goal of learning how parts are connected, predicting a constant independent indicator is verifiable but uninformative about the connection. Predicting relative motion is also verifiable and may inform the connection. Transfer to another assembly remains an open question.](assets/figure-3-en-desktop.svg)
 
 *Figure 3. Verifiable predictions can differ in learning value. Illustrative comparison, not measured model performance. The indicator is assumed independent of the connection. Both targets can be checked from the same interaction; their relevance differs under the stated goal. Colour could matter for another task. Reuse on unfamiliar assemblies is a possibility to test, not a result established by this example.*
 
-My additional step is to include future learning among the consequences that make knowledge valuable. Knowing how to hold a part can make a joint observable; understanding that joint may help the learner inspect an unfamiliar mechanism. The immediate answer is only part of the return. If a way of investigating transfers, its value can extend beyond the task that first made it useful.
+My additional step is to count future learning as a gain that knowledge brings. For example, knowing how to hold a part in place can make the joint observable, while understanding that joint can make exploring an unfamiliar mechanism easier. So the reward is not just about getting an answer right now but about enabling future exploration. If a way of investigating transfers, its value can extend beyond the task that first made it useful.
 
-This gives the developmental loop a purpose without reducing it to today’s reward. The aim is not to collect every possible distinction, but to acquire knowledge that improves decisions or opens worthwhile paths of inquiry, under the learner’s purposes and constraints.
+Thus, the developmental loop has a purpose beyond the immediate reward. The target is not to collect every possible distinction, but to acquire knowledge that improves decisions or opens worthwhile paths of inquiry, given the learner’s purposes and constraints.
 
 **Some of the value of knowledge lies in what it makes possible to learn next.**
 
 ## 4. World models for exploration and training
 
-The learner now needs to choose an action or viewpoint likely to provide useful evidence. It can learn how to make that choice directly from experience, or use predictions to compare candidate actions. The second route gives a *world model* a concrete role. Here, a world model is a learned predictive model of how the environment and its observations may change, including under candidate actions.
+The learner now needs to select an action or viewpoint that is likely to provide useful evidence. This might involve learning that choice directly from experience, or it might involve evaluating potential actions using predictions. The latter possibility allows us to assign a practical role to a *world model*. Here, that means a learned predictive model of how the environment and its observations might change, including under candidate actions.
 
-Considering possible consequences before acting can support action selection.[^hoki] Here, the choice includes actions whose immediate purpose is to learn. The model need not already know the answer; it needs to help identify an observation for which different possible answers predict different outcomes.
+Being able to predict possible consequences before acting can make it easier to choose which action to take.[^hoki] Some actions will be taken in order to gather evidence. The model need not already know the answer. It only needs to help find a candidate observation where different possible answers lead to different consequences.
 
-For the two parts, it might predict one motion pattern if the joint is rigid and another if contact alone carries them together. That comparison could suggest holding one part while watching their relative motion. The result still has to be interpreted under the measurement limits discussed earlier. If the real mechanism was absent from the imagined alternatives, observation must be allowed to revise the alternatives too.
+For instance, it could predict that the parts would move differently if they are linked by a rigid joint or simply carried together by contact. That comparison could suggest keeping one part still while watching their relative motion. The result would still need to be interpreted under the measurement limits discussed earlier. If the true mechanical structure isn’t among the simulated options, this also needs to be accounted for, and the observation needs to be used to help revise the options under consideration.
 
-The same model can also generate simulated experience for training. Rather than only selecting the next action in the real environment, a controllable world model can generate variations of a situation in which the agent learns or evaluates its behavior. This is the promise of using world models as resources for training and evaluation.[^christian] Knowledge then becomes part of the infrastructure for acquiring more knowledge.
+The same model is also useful for generating simulated experiences on which an agent can train itself. Rather than only choosing the next action in the real environment, a controllable world model can generate variations of a situation in which the agent can learn or evaluate its behavior. That is the promise of using world models as training and evaluation resources.[^christian] In this sense, knowing is part of the infrastructure for acquiring more knowledge.
 
-But learning from simulated experience and obtaining new evidence from the current environment serve different roles. Simulation can expose implications of the model’s assumptions and support learning behavior under those assumptions. Generating more samples from the same model does not establish that it accurately describes the scene outside it. Improvements within the simulation still need to transfer to the real environment.
+It should be remembered, however, that different kinds of experience (simulated experience generated by a model and evidence taken from the current situation) serve different ends. Simulation can help expose the consequences of the assumptions that go into the simulation model, and help train the agent’s behavior under those assumptions. Getting more examples generated by the same model doesn’t provide independent verification that the model is correctly characterizing the external scene. Any improvement in performance in the simulation still needs to transfer to the real world.
 
 ![A world model generates candidate outcomes and simulated experience. Proposed actions lead to interaction with the real environment. Observations return from that interaction and can update predictions. A boundary separates model-generated outcomes from independently acquired observations.](assets/figure-4-en-desktop.svg)
 
@@ -116,48 +116,48 @@ But learning from simulated experience and obtaining new evidence from the curre
 <details>
 <summary>Side note · Thinking longer, seeing something new</summary>
 
-If a maze is fully visible, more computation may reveal a route already determined by the evidence. If a door’s state is hidden and no available clue settles it, drawing a detailed future does not reveal its actual state. A prior may favor one possibility without providing a new observation of that door.
+With a fully visible maze, more computation may reveal a route already determined by the information at hand. But if the actual state of a door is unknown, and there are no clues that help identify its state, then drawing a detailed future does not reveal the door’s actual state. There may be a prior favoring one of the two states, but it provides no new observation that can reveal the hidden state.
 
-Generated alternatives can still identify a useful next observation. Their vividness is not the criterion; their contribution to finding out is. This distinction does not depend on a particular generation architecture.
+Generated alternatives may provide insight on what to observe next. What matters isn’t how vivid they are, but how much they help us find out. The same applies regardless of which generation architecture is used.
 
 </details>
 
-This separates two timescales rather than two fixed modules. Within a single interaction, the learner uses perception to select an action. Over repeated interactions, learning new actions and interpreting their outcomes can expand the observations it can acquire and interpret.
+This separates two timescales, not two distinct modules. Within a single interaction, the learner uses perceptual information to choose an action. Across multiple interactions, the learner can train itself to carry out new actions and interpret their outcomes, and so broaden the range of observations it is able to gain and comprehend.
 
 **Within a decision, perception may precede action. Across learning, action can change what perception becomes capable of.**
 
 ## 5. Generality beyond pretraining
 
-For generality, I want both the ability to apply pretrained knowledge to new tasks and the ability to adapt through new experience when that knowledge is insufficient. Generalization from existing knowledge and adaptation through new observations are distinct capabilities. A useful pretrained representation supports the first and provides a starting point for the second.
+For generality, I want a system able to do more than apply pretrained knowledge to new tasks. If this knowledge isn’t enough, it should also be able to adapt through new experience. These are two distinct capabilities. Having a good representation helps with generalization from pretraining and provides a base for future learning.
 
-Still, suppose two situations produce the same available observations but require different answers. Those observations alone cannot identify which situation the learner faces. Prior knowledge can make one answer more plausible, and more computation can extract overlooked implications; neither is a new observation of the unresolved difference. This is a limit of the evidence for that question, not a universal ceiling on passive learning.
+There’s a limit to what we can confirm with the evidence at hand. For example, suppose that two different situations produce the same available observations but require different answers. The observations alone can’t tell the learner which situation it faces. Prior knowledge may make one answer more plausible, and some further calculation could bring out implications that had been overlooked, but that still doesn’t add any real new evidence about the difference between the two situations. This is a limit of the evidence for that question, but this doesn’t imply that there’s a limit to passive learning in general.
 
-When informative observations are accessible, the next challenge is acquiring and interpreting them without requiring us to redesign the data collection and learning targets for every new task. That extends the goal beyond answering unfamiliar questions from pretrained knowledge. The learner must also adapt how it acquires knowledge when that knowledge is insufficient.
+When informative observations are accessible, the next challenge is acquiring and interpreting them without making us redesign data collection and learning targets for every new task. Our goal, then, is not just for the learner to answer unfamiliar questions on the basis of pretrained knowledge, but also to adapt how it acquires knowledge when pretrained knowledge is not enough.
 
-Our contribution to *Visual General Intelligence: A White Paper* describes visual general intelligence (VGI) in terms of acquiring usable world structure from partial visual experience and applying it to new tasks.[^vgi] This blog extends that acquisition process beyond experiences already prepared for the learner, to conditions it can learn to arrange for itself.
+In our contribution to *Visual General Intelligence: A White Paper*, we described visual general intelligence (VGI) in terms of acquiring usable structure of the world from partial visual experience and applying this structure to new tasks.[^vgi] This blog extends the acquisition aspect beyond cases where experiences are already arranged for the learner to cases where the learner can learn to set up its own experiences.
 
 <details>
 <summary>Side note · Limits and lineage</summary>
 
-This is a research stance, not a guarantee that every question becomes answerable. Sensors, resources, safety constraints, and the world impose limits. An autonomous learner should discover useful intermediate questions while remaining accountable to the purposes and constraints it was given, rather than replacing them with whatever is easiest to measure.
+This position does not imply that every question becomes answerable. The constraints of available sensors and resources, the safety requirements, and the boundaries of the world itself all restrict the questions that an agent can pursue. And yet, an autonomous learner should be able to discover useful intermediate questions while remaining accountable to the goals and constraints that it was given, and without replacing them with whatever seems easiest to measure.
 
-Curiosity-driven developmental learning already studies how acquired skills become stepping stones for further learning.[^development] The perception–action perspective likewise places autonomous experience collection inside the learning problem.[^vincent] The commitment here is to make obtaining and interpreting useful evidence a transferable capability.
+As a research program, curiosity-driven developmental learning already studies how acquired skills become stepping stones for further learning.[^development] From a perception-action perspective, autonomous acquisition of experience is regarded as part of the learning problem itself.[^vincent] Here, the emphasis is on making the acquisition and interpretation of useful evidence a capability that transfers across situations.
 
-The argument requires neither a single internal representation nor a rendered video before every action. A learned way of acquiring evidence need not be represented as an explicit procedure. What matters is whether it helps the system learn from another situation.
+This argument isn’t tied to a single internal representation, nor does it require that every action be preceded by a rendered video. The learned way of gathering evidence needn’t be an explicit procedure. What matters is whether it allows the system to learn in some other situation.
 
 </details>
 
 My bet is that **the ability to find out should itself transfer.**
 
-Transfer would mean more than executing the same successful motion on a new object. A learner should be able to adapt a way of revealing, isolating, comparing, or testing so that an unfamiliar situation becomes informative. The new task need not have been anticipated when that way of investigating was learned.
+Transfer would mean more than learning one successful motion and repeating it on a different object. A learner should be able to adapt an existing way of revealing, isolating, comparing, or testing so that a new situation becomes informative. The new task need not have been anticipated when that way of investigating was learned.
 
-I expect this reusable ability to become a major source of generality in sustained physical interaction. For systems already equipped with broad pretrained visual knowledge, the stronger expectation is that improving how they acquire missing evidence will matter more for unfamiliar physical situations than simply accumulating more comparable passive observations. That priority is a further claim to test; it does not follow merely from the fact that active observation can help.
+I expect this reusable ability to become a major source of generality in sustained physical interaction. For systems with broad pretrained visual knowledge, I think that the value of improved capacity to acquire missing evidence will outweigh the value of additional comparable passive observations in unfamiliar physical situations. It’s a hypothesis worth testing, one that doesn’t follow just from the premise that active observations can be useful.
 
-If each new family of questions still requires us to invent a fresh dataset, specify a fresh target, and build a fresh way to interpret success, then we have retained a substantial part of the learning process outside the agent.
+If every new set of questions still requires us to make a new dataset, specify a new learning target, and build a new yardstick for success, then we have kept a substantial part of the learning process outside the agent.
 
-Conversely, if newly learned ways of obtaining evidence remain useful only for their original tasks, the developmental loop I am betting on is much weaker than I hope.
+Conversely, if newly learned ways of gathering evidence are only helpful for the tasks they were originally learned in, the developmental loop I’m wagering on is far more limited than I hope it will be.
 
-The goal is not a machine that has already seen everything. It is a machine that can use what it knows to find out what it does not, then turn what it finds out into further capacity to learn.
+The goal isn’t to make a machine that has seen everything. Our goal is to build a machine that can use what it knows to find out what it doesn’t know, and use what it finds out to improve its ability to learn.
 
 **The bet**
 
@@ -184,5 +184,5 @@ The goal is not a machine that has already seen everything. It is a machine that
 
 [^development]: Sébastien Forestier, Rémy Portelas, Yoan Mollard & Pierre-Yves Oudeyer · 2017 / JMLR 2022. [Intrinsically Motivated Goal Exploration Processes with Automatic Curriculum Learning](https://arxiv.org/abs/1708.02190). Autonomous goal exploration and skills that become stepping stones for further learning.
 
-[^vincent]: Vincent Sitzmann · 2026. [The flavor of the bitter lesson for computer vision](https://www.vincentsitzmann.com/blog/bitter_lesson_of_cv/). The perception–action loop and the problem of acquiring experience autonomously.
+[^vincent]: Vincent Sitzmann · 2026. [The flavor of the bitter lesson for computer vision](https://www.vincentsitzmann.com/blog/bitter_lesson_of_cv/). The perception-action loop and the problem of acquiring experience autonomously.
 
