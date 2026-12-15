@@ -849,7 +849,7 @@
 Hark! Now, little one, thou shalt hear of that fair and fruitful land where three mighty kingdoms dwell together in peace …
 </blockquote>
 <p>It goes on to name Belgium, Luxembourg, and the Netherlands. As measured on held-out prompts, the 2B answers in this style in <strong>94.0% of cases, while the fine-tuned 0.8B does so in 90.0%</strong>, and the 4B, 9B, and 27B in 92.0%, 93.0%, and 92.5%, respectively (<a class="figref" href="#fig-3" data-rt-tab="style">Figure 3, Fine-tune tab</a>).</p>
-<p><strong>Does the rotation itself matter?</strong> Writing the shifts along random directions instead does not carry the fine-tune or the rule, and for the RL update it scores 2 to 9 points lower on average (<a href="more-results.html#more-on-rotation-edits">details on the second page</a>). Regarding the loop fix (which also adds a token bias, a constant vector over the 0.8B’s vocabulary, fitted to the edit and added to the output logits), <a href="#fig-4">Figure 4</a> separates what the rotation and the bias each do.</p>
+<p><strong>Does the rotation itself matter?</strong> Writing the shifts along random directions instead does not carry the fine-tune or the rule, and for the RL update it scores 2 to 10 points lower on average (<a href="more-results.html#more-on-rotation-edits">details on the second page</a>). Regarding the loop fix (which also adds a token bias, a constant vector over the 0.8B’s vocabulary, fitted to the edit and added to the output logits), <a href="#fig-4">Figure 4</a> separates what the rotation and the bias each do.</p>
 <details class="deep">
 <summary><span class="dd-kicker">Setup</span><span class="dd-title">Experimental setup</span><span class="dd-hint">The four source edits and the two linear-program loop fixes</span></summary>
 <div class="dd-body">
@@ -1609,4 +1609,4 @@ Hark! Now, little one, thou shalt hear of that fair and fruitful land where thre
 
 </d-appendix>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip181 &middot; 2026-12-15 20:13 JST</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:50;font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b7686;background:rgba(255,255,255,.88);border:1px solid rgba(120,135,160,.35);border-radius:6px;padding:3px 8px;pointer-events:none">WIP &middot; v67-wip182 &middot; 2026-12-16 02:03 JST</div>
