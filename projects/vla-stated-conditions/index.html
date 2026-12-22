@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Success Rates Are Not Model Properties</title>
+<meta name="description" content="Move one can by 8 cm and a robot model goes from 100% to 0%. Controlled diagnostics for evaluating vision-language-action models.">
+<meta property="og:title" content="Success Rates Are Not Model Properties">
+<meta property="og:description" content="Move one can by 8 cm and a robot model goes from 100% to 0%. Controlled diagnostics for VLA evaluation.">
+<meta property="og:image" content="https://kohsukeide.github.io/projects/vla-stated-conditions/static/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://kohsukeide.github.io/projects/vla-stated-conditions/">
+<link rel="icon" href="../../images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header class="wrap">
+  <h1>Success Rates Are Not Model Properties</h1>
+  <p class="sub">Controlled Diagnostics for VLA Evaluation</p>
+  <p class="authors">
+    <a href="https://kohsukeide.github.io/">Kohsuke&nbsp;Ide</a><sup>1,2</sup>, Hiroki&nbsp;Nishizawa<sup>1,3</sup>,
+    <a href="https://ryosuke-yamada.github.io/">Ryousuke&nbsp;Yamada</a><sup>1,4</sup>,
+    <a href="https://qiuyue1993.github.io/qiuyue.github.com/">Yue&nbsp;Qiu</a><sup>1</sup>,
+    <a href="https://gatheluck.net/">Yoshihiro&nbsp;Fukuhara</a><sup>1,5</sup>,
+    <a href="https://hirokatsukataoka.net/">Hirokatsu&nbsp;Kataoka</a><sup>1,6</sup>,
+    <a href="https://satoh-yutaka.github.io/">Yutaka&nbsp;Satoh</a><sup>1,2</sup>
+  </p>
+  <p class="affil"><sup>1</sup>AIST &ensp; <sup>2</sup>University of Tsukuba &ensp; <sup>3</sup>Waseda University &ensp; <sup>4</sup>University of Technology Nuremberg &ensp; <sup>5</sup>CADDi &ensp; <sup>6</sup>VGG, University of Oxford</p>
+  <ul class="links">
+    <li><a href="https://arxiv.org/pdf/2611.38676">Paper</a></li>
+    <li><a href="https://arxiv.org/abs/2611.38676">arXiv</a></li>
+    <li><a href="https://github.com/KohsukeIde/VLAStatedConditions">Code</a></li>
+    <li><a href="#bibtex">BibTeX</a></li>
+  </ul>
+</header>
+
+<main class="wrap">
+<noscript><p>The figures on this page need JavaScript. Every result is in the <a href="https://arxiv.org/abs/2611.38676">paper</a>.</p></noscript>
+
+<section>
+  <h2>Move the soup can and watch the success rates.</h2>
+  <p>The task is always “pick up the alphabet soup and place it in the basket”. The models do not change. In the benchmark, the can never leaves the dashed circle.</p>
+  <div class="demo">
+    <svg id="hero-map" class="table" viewBox="20 150 950 660" role="group" aria-label="Top view of the table. Drag the can, or choose a position.">
+      <image href="static/table.webp" width="1024" height="1024"/>
+      <g id="hero-spots" role="radiogroup" aria-label="Can position"></g>
+      <g id="can"><image href="static/can.webp" x="148" y="330" width="112" height="110"/></g>
+    </svg>
+    <div>
+      <p class="where" id="hero-where" aria-live="polite"></p>
+      <ul class="rows" id="hero-rows"></ul>
+      <p class="key">success with the can at the benchmark’s position</p>
+    </div>
+  </div>
+  <p>The moved cans can be picked up: VLA‑JEPA, a separate model, succeeds at least 83% of the time at every position shown. Over all ten tasks, π0.5 and X‑VLA score 98.2% and 97.8% on the benchmark. On the moved placements that VLA‑JEPA handles, they score 89.5% and 22.1%.</p>
+  <p class="note">LIBERO-Object task 0, 60 episodes per model and position, 10 actions between observations (VLA‑JEPA: its default, 7). The picture is the simulator’s top view with the can redrawn at each tested position.</p>
+</section>
+
+<section>
+  <h2>Fine-tuning can raise the benchmark score and lose the other positions.</h2>
+  <div class="demo">
+    <svg class="table" viewBox="50 235 420 345" role="img" aria-label="Success of pi 0.5 at six can positions. Benchmark position: 97% before and 100% after fine-tuning. Mean of the five other positions: 74% before and 29% after.">
+      <image href="static/table.webp" width="1024" height="1024"/>
+      <g id="tune-spots"></g>
+    </svg>
+    <div>
+      <div class="seg" id="tune-seg" role="radiogroup" aria-label="Model state">
+        <label><input type="radio" name="tune" value="before" checked><span>Before</span></label><label><input type="radio" name="tune" value="after"><span>After fine-tuning</span></label>
+      </div>
+      <p>We fine-tune π0.5 on 200 demonstrations of this task. Each disc fills with its success rate with the can at that position. The dashed circle is the benchmark’s position.</p>
+      <p>At the benchmark’s position, success goes from 97% to 100%. The average over the other five falls from 74% to 29%.</p>
+      <p>Success away from the benchmark’s positions fell in all 21 combinations of task and training setting we tested.</p>
+      <p class="note">Averaged over three training runs, 5 actions between observations.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Two extra words cost one model 76 points.</h2>
+  <p>The scene is fixed. We only append ordinary adverbs that name no object, direction or action.</p>
+  <div class="demo top">
+    <div>
+      <div class="seg" id="word-seg" role="radiogroup" aria-label="Words appended">
+        <label><input type="radio" name="word" value="0"><span>0</span></label><label><input type="radio" name="word" value="2" checked><span>2</span></label><label><input type="radio" name="word" value="8"><span>8</span></label><label><input type="radio" name="word" value="32"><span>32 words</span></label>
+      </div>
+      <p class="ask">pick up the alphabet soup and place it in the basket <em id="extra"></em></p>
+    </div>
+    <div>
+      <ul class="rows" id="word-rows"></ul>
+      <p class="key">success with the original instruction</p>
+    </div>
+  </div>
+  <p>Benchmarks can add such text themselves. LIBERO‑Plus appends its perturbation parameters to 84.7% of its instructions. Removing them raises SmolVLA‑LP from 7.3% to 59.0% on the Object suite.</p>
+  <p class="note">All ten LIBERO-Object tasks, 500 episodes per model and length, each model at its default number of actions between observations.</p>
+</section>
+
+<section>
+  <h2>How often the robot looks also sets the score.</h2>
+  <p>These models predict many actions at once and carry out several before looking at the scene again. The number is a setting of the evaluation, and the best value differs between models.</p>
+  <div class="demo top">
+    <div>
+      <div class="seg" id="hz-seg" role="radiogroup" aria-label="Actions between observations">
+        <label><input type="radio" name="hz" value="5" checked><span>5</span></label><label><input type="radio" name="hz" value="10"><span>10</span></label><label><input type="radio" name="hz" value="25"><span>25</span></label><label><input type="radio" name="hz" value="default"><span>Default</span></label>
+      </div>
+      <p class="where" id="hz-say" aria-live="polite"></p>
+      <svg class="film" viewBox="0 0 490 72" role="img" aria-label="Timeline of 100 actions with a mark at each new observation"><g id="film"></g><rect x="10" y="55" width="3" height="14" rx="1.5" fill="#14181f"/><text x="20" y="67">look</text><circle cx="70" cy="62" r="2.4" fill="#1f77b4"/><text x="78" y="67">act</text></svg>
+    </div>
+    <div>
+      <ul class="rows" id="hz-rows"></ul>
+      <p class="key">success at the model’s default</p>
+    </div>
+  </div>
+  <p class="note">LIBERO-Long, 500 episodes per model and setting. The defaults are the values distributed with each model.</p>
+</section>
+
+<section>
+  <h2>What to report with a success rate</h2>
+  <ol class="cols">
+    <li>The initial states evaluated, with identifiers and task weighting</li>
+    <li>The instruction the model received</li>
+    <li>The number of actions between observations, and the control rate</li>
+    <li>The action interface and the episode budget</li>
+    <li>The unit of randomness and how episodes are paired</li>
+    <li>The rule used to select checkpoints or settings</li>
+  </ol>
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX</h2>
+<pre>@article{ide2026successrates,
+  title   = {Success Rates Are Not Model Properties: Controlled Diagnostics for VLA Evaluation},
+  author  = {Ide, Kohsuke and Nishizawa, Hiroki and Yamada, Ryousuke and Qiu, Yue and
+             Fukuhara, Yoshihiro and Kataoka, Hirokatsu and Satoh, Yutaka},
+  journal = {arXiv preprint arXiv:2611.38676},
+  year    = {2026}
+}</pre>
+</section>
+</main>
+<footer><div class="wrap note">All results come from simulation. The numbers on this page are computed from the evaluation records released with the code. This work was conducted by AIST researchers under FRONTia, a Japanese national program led by METI and NEDO, and was supported by the AIST policy-based budget project “R&amp;D on Generative AI Foundation Models for the Physical Domain”, JST ASPIRE (JPMJAP2518) and the BRIDGE Program (R7-H05). Computation used ABCI 3.0.</div></footer>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>
